@@ -1,145 +1,200 @@
-# ---------------------------------------------
+# ------------------------------------------------------------
 # gnn_power_prediction.py
-# ---------------------------------------------
-import os
-import pandas as pd
+# ------------------------------------------------------------
+"""
+Train the power-prediction GNN used in
+"Power-Aware Scheduling for Multi-Center HPC Electricity Cost Optimization"
+
+Run:
+    python gnn_power_prediction.py --csv datasets/job_table.csv
+"""
+
+import argparse, os, json, math
 import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
 from sklearn.preprocessing import StandardScaler, LabelEncoder
-from sklearn.model_selection import train_test_split
-from sklearn.neighbors import NearestNeighbors
-import torch
+import re
 from torch import nn
+import torch
+import torch.nn.functional as F
 from torch.optim import Adam
-from torch_geometric.data import Data, DataLoader
 from torch_geometric.nn import GCNConv
-from tqdm import tqdm
+from torch_geometric.utils import add_self_loops
+from torch_geometric.data import Data, DataLoader
+from sklearn.neighbors import NearestNeighbors
+from typing import Dict
+pd.set_option('display.max_columns', None)
+# ---------------------------------------------------------------------
+# 1. CLI & constants
+# ---------------------------------------------------------------------
+parser = argparse.ArgumentParser()
+parser.add_argument("--csv", required=True, help="CSV with job traces")
+parser.add_argument("--batch_nodes", type=int, default=2048)
+parser.add_argument("--epochs", type=int, default=300)
+parser.add_argument("--learning_rate", type=float, default=1e-2)
+parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+args = parser.parse_args()
 
-# ---------- 1. LOAD DATA ----------
-DATA_PATH = "datasets/job_table.csv"
-df = pd.read_csv(DATA_PATH)
+DEVICE = torch.device(args.device)
 
-print(df.columns.tolist())          # what columns did pandas actually read?
-print(df.head(3))                   # sanity-check the first few rows
-
-# ---------- 2. KEEP RELEVANT COLUMNS ----------
-feature_cols = [
-    "num_nodes_alloc",         # replacing node_count
-    "cores_per_task",          # stays the same
-    "num_cores_alloc",         # replacing cores_per_node (approx)
-    "shared",                  # replacing shared_flag
-    "priority",                # stays the same
-    "mem_req",                 # replacing memory_req_mb
-    "run_time",                # replacing runtime_estimate_min
-    "partition",               # replacing job_type (proxy for job type)
-]
-target_col = "node_power_consumption"  # assuming this is the total per-node power target
-
-
-df = df[feature_cols + [target_col]].dropna()
-
-# ---------- 3–5. ENCODE / SCALE ----------
-numeric_cols = [
-    "num_nodes_alloc",
+FEATURE_COLS = [
+    "num_nodes_alloc",      # node_count
     "cores_per_task",
-    "num_cores_alloc",
-    "mem_req",
-    "run_time"
-]
-
-categorical_cols = [
+    "num_cores_alloc",      # approx cores_per_node
     "shared",
     "priority",
-    "partition"
+    "mem_req",
+    "run_time",
+    "partition",            # proxy for job type
 ]
+TARGET_RAW  = "node_power_consumption"   # the total power column
+
+# ---------------------------------------------------------------------
+# 2. Load & clean data
+# ---------------------------------------------------------------------
+print("▶ Loading", args.csv)
+df = pd.read_csv(args.csv)
+print(df.head(1))
+print("Columns:", df.columns.tolist()[:15], "...")
+
+def power_consumption_chart(df, samples=5):
+    # Randomly select 7 jobs from the dataset
+    selected_df = df.sample(n=samples, random_state=123)
+
+    # Plot their actual power usage over time based on the stringified list
+    plt.figure(figsize=(12, 6))
+
+    for idx, row in selected_df.iterrows():
+        job_str = row["node_power_consumption"]
+        job_power = np.fromstring(re.sub(r"[\[\],]", " ", job_str), sep=" ")
+        # Calculate time difference in seconds and minutes
+        start_time = pd.to_datetime(row["start_time"])
+        end_time = pd.to_datetime(row["end_time"])
+        time_diff_seconds = (end_time - start_time).total_seconds()
+        time_diff_minutes = time_diff_seconds / 60
+        print(f"Job {idx}: run_time={row['run_time']}, duration={time_diff_seconds:.1f}s ({time_diff_minutes:.1f}min), len(node_power_consumption)={len(job_str)}")
+        plt.plot(range(len(job_power)), job_power, label=f"Job {idx}")
+
+    plt.title("Power Consumption Over Time for 7 Random Jobs")
+    plt.xlabel("Time (seconds)")
+    plt.ylabel("Power (W)")
+    plt.legend()
+    plt.grid(True)
+    plt.tight_layout()
+    plt.show()
+
+# power_consumption_chart(df)
+
+# —––––– 2.1  Parse / reduce list-style power entries
+def reduce_power_list(s):
+    import re
+    if isinstance(s, str) and s.startswith("["):
+        vals = np.fromstring(re.sub(r"[\[\],]", " ", s), sep=" ")
+        return np.nan if vals.size == 0 else float(np.mean(vals))
+    return np.nan if pd.isna(s) else float(s)
+
+df[TARGET_RAW] = df[TARGET_RAW].apply(reduce_power_list)
+
+# Keep only complete rows
+df = df[FEATURE_COLS + [TARGET_RAW]].dropna()
+
+# —––––– 2.2  Build *per-node* target & clip outliers
+df["power_per_node_w"] = (
+    df[TARGET_RAW] / df["num_nodes_alloc"].clip(lower=1)
+).astype(np.float32)
+
+lo, hi = df["power_per_node_w"].quantile([0.005, 0.995])
+df = df[df["power_per_node_w"].between(lo, hi)]
+TARGET_COL = "power_per_node_w"
+
+print("\nTarget stats (W):", df[TARGET_COL].describe()[["min", "mean", "max"]])
+
+# ---------------------------------------------------------------------
+# 3. Encode & scale features
+# ---------------------------------------------------------------------
+NUMERIC_COLS = ["num_nodes_alloc", "cores_per_task", "num_cores_alloc",
+                 "mem_req", "run_time"]
+CATEGORICAL_COLS = ["shared", "priority", "partition"]
+
+print(df[FEATURE_COLS].head())
+print(df[TARGET_COL].head())
 
 scaler = StandardScaler()
-df[numeric_cols] = scaler.fit_transform(df[numeric_cols])
+target_scaler = StandardScaler()
 
-encoders = {}
-for col in categorical_cols:
+df[NUMERIC_COLS] = scaler.fit_transform(df[NUMERIC_COLS])
+df[TARGET_COL] = target_scaler.fit_transform(df[[TARGET_COL]])
+
+encoders: Dict[str, LabelEncoder] = {}
+for col in CATEGORICAL_COLS:
     le = LabelEncoder()
     df[col] = le.fit_transform(df[col].astype(str))
     encoders[col] = le
 
+print("Median nodes_alloc:", df.num_nodes_alloc.median())
+print("Median W / node :", (df[TARGET_RAW] /
+                             df.num_nodes_alloc.clip(lower=1)).median())
 
-print(df[target_col].dtype)
-print(df[target_col].head())
-before = len(df)
-def reduce_power_list(s):
-    import re
-    try:
-        if isinstance(s, str):
-            s = s.strip().replace("\n", "")
-            if s.startswith("[") and s.endswith("]"):
-                values_str = s[1:-1].strip()
-                if not values_str:
-                    return np.nan
-                # Check if it only contains numbers and spaces
-                if not re.match(r'^[-0-9.\s]+$', values_str):
-                    return np.nan
-                values = np.fromstring(values_str, sep=" ")
-                return np.mean(values) if values.size > 0 else np.nan
-        elif isinstance(s, (int, float)):
-            return float(s)
-        return np.nan
-    except Exception:
-        return np.nan
+print(df.head())
 
-df[target_col] = df[target_col].apply(reduce_power_list)
-df = df.dropna(subset=[target_col])
-after = len(df)
-print(f"Dropped {before - after} rows due to invalid '{target_col}'")
+X_all = torch.tensor(df[FEATURE_COLS].values, dtype=torch.float32)
+y_all = torch.tensor(df[TARGET_COL].values, dtype=torch.float32).view(-1, 1)
 
+print(y_all)
 
-print("Target stats (kW)  –  min / mean / max")
-print(df[target_col].min(), df[target_col].mean(), df[target_col].max())
+# ---------------------------------------------------------------------
+# 4. Train / val split – random 30 % block (paper §5.1)
+# ---------------------------------------------------------------------
+train_val_idx = np.random.RandomState(42).choice(
+    np.arange(len(df)), size=int(len(df) * 0.30), replace=False
+)
+tv_mask = np.zeros(len(df), dtype=bool)
+tv_mask[train_val_idx] = True
 
-# raise "STOP"
-
-# Final feature tensor
-X = torch.tensor(df[feature_cols].values, dtype=torch.float32)
-y = torch.tensor(df[target_col].values, dtype=torch.float32).view(-1, 1)
-
-# ---------- 6–7.  TIME-PRESERVING SPLIT ----------
-rows_30 = int(len(df) * 0.30)
-X_tv, y_tv = X[:rows_30], y[:rows_30]
-
-idx_train, idx_val = train_test_split(
-    np.arange(X_tv.size(0)),
-    test_size=0.20,
-    shuffle=False   # keep chronology
+idx_train, idx_val = np.split(
+    np.random.permutation(train_val_idx),
+    [int(train_val_idx.size * 0.8)]
 )
 
-# ---------- GRAPH BUILDER ----------
-def make_graph(x_batch: torch.Tensor,
-               y_batch: torch.Tensor,
-               k: int = 5) -> Data:
-    """Return a k-NN graph for the given mini-batch."""
-    n = x_batch.size(0)
-    k = min(k, n - 1)          # ⚠️ safety: k ≤ n-1
-    if k < 1:                  # single node → no edges
-        edge_index = torch.empty((2, 0), dtype=torch.long)
-        return Data(x=x_batch, y=y_batch, edge_index=edge_index)
+# ---------------------------------------------------------------------
+# 5. Graph helper
+# ---------------------------------------------------------------------
+def make_graph(x: torch.Tensor, y: torch.Tensor, k: int = 5) -> Data:
+    n = x.size(0)
+    if n == 1:                       # singleton graph
+        return Data(x=x, y=y, edge_index=torch.empty((2, 0), dtype=torch.long))
 
-    nbrs = NearestNeighbors(n_neighbors=k + 1).fit(x_batch)
-    _, indices = nbrs.kneighbors(x_batch)
+    k = min(k, n - 1)
+    nbrs = NearestNeighbors(n_neighbors=k + 1).fit(x)
+    _, idx = nbrs.kneighbors(x)
 
-    row_idx = np.repeat(np.arange(n), k)
-    col_idx = indices[:, 1:].reshape(-1)      # drop self-loop
-    edge_index = torch.tensor([row_idx, col_idx], dtype=torch.long)
+    row = np.repeat(np.arange(n), k)
+    col = idx[:, 1:].reshape(-1)
+    edge_index = torch.tensor([row, col], dtype=torch.long)
+    edge_index, _ = add_self_loops(edge_index, num_nodes=n)
+    return Data(x=x, y=y, edge_index=edge_index)
 
-    return Data(x=x_batch, y=y_batch, edge_index=edge_index)
+def build_graph_list(X_block, y_block):
+    graphs = []
+    for start in range(0, X_block.size(0), args.batch_nodes):
+        graphs.append(
+            make_graph(
+                X_block[start:start + args.batch_nodes],
+                y_block[start:start + args.batch_nodes],
+                k=5
+            )
+        )
+    return graphs
 
-# ---------- BUILD TRAIN / VAL GRAPHS SEPARATELY ----------
-graph_train = make_graph(X_tv[idx_train], y_tv[idx_train], k=5)
-graph_val   = make_graph(X_tv[idx_val],   y_tv[idx_val],   k=5)
+train_loader = DataLoader(build_graph_list(X_all[idx_train], y_all[idx_train]),
+                          batch_size=16, shuffle=True)
+val_loader   = DataLoader(build_graph_list(X_all[idx_val],   y_all[idx_val]),
+                          batch_size=16, shuffle=False)
 
-train_loader = DataLoader([graph_train], batch_size=1, shuffle=False)
-val_loader   = DataLoader([graph_val],   batch_size=1, shuffle=False)
-
-
-
-# ---------- 8–10. DEFINE GNN ----------
+# ---------------------------------------------------------------------
+# 6. Model definition (Table-1 faithful)
+# ---------------------------------------------------------------------
 class PowerGNN(nn.Module):
     def __init__(self, in_feats: int = 8):
         super().__init__()
@@ -147,7 +202,7 @@ class PowerGNN(nn.Module):
             nn.Linear(in_feats, 128),
             nn.BatchNorm1d(128),
             nn.ReLU(),
-            nn.Dropout(0.1),
+            # nn.Dropout(0.3),
         )
         self.gcn1 = GCNConv(128, 128)
         self.bn1  = nn.BatchNorm1d(128)
@@ -156,73 +211,147 @@ class PowerGNN(nn.Module):
         self.fc   = nn.Sequential(
             nn.Linear(128, 64),
             nn.ReLU(),
-            nn.Dropout(0.1),
+            # nn.Dropout(0.3),
             nn.Linear(64, 1)
         )
 
     def forward(self, data: Data):
-        x, edge_index = data.x, data.edge_index
-        x = self.embed(x)
-        x = self.bn1(torch.relu(self.gcn1(x, edge_index)))
-        x = self.bn2(torch.relu(self.gcn2(x, edge_index)))  # residual not crucial here
-        out = self.fc(x)
-        return out
+        x = self.embed(data.x)
+        x1 = torch.relu(self.gcn1(x, data.edge_index))
+        x1 = self.bn1(x1)
+        x2 = torch.relu(self.gcn2(x1, data.edge_index))
+        x2 = self.bn2(x2)
+        x  = x1 + x2                       # residual
+        return self.fc(x)
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-model  = PowerGNN(in_feats=len(feature_cols)).to(device)
-criterion = nn.MSELoss()
-optimizer = Adam(model.parameters(), lr=1e-3)
+# class PowerGNN(torch.nn.Module):
+#     def __init__(self, in_feats, hidden_feats=128):
+#         super().__init__()
+#         self.conv1 = GCNConv(in_feats, hidden_feats)
+#         self.bn1 = nn.BatchNorm1d(hidden_feats)
+#         self.conv2 = GCNConv(hidden_feats, hidden_feats)
+#         self.bn2 = nn.BatchNorm1d(hidden_feats)
+#         self.fc_out = nn.Linear(hidden_feats, 1)
+#     def forward(self, data: Data):
+#         x = data.x
+#         # x: [num_nodes, in_feats]
+#         x = F.relu(self.bn1(self.conv1(x, data.edge_index)))
+#         x_res = x  # keep residual
+#         x = F.relu(self.bn2(self.conv2(x, data.edge_index)))
+#         x = x + x_res  # add residual connection
+#         x = self.fc_out(x)  # linear to scalar
+#         return x
 
-# ---------- 11. TRAIN LOOP ----------
-best_val = float("inf")
-patience, patience_ctr = 15, 0
 
-for epoch in range(1, 301):
-    # --- train ---
-    model.train()
-    train_loss = 0.0
-    for batch in train_loader:
-        batch = batch.to(device)
+model = PowerGNN(len(FEATURE_COLS)).to(DEVICE)
+criterion = nn.MSELoss()                 # averaged by PyTorch
+# criterion = nn.SmoothL1Loss(beta=1.0)      # aka Huber, delta=1kW
+optimizer = Adam(model.parameters(), lr=args.learning_rate, weight_decay=1e-5)
+
+# ---------------------------------------------------------------------
+# 7. Training loop
+# ---------------------------------------------------------------------
+best_val, patience, patience_ctr = float("inf"), 15, 0
+
+YW_SCALE = float(target_scaler.scale_[0])
+YW_MEAN  = float(target_scaler.mean_[0])
+def unscale(t):               # helper
+    return t * YW_SCALE + YW_MEAN
+
+
+print("\n▶ Training …")
+for epoch in range(1, args.epochs + 1):
+    # ----- Train -----
+    model.train(); tr_se, tr_n = 0.0, 0; running_loss, running_count = 0.0, 0
+    for g in train_loader:
+        g = g.to(DEVICE)
         optimizer.zero_grad()
-        pred = model(batch)
-        loss = criterion(pred, batch.y)
-        loss.backward()
+        pred = model(g)
+        mse  = criterion(pred, g.y)
+        mse.backward()
         optimizer.step()
-        train_loss += loss.item() * batch.num_nodes
-    train_loss /= len(train_loader.dataset)
+        running_loss += mse.item()
+        running_count += 1
+        tr_se += mse.item() * g.num_nodes   # sum of squared-errors
+        tr_n  += g.num_nodes
 
-    # --- validate ---
-    model.eval()
-    val_loss = 0.0
+    rmse_tr = math.sqrt(tr_se / tr_n) * YW_SCALE      # now in watts
+    
+    # ----- Validate -----
+    model.eval(); val_se, val_n = 0.0, 0
     with torch.no_grad():
-        for batch in val_loader:
-            batch = batch.to(device)
-            pred = model(batch)
-            loss = criterion(pred, batch.y)
-            val_loss += loss.item() * batch.num_nodes
-    val_loss /= len(val_loader.dataset)
+        for g in val_loader:
+            g = g.to(DEVICE)
+            mse = criterion(model(g), g.y)
+            val_se += mse.item() * g.num_nodes
+            val_n  += g.num_nodes
+    rmse_val = math.sqrt(val_se / val_n) * YW_SCALE   # watts
 
-    print(f"Epoch {epoch:03d}: train={train_loss:.4f}  val={val_loss:.4f}")
+    print(f"Epoch {epoch:03d}  RMSE_train={rmse_tr:7.3f}W  "
+          f"RMSE_val={rmse_val:7.3f}W")
 
-    # early stopping
-    if val_loss < best_val - 1e-4:
-        best_val = val_loss
+    # ----- Early stopping -----
+    if rmse_val < best_val - 1e-3:
+        best_val = rmse_val
         patience_ctr = 0
         torch.save(model.state_dict(), "best_gnn.pt")
     else:
         patience_ctr += 1
-        if patience_ctr >= patience:
-            print("Early stopping triggered")
-            break
+        # if patience_ctr >= patience:
+        #     print("Early stop @ epoch", epoch)
+        #     break
 
-# ---------- 12. SAVE ARTIFACTS ----------
+# ---------------------------------------------------------------------
+# 8. Save artefacts
+# ---------------------------------------------------------------------
 torch.save(
-    {
-        "model_state_dict": model.state_dict(),
-        "scaler": scaler,
-        "encoders": encoders,
-        "feature_cols": feature_cols,
-    },
+    dict(model_state_dict=model.state_dict(),
+         scaler=scaler,
+         encoders={k: v.classes_.tolist() for k, v in encoders.items()},
+         feature_cols=FEATURE_COLS,
+         target="power_per_node_w"),
     "gnn_power_predictor.pth",
 )
-print("✅ Training complete – artifacts saved to gnn_power_predictor.pth")
+print("\n✅  GNN + preprocessors saved → gnn_power_predictor.pth")
+
+# ---------------------------------------------------------------------
+# 9. Inference helper (simple demo)
+# ---------------------------------------------------------------------
+def predict_power(job_dict: Dict):
+    """
+    job_dict: keys must superset FEATURE_COLS
+    returns predicted per-node power in W (float)
+    """
+    with torch.no_grad():
+        # 9.1  rebuild encoders & scaler
+        ckpt = torch.load("gnn_power_predictor.pth", map_location=DEVICE)
+        scaler = ckpt["scaler"]
+        enc_to_idx = {c: {v: i for i, v in enumerate(classes)}
+                      for c, classes in ckpt["encoders"].items()}
+
+        # 9.2  vectorise
+        row = []
+        for col in FEATURE_COLS:
+            if col in enc_to_idx:          # categorical
+                row.append(enc_to_idx[col][str(job_dict[col])])
+            else:                          # numeric
+                row.append(job_dict[col])
+        row = np.array(row).reshape(1, -1)
+        row[:, :len(NUMERIC_COLS)] = scaler.transform(row[:, :len(NUMERIC_COLS)])
+
+        x = torch.tensor(row, dtype=torch.float32, device=DEVICE)
+
+        # 9.3  tiny 1-node graph
+        g = Data(x=x, y=torch.zeros((1, 1), device=DEVICE),
+                 edge_index=torch.empty((2, 0), dtype=torch.long, device=DEVICE))
+        mdl = PowerGNN(len(FEATURE_COLS)).to(DEVICE)
+        mdl.load_state_dict(ckpt["model_state_dict"])
+        mdl.eval()
+
+        return float(mdl(g).cpu().item())
+
+# Example usage
+demo_job = {col: df.iloc[0][col] for col in FEATURE_COLS}
+print(demo_job)
+print("Predicted W:", predict_power(demo_job))
+print("Actual Power:", df.iloc[0][TARGET_COL])
