@@ -47,7 +47,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from torch.optim import Adam
-from torch_geometric.data import Data, DataLoader
+from torch_geometric.data import Data
+from torch_geometric.loader import DataLoader
 from torch_geometric.nn import GCNConv
 from torch_geometric.utils import add_self_loops
 from sklearn.neighbors import NearestNeighbors
@@ -65,6 +66,9 @@ parser.add_argument("--hidden", type=int, default=128, help="hidden feature widt
 parser.add_argument("--dropout", type=float, default=0.3, help="dropout probability (0 = off)")
 parser.add_argument("--use_batchnorm", action="store_true", help="add BatchNorm layers – off by default")
 parser.add_argument("--epochs", type=int, default=300)
+parser.add_argument("--k_knn", type=int, default=5, help="This is the value for k-nn neighbors")
+parser.add_argument("--cut", type=float, default=0.3, help="We are splitting into cut and (1-cut) the dataset. We train on the cut part")
+parser.add_argument("--validation_split", type=float, default=0.2, help="We are splitting into cut and (1-cut) the dataset. We train on the cut part")
 parser.add_argument("--batch_size", type=int, default=16)
 parser.add_argument("--learning_rate", type=float, default=1e-3)
 parser.add_argument("--weight_decay", type=float, default=1e-5)
@@ -132,7 +136,10 @@ if missing:
 
 def _reduce_power(x: str | float | int) -> float:
     if isinstance(x, str) and x.startswith("["):
-        vals = np.fromstring(re.sub(r"[\[\],]", " ", x), sep=" ")
+        try:
+            vals = np.fromstring(re.sub(r"[\[\],]", " ", x), sep=" ")
+        except ValueError:
+            vals = np.array([])
         return np.nan if vals.size == 0 else float(np.mean(vals))
     return np.nan if pd.isna(x) else float(x)
 
@@ -158,11 +165,11 @@ df["start_time"] = pd.to_datetime(df["start_time"])
 df = df.sort_values("start_time").reset_index(drop=True)
 
 n_total = len(df)
-cut_30 = int(0.30 * n_total)
+cut_30 = int(args.cut * n_total)
 train_val_df = df.iloc[:cut_30].reset_index(drop=True)
 future_test_df = df.iloc[cut_30:].reset_index(drop=True)  # untouched by training
 
-n_train = int(0.80 * len(train_val_df))
+n_train = int((1 - args.validation_split) * len(train_val_df))
 train_df = train_val_df.iloc[:n_train]
 val_df   = train_val_df.iloc[n_train:]
 
@@ -177,7 +184,7 @@ scaler = StandardScaler()
 scaler.fit(train_df[NUMERIC_COLS])
 
 # OneHotEncoder is *fitted on train* only -> prevents information leak ----------
-ohe = OneHotEncoder(sparse=False, handle_unknown="ignore", dtype=np.float32)
+ohe = OneHotEncoder(sparse_output=False, handle_unknown="ignore", dtype=np.float32)
 ohe.fit(train_df[CATEGORICAL_COLS].astype(str))
 
 all_ohe_cols: List[str] = ohe.get_feature_names_out(CATEGORICAL_COLS).tolist()
@@ -217,7 +224,7 @@ def make_graph(x: torch.Tensor, y: torch.Tensor, k: int = 5) -> Data:
 
     row = np.repeat(np.arange(n), k)
     col = idx[:, 1:].reshape(-1)
-    edge_index = torch.tensor([row, col], dtype=torch.long)
+    edge_index = torch.tensor(np.array([row, col]), dtype=torch.long)
     edge_index, _ = add_self_loops(edge_index, num_nodes=n)
     return Data(x=x, y=y, edge_index=edge_index)
 
@@ -236,8 +243,9 @@ def build_graph_list(block_df: pd.DataFrame, k: int = 5) -> List[Data]:
         graphs.append(g)
     return graphs
 
-train_loader = DataLoader(build_graph_list(train_df), batch_size=args.batch_size, shuffle=True)
-val_loader   = DataLoader(build_graph_list(val_df),   batch_size=args.batch_size, shuffle=False)
+print("▶ Building train & val loaders …")
+train_loader = DataLoader(build_graph_list(train_df, k=args.k_knn), batch_size=args.batch_size, shuffle=True, num_workers=4)
+val_loader   = DataLoader(build_graph_list(val_df, k=args.k_knn),   batch_size=args.batch_size, shuffle=False, num_workers=4)
 
 # ---------------------------------------------------------------------
 # 6 – Model definitions ---------------------------------------------------------
@@ -366,6 +374,7 @@ for epoch in range(1, args.epochs + 1):
         patience_ctr += 1
         if patience_ctr >= patience:
             print("Early stop triggered @ epoch", epoch)
+            break
 
 # ---------------------------------------------------------------------
 # 8 – Save artefact bundle ------------------------------------------------------
