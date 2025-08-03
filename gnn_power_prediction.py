@@ -49,7 +49,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from torch.optim import Adam
 from torch_geometric.data import Data
 from torch_geometric.loader import DataLoader
-from torch_geometric.nn import GCNConv
+from torch_geometric.nn import GCNConv, global_mean_pool, BatchNorm
 from torch_geometric.utils import add_self_loops
 from sklearn.neighbors import NearestNeighbors
 
@@ -70,62 +70,27 @@ parser.add_argument("--k_knn", type=int, default=5, help="This is the value for 
 parser.add_argument("--cut", type=float, default=0.3, help="We are splitting into cut and (1-cut) the dataset. We train on the cut part")
 parser.add_argument("--validation_split", type=float, default=0.2, help="We are splitting into cut and (1-cut) the dataset. We train on the cut part")
 parser.add_argument("--batch_size", type=int, default=16)
-parser.add_argument("--learning_rate", type=float, default=1e-3)
-parser.add_argument("--weight_decay", type=float, default=1e-5)
+parser.add_argument("--learning_rate", type=float, default=1e-4)
+parser.add_argument("--weight_decay", type=float, default=1e-3)
 parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+parser.add_argument("--charts", action="store_true", help="show power consumption chart for 7 random jobs")
 args = parser.parse_args()
 
 DEVICE = torch.device(args.device)
 
 # Raw columns we care about ---------------------------------------------------
-NUMERIC_COLS = [
-    "num_nodes_alloc",
-    "cores_per_task",
-    "num_cores_alloc",
-    "mem_req",
-    "run_time",
-]
-CATEGORICAL_COLS = [
-    "shared",
-    "priority",
-    "partition",
-]
-TARGET_RAW = "node_power_consumption"   # raw list or scalar in CSV
-target_col = "power_per_node_w"         # our cleaned & scaled target
+from constants import *
 
 # ---------------------------------------------------------------------
 # 2 – Load CSV & basic cleaning
 # ---------------------------------------------------------------------
 print("▶ Loading", args.csv)
 df = pd.read_csv(args.csv)
+print(df.head())
 
-def power_consumption_chart(df, samples=5):
-    # Randomly select 7 jobs from the dataset
-    selected_df = df.sample(n=samples, random_state=42)
-
-    # Plot their actual power usage over time based on the stringified list
-    plt.figure(figsize=(12, 6))
-
-    for idx, row in selected_df.iterrows():
-        job_str = row["node_power_consumption"]
-        job_power = np.fromstring(re.sub(r"[\[\],]", " ", job_str), sep=" ")
-        # Calculate time difference in seconds and minutes
-        start_time = pd.to_datetime(row["start_time"])
-        end_time = pd.to_datetime(row["end_time"])
-        time_diff_seconds = (end_time - start_time).total_seconds()
-        time_diff_minutes = time_diff_seconds / 60
-        print(f"Job {idx}: run_time={row['run_time']}, duration={time_diff_seconds:.1f}s ({time_diff_minutes:.1f}min), len(node_power_consumption)={len(job_str)}")
-        plt.plot(range(len(job_power)), job_power, label=f"Job {idx}")
-
-    plt.title("Power Consumption Over Time for 7 Random Jobs")
-    plt.xlabel("Time (seconds)")
-    plt.ylabel("Power (W)")
-    plt.legend()
-    plt.grid(True)
-    plt.tight_layout()
-    plt.show()
-
-power_consumption_chart(df)
+if args.charts:
+    import charts
+    charts.power_consumption_chart(df)
 
 required_cols = set(NUMERIC_COLS + CATEGORICAL_COLS + [TARGET_RAW, "start_time"])
 missing = required_cols.difference(df.columns)
@@ -244,90 +209,30 @@ def build_graph_list(block_df: pd.DataFrame, k: int = 5) -> List[Data]:
     return graphs
 
 print("▶ Building train & val loaders …")
-train_loader = DataLoader(build_graph_list(train_df, k=args.k_knn), batch_size=args.batch_size, shuffle=True, num_workers=4)
-val_loader   = DataLoader(build_graph_list(val_df, k=args.k_knn),   batch_size=args.batch_size, shuffle=False, num_workers=4)
+train_loader = DataLoader(build_graph_list(train_df, k=args.k_knn), batch_size=args.batch_size, shuffle=True, num_workers=6)
+val_loader   = DataLoader(build_graph_list(val_df, k=args.k_knn),   batch_size=args.batch_size, shuffle=False, num_workers=6)
 
 # ---------------------------------------------------------------------
 # 6 – Model definitions ---------------------------------------------------------
 # ---------------------------------------------------------------------
-
-class PowerGNN(nn.Module):
-    """2-layer residual GCN → MLP head."""
-
-    def __init__(self, in_feats: int, hidden: int = 128, dropout: float = 0.3,
-                 use_batchnorm: bool = False):
-        super().__init__()
-        self.dropout = dropout
-        self.use_bn = use_batchnorm
-
-        self.embed = nn.Linear(in_feats, hidden)
-        self.bn0 = nn.BatchNorm1d(hidden) if use_batchnorm else nn.Identity()
-
-        self.gcn1 = GCNConv(hidden, hidden)
-        self.bn1 = nn.BatchNorm1d(hidden) if use_batchnorm else nn.Identity()
-        self.gcn2 = GCNConv(hidden, hidden)
-        self.bn2 = nn.BatchNorm1d(hidden) if use_batchnorm else nn.Identity()
-
-        self.head = nn.Sequential(
-            nn.Linear(hidden, hidden // 2),
-            nn.ReLU(),
-            nn.Dropout(dropout) if dropout > 0 else nn.Identity(),
-            nn.Linear(hidden // 2, 1),
-        )
-
-    def forward(self, data: Data):
-        x = self.embed(data.x)
-        x = self.bn0(x)
-        x = F.relu(x)
-        if self.dropout > 0:
-            x = F.dropout(x, self.dropout, self.training)
-
-        h = self.gcn1(x, data.edge_index)
-        h = self.bn1(h)
-        h = F.relu(h)
-        if self.dropout > 0:
-            h = F.dropout(h, self.dropout, self.training)
-
-        h = self.gcn2(h, data.edge_index)
-        h = self.bn2(h)
-        h = F.relu(h)
-        if self.dropout > 0:
-            h = F.dropout(h, self.dropout, self.training)
-
-        h = x + h  # residual connection
-        return self.head(h)
-
-
-class PowerMLP(nn.Module):
-    def __init__(self, in_feats: int, hidden: int = 128, dropout: float = 0.3,
-                 use_batchnorm: bool = False):
-        super().__init__()
-        layers = [
-            nn.Linear(in_feats, hidden),
-            nn.BatchNorm1d(hidden) if use_batchnorm else nn.Identity(),
-            nn.ReLU(),
-            nn.Dropout(dropout) if dropout > 0 else nn.Identity(),
-            nn.Linear(hidden, hidden // 2),
-            nn.ReLU(),
-            nn.Dropout(dropout) if dropout > 0 else nn.Identity(),
-            nn.Linear(hidden // 2, 1),
-        ]
-        self.net = nn.Sequential(*layers)
-
-    def forward(self, data: Data):
-        return self.net(data.x)
-
-
 # Pick backbone ----------------------------------------------------------------
 if args.model == "gnn":
+    from models.power_gnn import PowerGNN
     ModelCls = PowerGNN
 else:
+    from models.power_mlp import PowerMLP
     ModelCls = PowerMLP
+
+from models.grouped_loss import GroupedLoss
 
 model = ModelCls(len(feature_cols), hidden=args.hidden, dropout=args.dropout,
                  use_batchnorm=args.use_batchnorm).to(DEVICE)
 
-criterion = nn.MSELoss()
+criterion = GroupedLoss(
+    scaler=target_scaler, 
+    weights=(100.0, 2.0, 1.0),
+    powers=(4, 3, 2)
+)
 optimizer = Adam(model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay)
 
 # ---------------------------------------------------------------------
@@ -335,6 +240,49 @@ optimizer = Adam(model.parameters(), lr=args.learning_rate, weight_decay=args.we
 # ---------------------------------------------------------------------
 print("▶ Training …")
 patience, patience_ctr, best_val = 15, 0, float("inf")
+
+
+def group_rmse(pred: torch.Tensor, target: torch.Tensor, scale: float, mean: float, n_bins: int = 3) -> dict:
+    """
+    Compute RMSE in real-world units (Watts) per group of true target values.
+    Bins are computed automatically based on target range.
+
+    Args:
+        pred: Predictions (torch.Tensor).
+        target: Ground truth values (torch.Tensor).
+        scale: Scaling factor to revert normalization.
+        mean: Mean to revert normalization.
+        n_bins: Number of bins to create (default=5).
+
+    Returns:
+        dict: RMSE per bin label.
+    """
+    # Flatten, move to CPU, inverse-transform
+    pred = pred.view(-1).detach().cpu().numpy() * scale + mean
+    target = target.view(-1).detach().cpu().numpy() * scale + mean
+    
+    print(f"Predictions: min={pred.min():.1f}W, max={pred.max():.1f}W")
+
+    # Compute bin edges (including last inf)
+    min_val, max_val = np.min(target), np.max(target)
+    bins = np.linspace(min_val, max_val, n_bins)
+    bins = np.append(bins, [float("inf")])  # ensure last bin is open-ended
+
+    results = {}
+    for i in range(len(bins) - 1):
+        low, high = bins[i], bins[i + 1]
+        mask = (target >= low) & (target < high)
+        n = mask.sum()
+        if n == 0:
+            rmse = float('nan')
+        else:
+            rmse = math.sqrt(np.mean((pred[mask] - target[mask]) ** 2))
+
+        label = f"{int(low)}-{int(high)}W" if high != float("inf") else f"{int(low)}-infW"
+        results[label] = rmse
+
+    return results
+
 
 for epoch in range(1, args.epochs + 1):
     model.train()
@@ -349,32 +297,40 @@ for epoch in range(1, args.epochs + 1):
         tr_se += mse.item() * g.num_nodes
         tr_n += g.num_nodes
 
-    rmse_tr = math.sqrt(tr_se / tr_n) * target_scaler.scale_[0]
+    rmse_tr = math.sqrt(tr_se / tr_n) * target_scaler.scale_[0] + target_scaler.mean_[0]
 
     # --------- validation ----------
     model.eval()
     val_se, val_n = 0.0, 0
+    all_pred, all_true = [], []
     with torch.no_grad():
         for g in val_loader:
             g = g.to(DEVICE)
-            mse = criterion(model(g), g.y)
+            out = model(g)
+            all_pred.append(out.cpu())
+            all_true.append(g.y.cpu())
+            mse = criterion(out, g.y)
             val_se += mse.item() * g.num_nodes
             val_n += g.num_nodes
-    rmse_val = math.sqrt(val_se / val_n) * target_scaler.scale_[0]
 
+    # Concatenate all predictions and targets
+    preds = torch.cat(all_pred, dim=0)
+    trues = torch.cat(all_true, dim=0)
+
+    trues_watt = trues.numpy().flatten() * target_scaler.scale_[0] + target_scaler.mean_[0] + target_scaler.mean_[0]
+    print("Min:", trues_watt.min())
+    print("Max:", trues_watt.max())
+    print("Percentiles:", np.percentile(trues_watt, [0, 25, 50, 75, 90, 100]))
+
+    rmse_val = math.sqrt(val_se / val_n) * target_scaler.scale_[0] + target_scaler.mean_[0]
+
+    
+    group_rmses = group_rmse(preds, trues, target_scaler.scale_[0], target_scaler.mean_[0])
+    
+    # Logging
+    group_rmses_str = "  ".join([f"{label}={rmse:.3f}W" for label, rmse in group_rmses.items()])
     print(f"Epoch {epoch:03d}  RMSE_train={rmse_tr:8.3f} W  "
-          f"RMSE_val={rmse_val:8.3f} W")
-
-    # early stopping ------------------------------------------------------------
-    if rmse_val < best_val - 1e-3:
-        best_val = rmse_val
-        patience_ctr = 0
-        torch.save(model.state_dict(), "best_gnn.pt")
-    else:
-        patience_ctr += 1
-        if patience_ctr >= patience:
-            print("Early stop triggered @ epoch", epoch)
-            break
+          f"RMSE_val={rmse_val:8.3f} W  {group_rmses_str}")
 
 # ---------------------------------------------------------------------
 # 8 – Save artefact bundle ------------------------------------------------------
@@ -405,8 +361,7 @@ print("✅ Bundle saved → gnn_power_predictor.pth")
 
 def _load_bundle(path: str | Path):
     b = torch.load(path, map_location=DEVICE)
-    mdl_cls = PowerGNN if b["model_type"] == "gnn" else PowerMLP
-    mdl = mdl_cls(len(b["feature_cols"]), hidden=b["hidden"],
+    mdl = ModelCls(len(b["feature_cols"]), hidden=b["hidden"],
                   dropout=b["dropout"], use_batchnorm=b["use_batchnorm"]).to(DEVICE)
     mdl.load_state_dict(b["model_state_dict"])
     mdl.eval()
