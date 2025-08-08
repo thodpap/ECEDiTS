@@ -1,8 +1,10 @@
 NUMERIC_COLS = [
-    "num_nodes_alloc",
     "cores_per_task",
-    "num_cores_alloc",
+    "num_cores_req",
+    "num_gpus_req",
+    "num_nodes_req",
     "mem_req",
+    "num_tasks",
     "run_time",
 ]
 CATEGORICAL_COLS = [
@@ -11,4 +13,4 @@ CATEGORICAL_COLS = [
     "partition",
 ]
 TARGET_RAW = "node_power_consumption"   # raw list or scalar in CSV
-target_col = "power_per_node_w"         # our cleaned & scaled target
+TARGET_COL = "power_per_node_w"         # our cleaned & scaled target

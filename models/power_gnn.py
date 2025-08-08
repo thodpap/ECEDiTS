@@ -23,6 +23,7 @@ class PowerGNN(nn.Module):
 
         self.head = nn.Sequential(
             nn.Linear(hidden, hidden * 2),
+            nn.ReLU(),
             nn.Linear(hidden * 2, hidden // 2),
             nn.ReLU(),
             nn.Dropout(dropout) if dropout > 0 else nn.Identity(),

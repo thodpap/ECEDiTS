@@ -12,11 +12,12 @@ class PowerMLP(nn.Module):
             nn.ReLU(),
             nn.Dropout(dropout) if dropout > 0 else nn.Identity(),
             nn.Linear(hidden, hidden // 2),
+            nn.BatchNorm1d(hidden) if use_batchnorm else nn.Identity(),
             nn.ReLU(),
             nn.Dropout(dropout) if dropout > 0 else nn.Identity(),
-            nn.Linear(hidden // 2, 1),
+            nn.Linear(hidden // 2, 1)
         ]
         self.net = nn.Sequential(*layers)
 
-    def forward(self, data: Data):
-        return self.net(data.x)
+    def forward(self, data):
+        return self.net(data)

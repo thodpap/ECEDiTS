@@ -42,16 +42,21 @@ from typing import Dict, List
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from dataset_transformation import parse_dataset
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from torch.optim import Adam
-from torch_geometric.data import Data
 from torch_geometric.loader import DataLoader
-from torch_geometric.nn import GCNConv, global_mean_pool, BatchNorm
-from torch_geometric.utils import add_self_loops
+from torch.optim import Adam
+
+from torch_geometric.data import Data
+
+from torch_geometric.utils import to_undirected, add_self_loops
 from sklearn.neighbors import NearestNeighbors
+import torch
+import numpy as np
+
+import math
 
 pd.set_option("display.max_columns", None)
 
@@ -71,7 +76,7 @@ parser.add_argument("--cut", type=float, default=0.3, help="We are splitting int
 parser.add_argument("--validation_split", type=float, default=0.2, help="We are splitting into cut and (1-cut) the dataset. We train on the cut part")
 parser.add_argument("--batch_size", type=int, default=16)
 parser.add_argument("--learning_rate", type=float, default=1e-4)
-parser.add_argument("--weight_decay", type=float, default=1e-3)
+parser.add_argument("--weight_decay", type=float, default=1e-4)
 parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
 parser.add_argument("--charts", action="store_true", help="show power consumption chart for 7 random jobs")
 args = parser.parse_args()
@@ -92,130 +97,9 @@ if args.charts:
     import charts
     charts.power_consumption_chart(df)
 
-required_cols = set(NUMERIC_COLS + CATEGORICAL_COLS + [TARGET_RAW, "start_time"])
-missing = required_cols.difference(df.columns)
-if missing:
-    raise ValueError(f"CSV is missing required columns: {sorted(missing)}")
+train_df, val_df, future_test_df, feature_scaler, target_scaler, ohe, ohe_feature_names, feature_cols = parse_dataset(df, args)
+print(f"Regarding target scaler: mean={target_scaler.mean_[0]:.2f} W, scale={target_scaler.scale_[0]:.2f} W")
 
-# 2.1  Reduce the (possibly stringified list) power column to mean power --------
-
-def _reduce_power(x: str | float | int) -> float:
-    if isinstance(x, str) and x.startswith("["):
-        try:
-            vals = np.fromstring(re.sub(r"[\[\],]", " ", x), sep=" ")
-        except ValueError:
-            vals = np.array([])
-        return np.nan if vals.size == 0 else float(np.mean(vals))
-    return np.nan if pd.isna(x) else float(x)
-
-print("  ∅ Reducing raw power column …")
-df[TARGET_RAW] = df[TARGET_RAW].apply(_reduce_power)
-
-# Keep only fully-populated rows ------------------------------------------------
-df = df.dropna(subset=NUMERIC_COLS + CATEGORICAL_COLS + [TARGET_RAW, "start_time"])
-
-# 2.2  Compute *per-node* power & clip extreme outliers ------------------------
-df[target_col] = df[TARGET_RAW] / df["num_nodes_alloc"].clip(lower=1)
-lo, hi = df[target_col].quantile([0.005, 0.995])
-df = df[df[target_col].between(lo, hi)]
-
-print("Target watts stats:")
-print(df[target_col].describe()[["min", "mean", "max"]])
-
-# ---------------------------------------------------------------------
-# 3 – Time-ordered split (first 30 % ⇒ train/val) ------------------------------
-# ---------------------------------------------------------------------
-print("  ∅ Time-ordering by start_time …")
-df["start_time"] = pd.to_datetime(df["start_time"])
-df = df.sort_values("start_time").reset_index(drop=True)
-
-n_total = len(df)
-cut_30 = int(args.cut * n_total)
-train_val_df = df.iloc[:cut_30].reset_index(drop=True)
-future_test_df = df.iloc[cut_30:].reset_index(drop=True)  # untouched by training
-
-n_train = int((1 - args.validation_split) * len(train_val_df))
-train_df = train_val_df.iloc[:n_train]
-val_df   = train_val_df.iloc[n_train:]
-
-print(f"Rows  total={n_total}  train={len(train_df)}  val={len(val_df)}  "
-      f"future-test={len(future_test_df)}")
-
-# ---------------------------------------------------------------------
-# 4 – Encode features (One-Hot + StandardScaler) -------------------------------
-# ---------------------------------------------------------------------
-print("  ∅ Fitting feature transformers …")
-scaler = StandardScaler()
-scaler.fit(train_df[NUMERIC_COLS])
-
-# OneHotEncoder is *fitted on train* only -> prevents information leak ----------
-ohe = OneHotEncoder(sparse_output=False, handle_unknown="ignore", dtype=np.float32)
-ohe.fit(train_df[CATEGORICAL_COLS].astype(str))
-
-all_ohe_cols: List[str] = ohe.get_feature_names_out(CATEGORICAL_COLS).tolist()
-feature_cols: List[str] = NUMERIC_COLS + all_ohe_cols
-
-
-def transform_block(block: pd.DataFrame) -> torch.Tensor:
-    """Return a *float32* tensor with scaled/encoded features."""
-    num = scaler.transform(block[NUMERIC_COLS])
-    cat = ohe.transform(block[CATEGORICAL_COLS].astype(str))
-    feats = np.hstack([num, cat]).astype(np.float32)
-    return torch.tensor(feats, dtype=torch.float32)
-
-
-def transform_target(block: pd.DataFrame) -> torch.Tensor:
-    tgt = block[[target_col]].values.astype(np.float32)
-    tgt = (tgt - tgt.mean()) / tgt.std()   # cheap standardisation
-    return torch.tensor(tgt, dtype=torch.float32)
-
-# Fit a *target* StandardScaler for proper inverse-transform during inference ---
-target_scaler = StandardScaler()
-target_scaler.fit(train_df[[target_col]])
-
-# ---------------------------------------------------------------------
-# 5 – Graph helpers -------------------------------------------------------------
-# ---------------------------------------------------------------------
-
-def make_graph(x: torch.Tensor, y: torch.Tensor, k: int = 5) -> Data:
-    """k-NN graph (undirected, self-loops)."""
-    n = x.size(0)
-    if n == 1:
-        return Data(x=x, y=y, edge_index=torch.empty((2, 0), dtype=torch.long))
-
-    k = min(k, n - 1)
-    nbrs = NearestNeighbors(n_neighbors=k + 1, metric="euclidean").fit(x)
-    _, idx = nbrs.kneighbors(x)
-
-    row = np.repeat(np.arange(n), k)
-    col = idx[:, 1:].reshape(-1)
-    edge_index = torch.tensor(np.array([row, col]), dtype=torch.long)
-    edge_index, _ = add_self_loops(edge_index, num_nodes=n)
-    return Data(x=x, y=y, edge_index=edge_index)
-
-
-def build_graph_list(block_df: pd.DataFrame, k: int = 5) -> List[Data]:
-    X_block = transform_block(block_df)
-    y_block = torch.tensor(target_scaler.transform(block_df[[target_col]]),
-                           dtype=torch.float32)
-    graphs: List[Data] = []
-    for start in range(0, len(block_df), args.batch_nodes):
-        g = make_graph(
-            X_block[start:start + args.batch_nodes],
-            y_block[start:start + args.batch_nodes],
-            k=k
-        )
-        graphs.append(g)
-    return graphs
-
-print("▶ Building train & val loaders …")
-train_loader = DataLoader(build_graph_list(train_df, k=args.k_knn), batch_size=args.batch_size, shuffle=True, num_workers=6)
-val_loader   = DataLoader(build_graph_list(val_df, k=args.k_knn),   batch_size=args.batch_size, shuffle=False, num_workers=6)
-
-# ---------------------------------------------------------------------
-# 6 – Model definitions ---------------------------------------------------------
-# ---------------------------------------------------------------------
-# Pick backbone ----------------------------------------------------------------
 if args.model == "gnn":
     from models.power_gnn import PowerGNN
     ModelCls = PowerGNN
@@ -233,6 +117,7 @@ criterion = GroupedLoss(
     weights=(100.0, 2.0, 1.0),
     powers=(4, 3, 2)
 )
+criterion = nn.MSELoss()
 optimizer = Adam(model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay)
 
 # ---------------------------------------------------------------------
@@ -242,47 +127,133 @@ print("▶ Training …")
 patience, patience_ctr, best_val = 15, 0, float("inf")
 
 
-def group_rmse(pred: torch.Tensor, target: torch.Tensor, scale: float, mean: float, n_bins: int = 3) -> dict:
+def group_rmse_scale(
+    pred: torch.Tensor,
+    target: torch.Tensor,
+    scale: float,
+    mean: float,
+    bin_edges: list | None = None,
+) -> dict:
     """
-    Compute RMSE in real-world units (Watts) per group of true target values.
-    Bins are computed automatically based on target range.
+    Compute RMSE in real-world units per target-value group.
 
     Args:
-        pred: Predictions (torch.Tensor).
-        target: Ground truth values (torch.Tensor).
-        scale: Scaling factor to revert normalization.
-        mean: Mean to revert normalization.
-        n_bins: Number of bins to create (default=5).
-
+        pred: Predictions (torch.Tensor), scaled.
+        target: Ground truth (torch.Tensor), scaled.
+        scale: target_scaler.scale_[0]
+        mean: target_scaler.mean_[0]
+        bin_edges: Optional list of lower edges (e.g. [0, 500, 1000]) in real units.
+                   If provided, bins will be [edge0-edge1), [edge1-edge2), ..., [last-inf).
+                   If None, falls back to 3 equal-width bins based on observed min/max.
     Returns:
-        dict: RMSE per bin label.
+        dict mapping labels like "0-500W" or "1000-infW" to RMSE.
     """
-    # Flatten, move to CPU, inverse-transform
-    pred = pred.view(-1).detach().cpu().numpy() * scale + mean
-    target = target.view(-1).detach().cpu().numpy() * scale + mean
-    
-    print(f"Predictions: min={pred.min():.1f}W, max={pred.max():.1f}W")
+    print(f"Preditions mean and sigma: {pred.mean().item():.2f} ± {pred.std().item():.2f}")
+    # inverse-transform to real Watts
+    pred_w = pred.view(-1).detach().cpu().numpy() * scale + mean
+    target_w = target.view(-1).detach().cpu().numpy() * scale + mean
 
-    # Compute bin edges (including last inf)
-    min_val, max_val = np.min(target), np.max(target)
-    bins = np.linspace(min_val, max_val, n_bins)
-    bins = np.append(bins, [float("inf")])  # ensure last bin is open-ended
+    print(f"Predictions: min={pred_w.min():.1f}W, max={pred_w.max():.1f}W")
+    print(f"Targets:     min={target_w.min():.1f}W, max={target_w.max():.1f}W")
+
+    if bin_edges is None:
+        # fallback: equal-width using 3 bins covering observed range
+        min_val, max_val = target_w.min(), target_w.max()
+        edges = np.linspace(min_val, max_val, 4)  # produces 3 intervals
+    else:
+        # use provided edges, ensure sorted and non-negative
+        edges = np.array(sorted(bin_edges), dtype=float)
 
     results = {}
-    for i in range(len(bins) - 1):
-        low, high = bins[i], bins[i + 1]
-        mask = (target >= low) & (target < high)
-        n = mask.sum()
-        if n == 0:
-            rmse = float('nan')
+    for i in range(len(edges)):
+        low = edges[i]
+        if i + 1 < len(edges):
+            high = edges[i + 1]
+            mask = (target_w >= low) & (target_w < high)
+            label = f"{int(low)}-{int(high)}W"
         else:
-            rmse = math.sqrt(np.mean((pred[mask] - target[mask]) ** 2))
+            # last bin: low to infinity, include anything >= low
+            mask = (target_w >= low)
+            label = f"{int(low)}-infW"
 
-        label = f"{int(low)}-{int(high)}W" if high != float("inf") else f"{int(low)}-infW"
+        if mask.sum() == 0:
+            rmse = float("nan")
+        else:
+            # print(pred_w[mask].shape, target_w[mask].shape)
+            rmse = math.sqrt(np.mean((pred_w[mask] - target_w[mask]) ** 2))
+
         results[label] = rmse
 
     return results
 
+
+def group_rmse(
+    pred: torch.Tensor,
+    target: torch.Tensor,
+    scale: float,
+    mean: float,
+    bin_edges: list | None = None
+):
+    return group_rmse_scale(pred, target, 1, 1, bin_edges=[0, 0.33, 0.67])
+
+
+def make_graph_from_block(block_df, k_knn):
+    """
+    block_df must contain:
+        - 'features'  : np.ndarray shape (n_nodes, n_feats)
+        - 'y_scaled'  : np.ndarray shape (n_nodes, 1)  (or a scalar per row)
+    Returns: torch_geometric.data.Data
+    """
+    x = torch.tensor(np.vstack(block_df["features"].values),
+                     dtype=torch.float32)
+    y = torch.tensor(block_df["y_scaled"].values,
+                     dtype=torch.float32).unsqueeze(1)  # shape (n,1)
+
+    n = x.size(0)
+    if n == 1:                     # degenerate, no neighbours
+        edge_index = torch.empty((2, 0), dtype=torch.long)
+    else:
+        k = min(k_knn, n - 1)
+        nbrs = NearestNeighbors(n_neighbors=k + 1, metric="euclidean")
+        nbrs.fit(x.cpu().numpy())
+        _, idx = nbrs.kneighbors(x.cpu().numpy())
+
+        row = np.repeat(np.arange(n), k)
+        col = idx[:, 1:].reshape(-1)
+        edge_index = torch.tensor(np.vstack([row, col]), dtype=torch.long)
+        edge_index = to_undirected(edge_index, num_nodes=n)
+        edge_index, _ = add_self_loops(edge_index, num_nodes=n)
+
+    return Data(x=x, y=y, edge_index=edge_index)
+
+def build_epoch_graphs(df, *, batch_nodes: int, k_knn: int):
+    """
+    Randomly shuffles rows, chops them into chunks of `batch_nodes`,
+    turns each chunk into a graph.  Called once **at the start of every epoch**.
+    """
+    indices = np.random.permutation(len(df))
+    graphs = []
+    for start in range(0, len(indices), batch_nodes):
+        block_idx = indices[start:start + batch_nodes]
+        block_df = df.iloc[block_idx]
+        graphs.append(make_graph_from_block(block_df, k_knn))
+    return graphs
+
+
+train_loader = DataLoader(
+    build_epoch_graphs(train_df,
+                        batch_nodes=args.batch_nodes,
+                        k_knn=args.k_knn),
+    batch_size=args.batch_size,
+    shuffle=True,            # shuffles *graphs* this epoch
+    num_workers=0)           # graphs are already in-memory
+val_loader = DataLoader(
+    build_epoch_graphs(val_df,
+                        batch_nodes=args.batch_nodes,
+                        k_knn=args.k_knn),   # you may keep val static if you wish
+    batch_size=args.batch_size,
+    shuffle=False,
+    num_workers=0)
 
 for epoch in range(1, args.epochs + 1):
     model.train()
@@ -295,11 +266,11 @@ for epoch in range(1, args.epochs + 1):
         mse.backward()
         optimizer.step()
         tr_se += mse.item() * g.num_nodes
-        tr_n += g.num_nodes
+        tr_n  += g.num_nodes
 
-    rmse_tr = math.sqrt(tr_se / tr_n) * target_scaler.scale_[0] + target_scaler.mean_[0]
+    rmse_tr = math.sqrt(tr_se / tr_n) * target_scaler.scale_[0]
 
-    # --------- validation ----------
+    # -------- validation ------------------------------------------
     model.eval()
     val_se, val_n = 0.0, 0
     all_pred, all_true = [], []
@@ -311,26 +282,29 @@ for epoch in range(1, args.epochs + 1):
             all_true.append(g.y.cpu())
             mse = criterion(out, g.y)
             val_se += mse.item() * g.num_nodes
-            val_n += g.num_nodes
+            val_n  += g.num_nodes
 
-    # Concatenate all predictions and targets
     preds = torch.cat(all_pred, dim=0)
     trues = torch.cat(all_true, dim=0)
 
-    trues_watt = trues.numpy().flatten() * target_scaler.scale_[0] + target_scaler.mean_[0] + target_scaler.mean_[0]
-    print("Min:", trues_watt.min())
-    print("Max:", trues_watt.max())
-    print("Percentiles:", np.percentile(trues_watt, [0, 25, 50, 75, 90, 100]))
+    rmse_val = math.sqrt(val_se / val_n) * target_scaler.scale_[0]
+    group_rmses = group_rmse(preds, trues, target_scaler.scale_[0], target_scaler.mean_[0], bin_edges=[0, 550, 750])
 
-    rmse_val = math.sqrt(val_se / val_n) * target_scaler.scale_[0] + target_scaler.mean_[0]
-
-    
-    group_rmses = group_rmse(preds, trues, target_scaler.scale_[0], target_scaler.mean_[0])
-    
-    # Logging
-    group_rmses_str = "  ".join([f"{label}={rmse:.3f}W" for label, rmse in group_rmses.items()])
-    print(f"Epoch {epoch:03d}  RMSE_train={rmse_tr:8.3f} W  "
+    # -------- logging / early-stop --------------------------------
+    group_rmses_str = "  ".join(
+        f"{label}={rmse:.3f}W" for label, rmse in group_rmses.items())
+    print(f"Epoch {epoch:03d}  "
+          f"RMSE_train={rmse_tr:8.3f} W  "
           f"RMSE_val={rmse_val:8.3f} W  {group_rmses_str}")
+
+    # if rmse_val < best_val:
+    #     best_val = rmse_val
+    #     patience_ctr = 0
+    # else:
+    #     patience_ctr += 1
+    #     if patience_ctr > patience:
+    #         print("⏹️  Early stopping triggered.")
+    #         break
 
 # ---------------------------------------------------------------------
 # 8 – Save artefact bundle ------------------------------------------------------
@@ -402,5 +376,5 @@ def predict_power(job_dict: Dict) -> float:
 if __name__ == "__main__":
     demo_job = df.iloc[0].to_dict()
     pred = predict_power(demo_job)
-    actual = demo_job[target_col]
+    actual = demo_job[TARGET_COL]
     print("\nExample inference →  pred={:.1f} W   actual={:.1f} W".format(pred, actual))
