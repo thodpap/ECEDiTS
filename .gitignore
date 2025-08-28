@@ -1,4 +1,5 @@
-datasets/
+*.csv
+*.parquet
 *.pth
 *.pt
 __pycache__/
