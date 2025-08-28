@@ -55,7 +55,7 @@ parser.add_argument("--cut", type=float, default=0.3, help="We are splitting int
 parser.add_argument("--patience", type=int, default=15, help="early‑stopping patience (epochs)")
 parser.add_argument("--batch_size", type=int, default=1024)
 parser.add_argument("--learning_rate", type=float, default=1e-4)
-parser.add_argument("--weight_decay", type=float, default=1e-5, help="L2 regularization")
+parser.add_argument("--weight_decay", type=float, default=1e-3, help="L2 regularization")
 parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
 parser.add_argument("--validation_split", type=float, default=0.2, help="We are splitting into cut and (1-cut) the dataset. We train on the cut part")
 

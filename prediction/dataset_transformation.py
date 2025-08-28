@@ -64,8 +64,13 @@ def parse_dataset(
     cut_idx = int(args.cut * n_total)
     # Shuffle before splitting to make it random
     df_shuffled = df.sample(frac=1, random_state=args.seed if hasattr(args, "seed") else 42).reset_index(drop=True)
-    train_val_df, future_test_df = df_shuffled.iloc[:cut_idx].copy(), df_shuffled.iloc[cut_idx:].copy()
+    # Randomly select train+val and future sets
+    train_val_indices = df_shuffled.sample(n=cut_idx, random_state=args.seed if hasattr(args, "seed") else 42).index
+    future_test_indices = df_shuffled.index.difference(train_val_indices)
+    train_val_df = df_shuffled.loc[train_val_indices].copy()
+    future_test_df = df_shuffled.loc[future_test_indices].copy()
 
+    # Randomly split train and val
     train_df, val_df = train_test_split(
         train_val_df,
         test_size=args.validation_split,
