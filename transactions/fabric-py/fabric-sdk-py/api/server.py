@@ -1,0 +1,293 @@
+from concurrent import futures
+import grpc
+import logging
+import test_pb2
+import test_pb2_grpc
+import resources1
+import threading
+from pymongo import MongoClient
+from datetime import datetime
+import asyncio
+from hfc.fabric import Client
+
+def initiate_fabric():
+    loop = asyncio.get_event_loop()
+    cli = Client(net_profile="test/fixtures/network.json")
+    org1_admin = cli.get_user('org1.example.com', 'Admin')
+
+    response = loop.run_until_complete(cli.channel_create(
+        orderer='orderer.example.com',
+        channel_name='businesschannel',
+        requestor=org1_admin,
+        config_yaml='test/fixtures/e2e_cli/',
+        channel_profile='TwoOrgsChannel'
+    ))
+    if not (response == True):
+        print('Error creating channel')
+        return
+    
+    responses = loop.run_until_complete(cli.channel_join(
+               requestor=org1_admin,
+               channel_name='businesschannel',
+               peers=['peer0.org1.example.com',
+                      'peer1.org1.example.com'],
+               orderer='orderer.example.com'
+               ))
+    if not (len(responses) == 2):
+        print('Error joining channel')
+        return
+
+    cli.new_channel('businesschannel')
+    import os
+    gopath_bak = os.environ.get('GOPATH', '')
+    gopath = os.path.normpath(os.path.join(
+                        os.path.dirname(os.path.realpath('__file__')),
+                        'test/fixtures/chaincode'
+                        ))
+    os.environ['GOPATH'] = os.path.abspath(gopath)
+
+    responses = loop.run_until_complete(cli.chaincode_install(
+               requestor=org1_admin,
+               peers=['peer0.org1.example.com',
+                      'peer1.org1.example.com'],
+               cc_path='github.com/example_cc',
+               cc_name='example_cc',
+               cc_version='v1.0'
+               ))
+    if isinstance(responses, list) and responses[0].response.status == 200:
+        print("✅ Chaincode installed successfully.")
+    else:
+        print("❌ Chaincode installation failed.")
+        print(f"Response: {responses[0]}")
+        return
+    
+    # TODO : remove this in future, is for sample balances
+    args = ['10.0.0.0', '9000', 
+            '10.0.0.1', '9000']
+        
+    response = loop.run_until_complete(cli.chaincode_instantiate(
+        requestor=org1_admin,
+        channel_name='businesschannel',
+        peers=['peer0.org1.example.com'],
+        args=args,
+        cc_name='example_cc',
+        cc_version='v1.0',
+        collections_config=None,  # optional
+        transient_map=None,       # optional
+        wait_for_event=True       # optional
+    ))
+
+    if isinstance(response, dict) and response.get('name') == 'example_cc':
+        print("✅ Chaincode instantiated successfully.")
+        print(f"Initial setup is : {args}")
+    else:
+        print("❌ Chaincode instantiation failed.")
+        print(f"Response: {response}")
+
+    
+    # Prepare IP/balance pairs
+    all_args = []
+    for i in range(2, 12):
+        all_args.append(f"10.0.0.{i}")
+        all_args.append("9000")  # balance
+
+    # Loop in chunks of 4 args (2 IPs per upgrade)
+    base_version = 2
+    for i in range(0, len(all_args), 4):
+        args = all_args[i:i+4]
+        version = f"v{base_version}.{i//4}"  # e.g., v2.0, v2.1, v2.2...
+
+        # Step 1: Install new version
+        responses = loop.run_until_complete(cli.chaincode_install(
+            requestor=org1_admin,
+            peers=['peer0.org1.example.com', 'peer1.org1.example.com'],
+            cc_path='github.com/example_cc',
+            cc_name='example_cc',
+            cc_version=version
+        ))
+
+        if isinstance(responses, list) and hasattr(responses[0], 'response') and responses[0].response.status == 200:
+            print(f"✅ Chaincode {version} installed successfully for args: {args}")
+        else:
+            print(f"❌ Chaincode installation failed for version {version}")
+            print(f"Response: {responses}")
+            continue  # skip upgrade if install failed
+
+        # Step 2: Upgrade the chaincode on the channel
+        response = loop.run_until_complete(cli.chaincode_upgrade(
+            requestor=org1_admin,
+            channel_name='businesschannel',
+            peers=['peer0.org1.example.com'],
+            args=args,
+            cc_name='example_cc',
+            cc_version=version,
+            collections_config=None,
+            transient_map=None,
+            wait_for_event=True
+        ))
+
+        if isinstance(response, dict) and response.get('version') == version:
+            print(f"✅ Chaincode {version} upgraded successfully for args: {args}")
+        else:
+            print(f"❌ Chaincode upgrade failed for version {version} and args: {args}")
+            print(f"Response: {response}")
+    
+    return cli, org1_admin, loop
+
+def insert_to_ledger(loop, cli, admin, sender, receiver, amount):
+    args = [f'{sender}', f'{receiver}', f'{amount}']
+    response = loop.run_until_complete(cli.chaincode_invoke(
+                    requestor=admin,
+                    channel_name='businesschannel',
+                    peers=['peer0.org1.example.com'],
+                    args=args,
+                    cc_name='example_cc',
+                    transient_map=None, # optional, for private data
+                    wait_for_event=True, # for being sure chaincode invocation has been commited in the ledger, default is on tx event
+                    #cc_pattern='^invoked*' # if you want to wait for chaincode event and you have a `stub.SetEvent("invoked", value)` in your chaincode
+                    ))
+    print(f"✅ Invoke called for payment of {args[2]} made from {args[0]} to {args[1]}")
+
+
+class apiServicer(test_pb2_grpc.firstApiServicer):
+
+    def __init__(self):
+        # self.db = resources1.read_route_guide_database()
+        self.cli, self.org1_admin, self.loop = initiate_fabric()
+        self.bids = []
+        self.auction_active = False
+        self.auction_result = None
+        self.lock = threading.Lock()
+        self.ip = '10.0.0.0'
+
+        # MongoDB setup
+        client = MongoClient("mongodb://localhost:27017/")
+        self.mongo_db = client["auctionDB"]
+        self.bids_collection = self.mongo_db["bids"]
+
+        # Track workload IDs
+        self.current_workload_id = None
+
+
+    def StartAuction(self, request, context):
+        with self.lock:
+            if self.auction_active:
+                return test_pb2.Message(contents=f"❌ Auction already running for {self.current_workload_id}")
+
+            self.current_workload_id = request.workload_id
+            self.bids = []
+            self.auction_active = True
+            self.auction_result = None
+
+            print(f"✅ Auction started for workload {self.current_workload_id}")
+            self.start_auction_timer()
+
+            return test_pb2.Message(contents=f"Auction started for {self.current_workload_id}")
+
+
+    def GetWorkloadHistory(self, request, context):
+        doc = self.bids_collection.find_one({"workload_id": request.workload_id})
+        if not doc:
+            return test_pb2.WorkloadHistory(workload_id=request.workload_id)
+
+        # Convert DB document into protobuf
+        return test_pb2.WorkloadHistory(
+            workload_id=doc["workload_id"],
+            bids=[
+                test_pb2.BidEntry(
+                    price=bid["price"],
+                    address=bid["address"],
+                    timestamp=bid["timestamp"].isoformat() if bid.get("timestamp") else ""
+                )
+                for bid in doc.get("bids", [])
+            ],
+            winner=doc["auction_result"]["winner"],
+            bid_price=doc["auction_result"]["bid_price"],
+            final_price=doc["auction_result"]["final_price"],
+        )
+
+    def start_auction_timer(self):
+        def end_auction():
+            with self.lock:
+                self.auction_active = False
+                self.auction_result = resources1.run_auction(self.bids)
+
+                # Save auction to MongoDB
+                self.bids_collection.insert_one({
+                    "workload_id": self.current_workload_id,
+                    "bids": [
+                        {
+                            "price": bid.price,
+                            "address": bid.server.address,
+                            "timestamp": datetime.utcnow()
+                        }
+                        for bid in self.bids
+                    ],
+                    "auction_result": {
+                        "winner": self.auction_result.winner,
+                        "bid_price": self.auction_result.bid_price,
+                        "final_price": self.auction_result.final_price,
+                    }
+                })
+
+                ### TODO
+                ### insert the auction winner to the ledger
+                insert_to_ledger(self.loop, self.cli, self.org1_admin, self.auction_result.winner, self.ip, self.auction_result.final_price)
+
+                print(f"Auction ended for workload {self.current_workload_id}. Winner:", self.auction_result)
+
+        timer = threading.Timer(20, end_auction)  # 10s for testing
+        timer.start()
+
+    def receiveBid(self, request, context):
+        with self.lock:
+            if not self.auction_active:
+                return test_pb2.Message(contents="❌ No active auction. Please wait for StartAuction.")
+
+            if request.workload_id != self.current_workload_id:
+                return test_pb2.Message(contents=f"❌ Invalid workload ID. Expected {self.current_workload_id}, got {request.workload_id}")
+
+            self.bids.append(request)
+            print(f"📥 Bid received for {self.current_workload_id}: {request}")
+            return test_pb2.Message(contents="✅ Bid accepted")
+
+
+
+    def GetAuctionResult(self, request, context):
+        with self.lock:
+            if self.auction_result is None:
+                return test_pb2.AuctionResult(
+                    winner="", bid_price=0, final_price=0, msg="Auction still running"
+                )
+            
+            if request.address == self.auction_result.winner:
+                return test_pb2.AuctionResult(
+                    winner=self.auction_result.winner,
+                    bid_price=self.auction_result.bid_price,
+                    final_price=self.auction_result.final_price,
+                    msg=f"🎉 You won the auction for {self.current_workload_id}! "
+                        f"Your bid was {self.auction_result.bid_price}, "
+                        f"but you pay {self.auction_result.final_price}"
+                )
+            else:
+                return test_pb2.AuctionResult(
+                    winner=self.auction_result.winner,
+                    bid_price=self.auction_result.bid_price,
+                    final_price=self.auction_result.final_price,
+                    msg=f"You lost {self.current_workload_id}. Winner is {self.auction_result.winner} "
+                        f"with bid {self.auction_result.bid_price}, pays {self.auction_result.final_price}"
+                )
+    
+
+def serve():
+    server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))
+    test_pb2_grpc.add_firstApiServicer_to_server(
+        apiServicer(), server
+    )
+    server.add_insecure_port("[::]:50051")
+    server.start()
+    server.wait_for_termination()
+
+if __name__ == "__main__":
+    logging.basicConfig()
+    serve()

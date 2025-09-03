@@ -1,0 +1,92 @@
+from google.protobuf.internal import containers as _containers
+from google.protobuf import descriptor as _descriptor
+from google.protobuf import message as _message
+from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Mapping, Optional as _Optional, Union as _Union
+
+DESCRIPTOR: _descriptor.FileDescriptor
+
+class AuctionRequest(_message.Message):
+    __slots__ = ("workload_id",)
+    WORKLOAD_ID_FIELD_NUMBER: _ClassVar[int]
+    workload_id: str
+    def __init__(self, workload_id: _Optional[str] = ...) -> None: ...
+
+class AuctionResult(_message.Message):
+    __slots__ = ("winner", "bid_price", "final_price", "msg")
+    WINNER_FIELD_NUMBER: _ClassVar[int]
+    BID_PRICE_FIELD_NUMBER: _ClassVar[int]
+    FINAL_PRICE_FIELD_NUMBER: _ClassVar[int]
+    MSG_FIELD_NUMBER: _ClassVar[int]
+    winner: str
+    bid_price: int
+    final_price: int
+    msg: str
+    def __init__(self, winner: _Optional[str] = ..., bid_price: _Optional[int] = ..., final_price: _Optional[int] = ..., msg: _Optional[str] = ...) -> None: ...
+
+class Message(_message.Message):
+    __slots__ = ("contents",)
+    CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    contents: str
+    def __init__(self, contents: _Optional[str] = ...) -> None: ...
+
+class WalletAddr(_message.Message):
+    __slots__ = ("addr",)
+    ADDR_FIELD_NUMBER: _ClassVar[int]
+    addr: str
+    def __init__(self, addr: _Optional[str] = ...) -> None: ...
+
+class Transaction(_message.Message):
+    __slots__ = ("amount", "senderAddr", "recepientAddr")
+    AMOUNT_FIELD_NUMBER: _ClassVar[int]
+    SENDERADDR_FIELD_NUMBER: _ClassVar[int]
+    RECEPIENTADDR_FIELD_NUMBER: _ClassVar[int]
+    amount: int
+    senderAddr: WalletAddr
+    recepientAddr: WalletAddr
+    def __init__(self, amount: _Optional[int] = ..., senderAddr: _Optional[_Union[WalletAddr, _Mapping]] = ..., recepientAddr: _Optional[_Union[WalletAddr, _Mapping]] = ...) -> None: ...
+
+class IpAddr(_message.Message):
+    __slots__ = ("address",)
+    ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    address: str
+    def __init__(self, address: _Optional[str] = ...) -> None: ...
+
+class Bid(_message.Message):
+    __slots__ = ("price", "server", "workload_id")
+    PRICE_FIELD_NUMBER: _ClassVar[int]
+    SERVER_FIELD_NUMBER: _ClassVar[int]
+    WORKLOAD_ID_FIELD_NUMBER: _ClassVar[int]
+    price: int
+    server: IpAddr
+    workload_id: str
+    def __init__(self, price: _Optional[int] = ..., server: _Optional[_Union[IpAddr, _Mapping]] = ..., workload_id: _Optional[str] = ...) -> None: ...
+
+class WorkloadRequest(_message.Message):
+    __slots__ = ("workload_id",)
+    WORKLOAD_ID_FIELD_NUMBER: _ClassVar[int]
+    workload_id: str
+    def __init__(self, workload_id: _Optional[str] = ...) -> None: ...
+
+class BidEntry(_message.Message):
+    __slots__ = ("price", "address", "timestamp")
+    PRICE_FIELD_NUMBER: _ClassVar[int]
+    ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
+    price: int
+    address: str
+    timestamp: str
+    def __init__(self, price: _Optional[int] = ..., address: _Optional[str] = ..., timestamp: _Optional[str] = ...) -> None: ...
+
+class WorkloadHistory(_message.Message):
+    __slots__ = ("workload_id", "bids", "winner", "bid_price", "final_price")
+    WORKLOAD_ID_FIELD_NUMBER: _ClassVar[int]
+    BIDS_FIELD_NUMBER: _ClassVar[int]
+    WINNER_FIELD_NUMBER: _ClassVar[int]
+    BID_PRICE_FIELD_NUMBER: _ClassVar[int]
+    FINAL_PRICE_FIELD_NUMBER: _ClassVar[int]
+    workload_id: str
+    bids: _containers.RepeatedCompositeFieldContainer[BidEntry]
+    winner: str
+    bid_price: int
+    final_price: int
+    def __init__(self, workload_id: _Optional[str] = ..., bids: _Optional[_Iterable[_Union[BidEntry, _Mapping]]] = ..., winner: _Optional[str] = ..., bid_price: _Optional[int] = ..., final_price: _Optional[int] = ...) -> None: ...

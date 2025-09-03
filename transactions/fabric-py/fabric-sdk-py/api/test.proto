@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "io.grpc.examples.firstApi";
+option java_outer_classname = "FirstApiProto";
+option objc_class_prefix = "API";
+
+package firstApi;
+
+service firstApi {
+
+    // A simple RPC
+    rpc GetTransaction(WalletAddr) returns (Transaction) {}
+
+    // Response streaming RPC
+    rpc ListTransactions(WalletAddr) returns (stream Transaction) {}
+
+    rpc receiveBid(Bid) returns (Message) {}
+
+    rpc GetAuctionResult(IpAddr) returns (AuctionResult) {}
+
+    rpc GetWorkloadHistory(WorkloadRequest) returns (WorkloadHistory);
+
+    rpc StartAuction (AuctionRequest) returns (Message);
+}
+
+message AuctionRequest {
+  string workload_id = 1;
+}
+
+message AuctionResult {
+    string winner = 1;
+    int32 bid_price = 2;
+    int32 final_price = 3;
+    string msg = 4;
+}
+
+
+message Message {
+    string contents = 1;
+}
+
+// How we will represent wallet addresses
+message WalletAddr {
+    string addr = 1;
+}
+
+// How we will note transactions
+message Transaction {
+    // Will change to double or something similar
+    int32 amount = 1;
+
+    // The sender address
+    WalletAddr senderAddr = 2;
+
+    // The recepient address
+    WalletAddr recepientAddr = 3;
+}
+
+message IpAddr {
+    string address = 1;
+}
+
+message Bid {
+  int32 price = 1;
+  IpAddr server = 2;
+  string workload_id = 3;  // <-- new
+}
+
+
+message WorkloadRequest {
+  string workload_id = 1;
+}
+
+message BidEntry {
+  int32 price = 1;
+  string address = 2;
+  string timestamp = 3;
+}
+
+message WorkloadHistory {
+  string workload_id = 1;
+  repeated BidEntry bids = 2;
+  string winner = 3;
+  int32 bid_price = 4;
+  int32 final_price = 5;
+}
