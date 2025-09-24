@@ -3,4 +3,8 @@
 *.pth
 *.pt
 __pycache__/
+<<<<<<< Updated upstream
 .DS_STORE
+=======
+*.env
+>>>>>>> Stashed changes
