@@ -1,11 +1,11 @@
-import logging
+# import logging
 
 import grpc
 import test_pb2
 import test_pb2_grpc
-import resources1
+# import resources1
 
-import time
+# import time
 
 def client_send_bid(stub, price, ip):
     bid = test_pb2.Bid(price=price, server=test_pb2.IpAddr(address=ip))
@@ -37,12 +37,13 @@ def client_list_transaction(stub):
 
 def fetch_history(stub, workload_id):
     response = stub.GetWorkloadHistory(test_pb2.WorkloadRequest(workload_id=workload_id))
-    print(f"\n=== Workload {response.workload_id} ===")
+    ret = f"\n=== Workload {response.workload_id} ==="
     for bid in response.bids:
-        print(f"Bid {bid.price} from {bid.address} at {bid.timestamp}")
-    print(f"Winner: {response.winner}, Paid: {response.final_price}\n")
+        ret += f"Bid {bid.price} from {bid.address} at {bid.timestamp}"
+    ret += f"Winner: {response.winner}, Paid: {response.final_price}\n"
+    return ret
 
-def run():
+def get_history(workload_id : str):
     with grpc.insecure_channel("localhost:50051") as channel:
         stub = test_pb2_grpc.firstApiStub(channel)
 
@@ -68,10 +69,10 @@ def run():
         #         break
         
         # print(response.contents)
-        fetch_history(stub, "test")
-        fetch_history(stub, "test2")
+        return fetch_history(stub, workload_id)
+        # fetch_history(stub, "test2")
 
 
-if __name__ == "__main__":
-    logging.basicConfig()
-    run()
+# if __name__ == "__main__":
+#     logging.basicConfig()
+#     run()

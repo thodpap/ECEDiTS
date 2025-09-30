@@ -17,11 +17,13 @@ def verify_payment(winner_addr):
             cc_name='example_cc',
             args=[winner_addr]
         ))
-        print(f"✅ Ledger query: {winner_addr} holds {response} units")
+        # print(f"✅ Ledger query: {winner_addr} holds {response} units")
+        return f"✅ Ledger query: {winner_addr} holds {response} units"
     except Exception as e:
-        print(f"❌ Failed to query ledger: {e}")
+        # print(f"❌ Failed to query ledger: {e}")
+        return f"❌ Failed to query ledger: {e}"
 
-if __name__ == "__main__":
-    # Example: check balance for the auction winner
-    for i in range(0, 12):
-        verify_payment(f"10.0.0.{i}")
+# if __name__ == "__main__":
+#     # Example: check balance for the auction winner
+#     for i in range(0, 12):
+#         verify_payment(f"10.0.0.{i}")

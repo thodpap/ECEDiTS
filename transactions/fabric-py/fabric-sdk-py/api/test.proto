@@ -22,16 +22,26 @@ service firstApi {
     rpc GetWorkloadHistory(WorkloadRequest) returns (WorkloadHistory);
 
     rpc StartAuction (AuctionRequest) returns (Message);
+
+    rpc GetClientCpu(WorkloadRequest) returns (CpuInfo) {}
 }
 
 message AuctionRequest {
   string workload_id = 1;
+  string cpu_name = 2;
+  string time = 3;
+  string ip = 4;
+}
+
+message CpuInfo {
+  string cpu = 1;
+  string time = 2;
 }
 
 message AuctionResult {
     string winner = 1;
-    int32 bid_price = 2;
-    int32 final_price = 3;
+    float bid_price = 2;
+    float final_price = 3;
     string msg = 4;
 }
 
@@ -62,9 +72,10 @@ message IpAddr {
 }
 
 message Bid {
-  int32 price = 1;
+  float price = 1;
   IpAddr server = 2;
-  string workload_id = 3;  // <-- new
+  string workload_id = 3;
+  string cpu_model = 4;
 }
 
 

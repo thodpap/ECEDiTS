@@ -159,6 +159,9 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
         self.auction_result = None
         self.lock = threading.Lock()
         self.ip = '10.0.0.0'
+        self.client_cpu = None
+        self.client_time = None
+        self.client_ip = None
 
         # MongoDB setup
         client = MongoClient("mongodb://localhost:27017/")
@@ -175,14 +178,18 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                 return test_pb2.Message(contents=f"❌ Auction already running for {self.current_workload_id}")
 
             self.current_workload_id = request.workload_id
+            self.client_ip = request.ip
+            self.client_cpu = request.cpu_name
+            self.client_time = request.time
             self.bids = []
             self.auction_active = True
             self.auction_result = None
 
-            print(f"✅ Auction started for workload {self.current_workload_id}")
+            print(f"✅ Auction started for workload {self.current_workload_id} from {self.client_ip}")
+            print(f"Execution time for client was {self.client_time} on cpu: {self.client_cpu}")
             self.start_auction_timer()
 
-            return test_pb2.Message(contents=f"Auction started for {self.current_workload_id}")
+            return test_pb2.Message(contents=f"Auction started for {self.current_workload_id} with ip: {self.client_ip}.Client workload execution estimation is {self.client_time} on cpu: {self.client_cpu}")
 
 
     def GetWorkloadHistory(self, request, context):
@@ -238,6 +245,9 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
 
         timer = threading.Timer(20, end_auction)  # 10s for testing
         timer.start()
+
+    def GetClientCpu(self, request, context):
+        return test_pb2.CpuInfo(cpu=self.client_cpu, time=self.client_time)
 
     def receiveBid(self, request, context):
         with self.lock:

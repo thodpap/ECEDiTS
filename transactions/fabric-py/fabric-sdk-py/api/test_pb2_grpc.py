@@ -44,6 +44,11 @@ class firstApiStub(object):
                 request_serializer=test__pb2.AuctionRequest.SerializeToString,
                 response_deserializer=test__pb2.Message.FromString,
                 )
+        self.GetClientCpu = channel.unary_unary(
+                '/firstApi.firstApi/GetClientCpu',
+                request_serializer=test__pb2.WorkloadRequest.SerializeToString,
+                response_deserializer=test__pb2.CpuInfo.FromString,
+                )
 
 
 class firstApiServicer(object):
@@ -87,6 +92,12 @@ class firstApiServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetClientCpu(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_firstApiServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -119,6 +130,11 @@ def add_firstApiServicer_to_server(servicer, server):
                     servicer.StartAuction,
                     request_deserializer=test__pb2.AuctionRequest.FromString,
                     response_serializer=test__pb2.Message.SerializeToString,
+            ),
+            'GetClientCpu': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetClientCpu,
+                    request_deserializer=test__pb2.WorkloadRequest.FromString,
+                    response_serializer=test__pb2.CpuInfo.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -229,5 +245,22 @@ class firstApi(object):
         return grpc.experimental.unary_unary(request, target, '/firstApi.firstApi/StartAuction',
             test__pb2.AuctionRequest.SerializeToString,
             test__pb2.Message.FromString,
+            options, channel_credentials,
+            insecure, call_credentials, compression, wait_for_ready, timeout, metadata)
+
+    @staticmethod
+    def GetClientCpu(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(request, target, '/firstApi.firstApi/GetClientCpu',
+            test__pb2.WorkloadRequest.SerializeToString,
+            test__pb2.CpuInfo.FromString,
             options, channel_credentials,
             insecure, call_credentials, compression, wait_for_ready, timeout, metadata)

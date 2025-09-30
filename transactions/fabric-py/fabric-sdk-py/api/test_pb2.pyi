@@ -6,10 +6,24 @@ from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Map
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class AuctionRequest(_message.Message):
-    __slots__ = ("workload_id",)
+    __slots__ = ("workload_id", "cpu_name", "time", "ip")
     WORKLOAD_ID_FIELD_NUMBER: _ClassVar[int]
+    CPU_NAME_FIELD_NUMBER: _ClassVar[int]
+    TIME_FIELD_NUMBER: _ClassVar[int]
+    IP_FIELD_NUMBER: _ClassVar[int]
     workload_id: str
-    def __init__(self, workload_id: _Optional[str] = ...) -> None: ...
+    cpu_name: str
+    time: str
+    ip: str
+    def __init__(self, workload_id: _Optional[str] = ..., cpu_name: _Optional[str] = ..., time: _Optional[str] = ..., ip: _Optional[str] = ...) -> None: ...
+
+class CpuInfo(_message.Message):
+    __slots__ = ("cpu", "time")
+    CPU_FIELD_NUMBER: _ClassVar[int]
+    TIME_FIELD_NUMBER: _ClassVar[int]
+    cpu: str
+    time: str
+    def __init__(self, cpu: _Optional[str] = ..., time: _Optional[str] = ...) -> None: ...
 
 class AuctionResult(_message.Message):
     __slots__ = ("winner", "bid_price", "final_price", "msg")
@@ -18,10 +32,10 @@ class AuctionResult(_message.Message):
     FINAL_PRICE_FIELD_NUMBER: _ClassVar[int]
     MSG_FIELD_NUMBER: _ClassVar[int]
     winner: str
-    bid_price: int
-    final_price: int
+    bid_price: float
+    final_price: float
     msg: str
-    def __init__(self, winner: _Optional[str] = ..., bid_price: _Optional[int] = ..., final_price: _Optional[int] = ..., msg: _Optional[str] = ...) -> None: ...
+    def __init__(self, winner: _Optional[str] = ..., bid_price: _Optional[float] = ..., final_price: _Optional[float] = ..., msg: _Optional[str] = ...) -> None: ...
 
 class Message(_message.Message):
     __slots__ = ("contents",)
@@ -52,14 +66,16 @@ class IpAddr(_message.Message):
     def __init__(self, address: _Optional[str] = ...) -> None: ...
 
 class Bid(_message.Message):
-    __slots__ = ("price", "server", "workload_id")
+    __slots__ = ("price", "server", "workload_id", "cpu_model")
     PRICE_FIELD_NUMBER: _ClassVar[int]
     SERVER_FIELD_NUMBER: _ClassVar[int]
     WORKLOAD_ID_FIELD_NUMBER: _ClassVar[int]
-    price: int
+    CPU_MODEL_FIELD_NUMBER: _ClassVar[int]
+    price: float
     server: IpAddr
     workload_id: str
-    def __init__(self, price: _Optional[int] = ..., server: _Optional[_Union[IpAddr, _Mapping]] = ..., workload_id: _Optional[str] = ...) -> None: ...
+    cpu_model: str
+    def __init__(self, price: _Optional[float] = ..., server: _Optional[_Union[IpAddr, _Mapping]] = ..., workload_id: _Optional[str] = ..., cpu_model: _Optional[str] = ...) -> None: ...
 
 class WorkloadRequest(_message.Message):
     __slots__ = ("workload_id",)
