@@ -66,16 +66,18 @@ class IpAddr(_message.Message):
     def __init__(self, address: _Optional[str] = ...) -> None: ...
 
 class Bid(_message.Message):
-    __slots__ = ("price", "server", "workload_id", "cpu_model")
+    __slots__ = ("price", "server", "workload_id", "cpu_model", "location")
     PRICE_FIELD_NUMBER: _ClassVar[int]
     SERVER_FIELD_NUMBER: _ClassVar[int]
     WORKLOAD_ID_FIELD_NUMBER: _ClassVar[int]
     CPU_MODEL_FIELD_NUMBER: _ClassVar[int]
+    LOCATION_FIELD_NUMBER: _ClassVar[int]
     price: float
     server: IpAddr
     workload_id: str
     cpu_model: str
-    def __init__(self, price: _Optional[float] = ..., server: _Optional[_Union[IpAddr, _Mapping]] = ..., workload_id: _Optional[str] = ..., cpu_model: _Optional[str] = ...) -> None: ...
+    location: str
+    def __init__(self, price: _Optional[float] = ..., server: _Optional[_Union[IpAddr, _Mapping]] = ..., workload_id: _Optional[str] = ..., cpu_model: _Optional[str] = ..., location: _Optional[str] = ...) -> None: ...
 
 class WorkloadRequest(_message.Message):
     __slots__ = ("workload_id",)
@@ -84,14 +86,18 @@ class WorkloadRequest(_message.Message):
     def __init__(self, workload_id: _Optional[str] = ...) -> None: ...
 
 class BidEntry(_message.Message):
-    __slots__ = ("price", "address", "timestamp")
+    __slots__ = ("price", "address", "timestamp", "cpu", "location")
     PRICE_FIELD_NUMBER: _ClassVar[int]
     ADDRESS_FIELD_NUMBER: _ClassVar[int]
     TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
-    price: int
+    CPU_FIELD_NUMBER: _ClassVar[int]
+    LOCATION_FIELD_NUMBER: _ClassVar[int]
+    price: float
     address: str
     timestamp: str
-    def __init__(self, price: _Optional[int] = ..., address: _Optional[str] = ..., timestamp: _Optional[str] = ...) -> None: ...
+    cpu: str
+    location: str
+    def __init__(self, price: _Optional[float] = ..., address: _Optional[str] = ..., timestamp: _Optional[str] = ..., cpu: _Optional[str] = ..., location: _Optional[str] = ...) -> None: ...
 
 class WorkloadHistory(_message.Message):
     __slots__ = ("workload_id", "bids", "winner", "bid_price", "final_price")
@@ -103,6 +109,6 @@ class WorkloadHistory(_message.Message):
     workload_id: str
     bids: _containers.RepeatedCompositeFieldContainer[BidEntry]
     winner: str
-    bid_price: int
-    final_price: int
-    def __init__(self, workload_id: _Optional[str] = ..., bids: _Optional[_Iterable[_Union[BidEntry, _Mapping]]] = ..., winner: _Optional[str] = ..., bid_price: _Optional[int] = ..., final_price: _Optional[int] = ...) -> None: ...
+    bid_price: float
+    final_price: float
+    def __init__(self, workload_id: _Optional[str] = ..., bids: _Optional[_Iterable[_Union[BidEntry, _Mapping]]] = ..., winner: _Optional[str] = ..., bid_price: _Optional[float] = ..., final_price: _Optional[float] = ...) -> None: ...

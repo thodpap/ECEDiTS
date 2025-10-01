@@ -29,6 +29,7 @@ def find_cpu_score(cpu):
 
     raw_score = response.choices[0].message.content.strip()
     clean_score = raw_score.replace(",", "").replace("*", "")  # remove commas and asterisks
+    print(f"Score for cpu {cpu} is {clean_score}")
     return int(clean_score)
 
 
@@ -55,5 +56,15 @@ def find_price(cpu_model : str, client_cpu: str, client_time: str, location: str
     return total_price
 
 
-# if __name__ == "__main__":
-#     print(find_cpu_score("12th Gen Intel Core i7-12650H"))
+if __name__ == "__main__":
+    find_cpu_score("12th Gen Intel Core i7-12650H")
+    find_cpu_score("12th Gen Intel Core i7-12650H")
+    find_cpu_score("12th Gen Intel Core i7-12650H")
+
+    find_cpu_score("AMD Turion II N550 Dual-Core")
+    find_cpu_score("AMD Turion II N550 Dual-Core")
+    find_cpu_score("AMD Turion II N550 Dual-Core")
+
+    find_cpu_score("Apple M2 Max 12 Core 3680 MHz")
+    find_cpu_score("Apple M2 Max 12 Core 3680 MHz")
+    find_cpu_score("Apple M2 Max 12 Core 3680 MHz")

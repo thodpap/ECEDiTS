@@ -27,7 +27,8 @@ def submit(workload_id : str, cpu: str, ip: str, location: str):
             price=price,
             server=test_pb2.IpAddr(address=ip),
             workload_id=workload_id,
-            cpu_model=cpu
+            cpu_model=cpu,
+            location=location
         )
         response = stub.receiveBid(bid)
         print(f"[Client {ip}] Sent bid with CPU {cpu} → {price}, Server: {response.contents}")

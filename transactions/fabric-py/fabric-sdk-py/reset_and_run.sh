@@ -4,8 +4,8 @@ echo "🔴 Stopping and removing all Docker containers..."
 docker rm -f $(docker ps -aq) 2>/dev/null || echo "No containers to remove."
 
 # Optional: remove all Docker volumes
-# echo "🗑️ Removing all Docker volumes..."
-# docker volume prune -f
+echo "🗑️ Removing all Docker volumes..."
+docker volume prune -f
 
 echo "🚀 Exporting HLF_VERSION..."
 export HLF_VERSION=1.4.6

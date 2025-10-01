@@ -135,7 +135,10 @@ def initiate_fabric():
     return cli, org1_admin, loop
 
 def insert_to_ledger(loop, cli, admin, sender, receiver, amount):
-    args = [f'{sender}', f'{receiver}', f'{amount}']
+    rounded_amount = round(amount)
+    args = [f'{sender}', f'{receiver}', f'{rounded_amount}']
+    print("Insert ledger args")
+    print(args)
     response = loop.run_until_complete(cli.chaincode_invoke(
                     requestor=admin,
                     channel_name='businesschannel',
@@ -196,7 +199,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
         doc = self.bids_collection.find_one({"workload_id": request.workload_id})
         if not doc:
             return test_pb2.WorkloadHistory(workload_id=request.workload_id)
-
+        
         # Convert DB document into protobuf
         return test_pb2.WorkloadHistory(
             workload_id=doc["workload_id"],
@@ -204,7 +207,9 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                 test_pb2.BidEntry(
                     price=bid["price"],
                     address=bid["address"],
-                    timestamp=bid["timestamp"].isoformat() if bid.get("timestamp") else ""
+                    timestamp=bid["timestamp"].isoformat() if bid.get("timestamp") else "",
+                    cpu=bid["cpu_model"],
+                    location=bid["location"]
                 )
                 for bid in doc.get("bids", [])
             ],
@@ -226,7 +231,9 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                         {
                             "price": bid.price,
                             "address": bid.server.address,
-                            "timestamp": datetime.utcnow()
+                            "timestamp": datetime.utcnow(),
+                            "cpu_model": bid.cpu_model,
+                            "location": bid.location
                         }
                         for bid in self.bids
                     ],

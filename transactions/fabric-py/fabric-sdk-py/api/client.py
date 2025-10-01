@@ -39,7 +39,7 @@ def fetch_history(stub, workload_id):
     response = stub.GetWorkloadHistory(test_pb2.WorkloadRequest(workload_id=workload_id))
     ret = f"\n=== Workload {response.workload_id} ==="
     for bid in response.bids:
-        ret += f"Bid {bid.price} from {bid.address} at {bid.timestamp}"
+        ret += f"Bid {bid.price} from {bid.address} at {bid.timestamp} on cpu {bid.cpu} at location {bid.location}"
     ret += f"Winner: {response.winner}, Paid: {response.final_price}\n"
     return ret
 
