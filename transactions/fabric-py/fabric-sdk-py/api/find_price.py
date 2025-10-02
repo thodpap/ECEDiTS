@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
+from bs4 import BeautifulSoup
 
 def find_cpu_score(cpu):
     load_dotenv("../../../.env")
@@ -17,19 +18,33 @@ def find_cpu_score(cpu):
     with open(prompt_file, "r", encoding="utf-8") as f:
         prompt = f.read()
 
+    soup = BeautifulSoup(html_content, "html.parser")
+    results = []
+    for row in soup.find_all("tr"):
+        cells = row.find_all("td")
+        if not cells:
+            continue
+        if len(cells) < 2:
+            continue
+        cpu_name = cells[0].get_text(strip=True)     # CPU name in first cell
+        cpu_value = cells[1].get_text(strip=True)    # First number in second cell
+        results.append(f"{cpu_name}: {cpu_value}")
+
+    content = "\n".join(results)
+
     response = client.chat.completions.create(
     model="gpt-4.1",
     messages=[
         {"role": "system", "content": "You are a helpful assistant that extracts CPU benchmark scores."},
         {"role": "user", "content": prompt + "\n" + cpu},
-        {"role": "user", "content": html_content[:100000]}  # send first chunk (avoid token limit)
+        {"role": "user", "content": content}  # send first chunk (avoid token limit)
     ],
     temperature=0
     )
 
     raw_score = response.choices[0].message.content.strip()
     clean_score = raw_score.replace(",", "").replace("*", "")  # remove commas and asterisks
-    print(f"Score for cpu {cpu} is {clean_score}")
+    # print(f"Score for cpu {cpu} is {clean_score}")
     return int(clean_score)
 
 
@@ -56,15 +71,15 @@ def find_price(cpu_model : str, client_cpu: str, client_time: str, location: str
     return total_price
 
 
-if __name__ == "__main__":
-    find_cpu_score("12th Gen Intel Core i7-12650H")
-    find_cpu_score("12th Gen Intel Core i7-12650H")
-    find_cpu_score("12th Gen Intel Core i7-12650H")
+# if __name__ == "__main__":
+#     find_cpu_score("12th Gen Intel Core i7-12650H")
+#     find_cpu_score("12th Gen Intel Core i7-12650H")
+#     find_cpu_score("12th Gen Intel Core i7-12650H")
 
-    find_cpu_score("AMD Turion II N550 Dual-Core")
-    find_cpu_score("AMD Turion II N550 Dual-Core")
-    find_cpu_score("AMD Turion II N550 Dual-Core")
+#     find_cpu_score("AMD Turion II N550 Dual-Core")
+#     find_cpu_score("AMD Turion II N550 Dual-Core")
+#     find_cpu_score("AMD Turion II N550 Dual-Core")
 
-    find_cpu_score("Apple M2 Max 12 Core 3680 MHz")
-    find_cpu_score("Apple M2 Max 12 Core 3680 MHz")
-    find_cpu_score("Apple M2 Max 12 Core 3680 MHz")
+#     find_cpu_score("Apple M2 Max 12 Core 3680 MHz")
+#     find_cpu_score("Apple M2 Max 12 Core 3680 MHz")
+#     find_cpu_score("Apple M2 Max 12 Core 3680 MHz")

@@ -41,6 +41,8 @@ def submit(workload_id : str, cpu: str, ip: str, location: str):
                     "bid_price": price,
                     "cpu_model": cpu,
                     "server_response": response.contents,
+                    "ip": ip,
+                    "information": f"{ip} will run the workload",
                     "auction_result": {
                         "winner": result.winner,
                         "final_price": result.final_price,

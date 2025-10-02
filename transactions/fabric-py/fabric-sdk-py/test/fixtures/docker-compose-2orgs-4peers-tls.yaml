@@ -110,6 +110,35 @@ services:
       - 10051:7051
       - 10052:7052
     command: peer node start
+
+  node1:
+    build: ./worker
+    container_name: node1
+    hostname: 10.0.0.1
+    volumes:
+      - ./worker:/app
+    working_dir: /app
+    command: tail -f /dev/null
+
+  node2:
+    build: ./worker
+    container_name: node2
+    hostname: 10.0.0.2
+    volumes:
+      - ./worker:/app
+    working_dir: /app
+    command: tail -f /dev/null
+
+  node3:
+    build: ./worker
+    container_name: node3
+    hostname: 10.0.0.3
+    volumes:
+      - ./worker:/app
+    working_dir: /app
+    command: tail -f /dev/null
+
+
   
   mongodb:
     image: mongo:7.0
