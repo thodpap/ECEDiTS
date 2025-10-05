@@ -43,7 +43,8 @@ def solve():
     # Set the values and weights
     values = [item['Value'] for item in data.get('Items', [])]
     weights = [[item['Weight'] for item in data.get('Items', [])]]
-    capacities = [1000000]
+    # Change this back to 1000000 in order to increase time to about 3-4 minutes
+    capacities = [100000]
 
     assert (len(values) == len(weights[0]))
 
@@ -66,7 +67,8 @@ def solve():
     # print(f"Total weight: {total_weight}")
     # print the solution in json format
     solution = {"Total value": computed_value, "Packed items": packed_items, "Packed weights": packed_weights, "Total weight": total_weight}
-    print(json.dumps(solution, indent=4))
+    print("Solution found !")
+    return json.dumps(solution, indent=4)
 
 
 # generate_data(500000)

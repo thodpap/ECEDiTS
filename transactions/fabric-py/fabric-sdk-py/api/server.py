@@ -137,8 +137,6 @@ def initiate_fabric():
 def insert_to_ledger(loop, cli, admin, sender, receiver, amount):
     rounded_amount = round(amount)
     args = [f'{sender}', f'{receiver}', f'{rounded_amount}']
-    print("Insert ledger args")
-    print(args)
     response = loop.run_until_complete(cli.chaincode_invoke(
                     requestor=admin,
                     channel_name='businesschannel',
@@ -192,7 +190,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             print(f"Execution time for client was {self.client_time} on cpu: {self.client_cpu}")
             self.start_auction_timer()
 
-            return test_pb2.Message(contents=f"Auction started for {self.current_workload_id} with ip: {self.client_ip}.Client workload execution estimation is {self.client_time} on cpu: {self.client_cpu}")
+            return test_pb2.Message(contents=f"Auction started for {self.current_workload_id} with ip: {self.client_ip}. Client workload execution estimation is {self.client_time} on cpu: {self.client_cpu}")
 
 
     def GetWorkloadHistory(self, request, context):
@@ -248,9 +246,9 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                 ### insert the auction winner to the ledger
                 insert_to_ledger(self.loop, self.cli, self.org1_admin, self.auction_result.winner, self.ip, self.auction_result.final_price)
 
-                print(f"Auction ended for workload {self.current_workload_id}. Winner:", self.auction_result)
+                print(f"Auction ended for {self.current_workload_id} :", self.auction_result)
 
-        timer = threading.Timer(20, end_auction)  # 10s for testing
+        timer = threading.Timer(30, end_auction)  # 30s for testing
         timer.start()
 
     def GetClientCpu(self, request, context):

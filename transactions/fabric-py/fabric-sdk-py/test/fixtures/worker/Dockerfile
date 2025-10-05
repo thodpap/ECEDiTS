@@ -13,4 +13,4 @@ COPY knapsack_dataset_10000.json /app/knapsack_dataset_10000.json
 COPY vrpSolver.py /app/vrpSolver.py
 COPY locations1.json /app/locations1.json
 
-CMD ["tail", "-f", "/dev/null"]
+# CMD ["tail", "-f", "/dev/null"]

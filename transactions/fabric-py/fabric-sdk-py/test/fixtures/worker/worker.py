@@ -3,7 +3,8 @@ import time
 import socket
 import psutil
 from solver import solve
-from vrpSolver import solve_vrp
+import threading
+import multiprocessing
 
 FASTAPI_URL = "http://host.docker.internal:3000"  # for Docker Desktop. On Linux use host IP.
 WORKLOAD_ID = "workload123"
@@ -20,11 +21,69 @@ LOCATION_MAP = {
     "10.0.0.3": "Toronto",
 }
 
+def monitor_resources(interval=1):
+    process = psutil.Process()
+    start_time = time.time()
+
+    # Initialize cpu_percent baseline
+    psutil.cpu_percent(interval=None)
+    process.cpu_percent(interval=None)
+
+    prev_disk = psutil.disk_io_counters()
+    prev_net = psutil.net_io_counters()
+
+    while True:
+        # CPU usage
+        cpu_total = psutil.cpu_percent(interval=0)
+        cpu_per_core = psutil.cpu_percent(interval=0, percpu=True)
+        cpu_times = psutil.cpu_times_percent(interval=0)
+
+        # Memory usage
+        mem_sys = psutil.virtual_memory()
+        mem_proc = process.memory_info().rss / (1024 * 1024)
+
+        # Disk I/O deltas
+        disk = psutil.disk_io_counters()
+        disk_read_delta = (disk.read_bytes - prev_disk.read_bytes) / 1024
+        disk_write_delta = (disk.write_bytes - prev_disk.write_bytes) / 1024
+        prev_disk = disk
+
+        # Network I/O deltas
+        net = psutil.net_io_counters()
+        net_sent_delta = (net.bytes_sent - prev_net.bytes_sent) / 1024
+        net_recv_delta = (net.bytes_recv - prev_net.bytes_recv) / 1024
+        prev_net = net
+
+        uptime = time.time() - start_time
+
+        # Simple cost estimate
+        cpu_cost = 0.00005
+        mem_cost = 0.00001
+        estimated_cost = (cpu_total * cpu_cost + mem_proc * mem_cost) * uptime
+
+        # Print snapshot
+        print("=" * 80)
+        print(f"[{socket.gethostname()}] Resource Snapshot (t+{uptime:.1f}s)")
+        print(f"CPU Total: {cpu_total:.2f}% | User: {cpu_times.user:.1f}% | System: {cpu_times.system:.1f}% | Idle: {cpu_times.idle:.1f}%")
+        print(f"CPU per core: {', '.join([f'{x:.1f}%' for x in cpu_per_core])}")
+        print(f"Memory (process): {mem_proc:.2f} MB | Memory (system): {mem_sys.percent:.1f}% ({mem_sys.used/1e9:.2f} GB used)")
+        print(f"Disk I/O Δ: Read {disk_read_delta:.2f} KB/s | Write {disk_write_delta:.2f} KB/s")
+        print(f"Network I/O Δ: Sent {net_sent_delta:.2f} KB/s | Recv {net_recv_delta:.2f} KB/s")
+        print(f"Threads: {process.num_threads()}")
+        print(f"Estimated cost: ${estimated_cost:.6f}")
+        print("=" * 80, flush=True)
+
+        time.sleep(interval)
+
+
 def run_workload():
+    monitor_proc = multiprocessing.Process(target=monitor_resources, daemon=True)
+    monitor_proc.start()
     start = time.time()
-    solve()
+    solution = solve()
     total = time.time() - start
-    print(f"Solution took {total} seconds")
+    print(f"Solution took {total:.2f} seconds")
+    monitor_proc.terminate()
 
 def main():
     ip = socket.gethostname()
@@ -38,7 +97,7 @@ def main():
 
     # This will work since resp is returned only when bidding has ended
     if resp["auction_result"]["winner"] == ip:
-        print(f"[Client {ip}] will now start running workload...")
+        print(f"[Client {ip}] will now start running workload...", flush=True)
         run_workload()
 
 
