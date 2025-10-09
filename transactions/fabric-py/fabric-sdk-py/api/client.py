@@ -3,6 +3,7 @@
 import grpc
 import test_pb2
 import test_pb2_grpc
+import json
 # import resources1
 
 # import time
@@ -35,13 +36,44 @@ def client_list_transaction(stub):
 # def client_send_bid(stub):
 #     stub.receiveBid(test_pb2.Bid(price=1000, server=test_pb2.IpAddr(address="192.168.1.1")))
 
+# def fetch_history(stub, workload_id):
+#     response = stub.GetWorkloadHistory(test_pb2.WorkloadRequest(workload_id=workload_id))
+#     ret = f"\n=== Workload {response.workload_id} ===\n"
+#     ret += f"Initiator is {response.server_ip}\n"
+#     for bid in response.bids:
+#         ret += f"Bid {bid.price} from {bid.address} at {bid.timestamp} on cpu {bid.cpu} at location {bid.location}\n"
+#         ret += f"\t Expected time is {bid.expected_time} and expected kW are {bid.expected_kW}"
+#     ret += f"Winner: {response.winner}, Paid: {response.final_price}\n"
+#     return response
+
 def fetch_history(stub, workload_id):
     response = stub.GetWorkloadHistory(test_pb2.WorkloadRequest(workload_id=workload_id))
-    ret = f"\n=== Workload {response.workload_id} ==="
-    for bid in response.bids:
-        ret += f"Bid {bid.price} from {bid.address} at {bid.timestamp} on cpu {bid.cpu} at location {bid.location}"
-    ret += f"Winner: {response.winner}, Paid: {response.final_price}\n"
-    return ret
+
+    # Convert the response into a clean Python dictionary
+    result = {
+        "workload_id": response.workload_id,
+        "initiator": response.server_ip,
+        "bids": [
+            {
+                "price": bid.price,
+                "address": bid.address,
+                "timestamp": bid.timestamp,
+                "cpu": bid.cpu,
+                "location": bid.location,
+                "expected_time": bid.expected_time,
+                "expected_kW": bid.expected_kW
+            }
+            for bid in response.bids
+        ],
+        "winner": response.winner,
+        "final_price": response.final_price,
+    }
+
+    # Convert to a pretty JSON string
+    pretty_json = json.dumps(result, indent=2)
+
+    return result
+
 
 def get_history(workload_id : str):
     with grpc.insecure_channel("localhost:50051") as channel:

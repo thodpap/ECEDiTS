@@ -201,9 +201,14 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
         # Convert DB document into protobuf
         return test_pb2.WorkloadHistory(
             workload_id=doc["workload_id"],
+            initiator_cpu=doc["initiator_cpu"],
+            server_ip=doc["server_ip"],
+            initiator_location=doc["initiator_location"],
             bids=[
                 test_pb2.BidEntry(
                     price=bid["price"],
+                    expected_kW=bid["expected_kW"],
+                    expected_time=bid["expected_time"],
                     address=bid["address"],
                     timestamp=bid["timestamp"].isoformat() if bid.get("timestamp") else "",
                     cpu=bid["cpu_model"],
@@ -225,9 +230,14 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                 # Save auction to MongoDB
                 self.bids_collection.insert_one({
                     "workload_id": self.current_workload_id,
+                    "initiator_cpu": self.client_cpu,
+                    "server_ip": self.ip,
+                    "initiator_location": self.client_time,
                     "bids": [
                         {
                             "price": bid.price,
+                            "expected_kW": bid.expected_kW,
+                            "expected_time": bid.expected_time,
                             "address": bid.server.address,
                             "timestamp": datetime.utcnow(),
                             "cpu_model": bid.cpu_model,

@@ -2,15 +2,25 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install dependencies
-RUN pip install --no-cache-dir requests psutil ortools
+# Install build essentials for torch and grpc
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install all required Python dependencies
+RUN pip install --no-cache-dir \
+    requests \
+    psutil \
+    ortools \
+    python-dotenv \
+    openai \
+    beautifulsoup4 \
+    torch \
+    torch_geometric \
+    numpy \
+    pandas
 
 # Copy worker script into container
-COPY worker.py /app/worker.py
-COPY solver.py /app/solver.py
-COPY knapsack_dataset_1000.json /app/knapsack_dataset_1000.json
-COPY knapsack_dataset_10000.json /app/knapsack_dataset_10000.json
-COPY vrpSolver.py /app/vrpSolver.py
-COPY locations1.json /app/locations1.json
+COPY . /app/
 
 # CMD ["tail", "-f", "/dev/null"]

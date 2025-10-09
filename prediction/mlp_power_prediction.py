@@ -75,6 +75,11 @@ X_train, y_train, X_val, y_val, X_future, y_future, num_scaler, target_scaler, o
     parse_dataset(raw_df, args)
 )
 
+# After parse_dataset()
+future_test_df.to_csv("datasets/test_split.csv", index=False)
+print("✅ Saved test split to datasets/test_split.csv")
+
+
 print(f"Numeric scaler: mean → {num_scaler.mean_.round(2).tolist()} | scale → {num_scaler.scale_.round(2).tolist()}")
 print(f"Target scaler:  mean={target_scaler.mean_[0]:.2f} W  scale={target_scaler.scale_[0]:.2f} W")
 

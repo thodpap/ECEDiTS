@@ -1,0 +1,55 @@
+def get_model_bundle():
+    import sys, os
+
+    # Compute the absolute path to the ECEDiTS project root
+    ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../"))
+    # print("📂 Adding to sys.path:", ROOT_DIR)
+
+    # Add to sys.path
+    if ROOT_DIR not in sys.path:
+        sys.path.append(ROOT_DIR)
+
+    import torch
+    import numpy as np
+    import pandas as pd
+    from prediction.models.power_mlp import PowerMLP
+
+    # ---------------------------------------------------------------
+    # 1. Load the saved inference bundle
+    # ---------------------------------------------------------------
+    bundle_path = "../../../prediction/mlp_power_predictor.pth"
+    bundle = torch.load(bundle_path, map_location="cpu")
+    # print(f"✅ Loaded model bundle: {bundle_path}")
+
+    # ---------------------------------------------------------------
+    # 2. Recreate the model architecture
+    # ---------------------------------------------------------------
+    model = PowerMLP(
+        in_feats=len(bundle["feature_cols"])
+    )
+    model.load_state_dict(bundle["model_state_dict"])
+    model.eval()
+    # print("✅ Model loaded and ready for inference!")
+
+    return model, bundle
+
+    # ---------------------------------------------------------------
+    # 3. Create a dummy input
+    # ---------------------------------------------------------------
+    # NOTE: In real use, you'd preprocess exactly like training (scaling + OHE)
+    # Here we just simulate numeric input of correct dimension.
+
+    dummy_features = np.random.rand(len(bundle["feature_cols"])).astype(np.float32)
+    x = torch.tensor(dummy_features).unsqueeze(0)  # shape: (1, n_features)
+
+    # ---------------------------------------------------------------
+    # 4. Run prediction
+    # ---------------------------------------------------------------
+    with torch.no_grad():
+        pred_scaled = model(x).item()
+
+    # Undo target scaling to get Watts
+    pred_power = pred_scaled * bundle["target_scale"] + bundle["target_mean"]
+
+    print(f"⚡ Predicted power: {pred_power:.2f} W")
+    return pred_power

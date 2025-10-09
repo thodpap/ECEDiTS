@@ -73,10 +73,12 @@ message IpAddr {
 
 message Bid {
   float price = 1;
-  IpAddr server = 2;
-  string workload_id = 3;
-  string cpu_model = 4;
-  string location = 5;
+  float expected_kW = 2;
+  float expected_time = 3;
+  IpAddr server = 4;
+  string workload_id = 5;
+  string cpu_model = 6;
+  string location = 7;
 }
 
 
@@ -86,16 +88,21 @@ message WorkloadRequest {
 
 message BidEntry {
   float price = 1;
-  string address = 2;
-  string timestamp = 3;
-  string cpu = 4;
-  string location = 5;
+  float expected_kW = 2;
+  float expected_time = 3;
+  string address = 4;
+  string timestamp = 5;
+  string cpu = 6;
+  string location = 7;
 }
 
 message WorkloadHistory {
   string workload_id = 1;
-  repeated BidEntry bids = 2;
-  string winner = 3;
-  float bid_price = 4;
-  float final_price = 5;
+  string initiator_cpu = 2;
+  string server_ip = 3;
+  string initiator_location = 4;
+  repeated BidEntry bids = 5;
+  string winner = 6;
+  float bid_price = 7;
+  float final_price = 8;
 }

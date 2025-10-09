@@ -5,6 +5,7 @@ import psutil
 from solver import solve
 import threading
 import multiprocessing
+from find_price import find_price
 
 FASTAPI_URL = "http://host.docker.internal:3000"  # for Docker Desktop. On Linux use host IP.
 WORKLOAD_ID = "workload123"
@@ -21,7 +22,7 @@ LOCATION_MAP = {
     "10.0.0.3": "Toronto",
 }
 
-def monitor_resources(interval=1):
+def monitor_resources(interval=15):
     process = psutil.Process()
     start_time = time.time()
 
@@ -91,9 +92,26 @@ def main():
     cpu_model = CPU_MAP.get(ip, "Unknown-CPU")
     location = LOCATION_MAP.get(ip, "Unknown-Location")
 
+    # num_cores = psutil.cpu_count(logical=False)
+    # mem_total_mb = psutil.virtual_memory().total / (1024 ** 2)  # in MB
+
+    resp = requests.get(f"{FASTAPI_URL}/workloadInformation/{WORKLOAD_ID}").json()
+    client_cpu_model = resp["client_cpu"]
+    client_time = resp["client_time"]
+
+    total_price, kW_execution, execution_time = find_price(cpu_model, client_cpu_model, client_time, location)
+
+
     # Submit bid
     resp = requests.get(f"{FASTAPI_URL}/submitBids/{WORKLOAD_ID}",
-                        params={"cpu": cpu_model, "ip": ip, "location": location}).json()
+                        params={
+                            "ip": ip,
+                            "cpu_model": cpu_model,
+                            "location": location,
+                            "total_price": total_price,
+                            "kW_execution": kW_execution,
+                            "execution_time": execution_time
+                        }).json()
 
     # This will work since resp is returned only when bidding has ended
     if resp["auction_result"]["winner"] == ip:

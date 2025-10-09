@@ -2,6 +2,9 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 from bs4 import BeautifulSoup
+from model_test import get_model_bundle
+import torch
+import numpy as np
 
 def find_cpu_score(cpu):
     load_dotenv("../../../.env")
@@ -63,12 +66,76 @@ def find_kWH(location: str):
     }
     return electricity_prices.get(location, 0.20)
 
-def find_price(cpu_model : str, client_cpu: str, client_time: str, location: str):
+
+def get_system_features(num_cores, run_time=3600):
+    """Return a dict of model-ready features from the local system."""
+    
+    features = {
+        "cores_per_task": 1,
+        "num_cores_req": num_cores,
+        "num_gpus_req": 0,
+        "num_nodes_req": 1,
+        "mem_req": 1,
+        "num_tasks": num_cores,  # assume one task per core
+        "run_time": run_time,    # user-provided or default
+        "shared": 0,
+        "priority": 99175,       # pick from bundle["ohe_columns"]
+        "partition": 1           # pick from bundle["ohe_columns"]
+    }
+
+    return features
+
+def preprocess_input(job_features: dict, bundle: dict) -> torch.Tensor:
+    """
+    Converts a raw feature dict into a scaled + encoded tensor for the model.
+    """
+
+    numeric_cols = ["cores_per_task", "num_cores_req", "num_gpus_req",
+                    "num_nodes_req", "mem_req", "num_tasks", "run_time"]
+    categorical_cols = ["shared", "priority", "partition"]
+    ohe_cols = bundle["ohe_columns"]
+
+    # 1️⃣ Scale numeric features
+    numeric_vals = []
+    for col, mean, scale in zip(numeric_cols, bundle["numeric_means"], bundle["numeric_scales"]):
+        val = float(job_features.get(col, 0))
+        numeric_vals.append((val - mean) / scale)
+    numeric_array = np.array(numeric_vals, dtype=np.float32)
+
+    # 2️⃣ One-hot encode categorical features
+    ohe_vector = np.zeros(len(ohe_cols), dtype=np.float32)
+    for i, ohe_col in enumerate(ohe_cols):
+        cat, val = ohe_col.split("_", 1)
+        if str(job_features.get(cat)) == val:
+            ohe_vector[i] = 1.0
+
+    # 3️⃣ Combine numeric + categorical
+    x = np.concatenate([numeric_array, ohe_vector])
+    return torch.tensor(x, dtype=torch.float32).unsqueeze(0)
+
+def predict_power(job_features: dict) -> float:
+    model, bundle = get_model_bundle()
+    x = preprocess_input(job_features, bundle)
+    with torch.no_grad():
+        pred_scaled = model(x).item()
+
+    # Undo target scaling (back to Watts)
+    pred_power = pred_scaled * bundle["target_scale"] + bundle["target_mean"]
+    return pred_power / 1000
+
+
+
+def find_price(cpu_model : str, client_cpu: str, client_time: str, location: str, num_cores):
     score_client = find_cpu_score(client_cpu)
     my_score = find_cpu_score(cpu_model)
     execution_time = float(client_time) * score_client / my_score
-    total_price = execution_time * find_kWH(location)
-    return total_price
+    job_features = get_system_features(num_cores)
+    kW_prediction = predict_power(job_features)
+    total_price = execution_time * find_kWH(location) * kW_prediction
+    return total_price, kW_prediction, execution_time
+
+# if __name__ == "__main__":
+#     print(find_price("12th Gen Intel Core i7-12650H", "12th Gen Intel Core i7-12650H", 1000, "London", 2))
 
 
 # if __name__ == "__main__":

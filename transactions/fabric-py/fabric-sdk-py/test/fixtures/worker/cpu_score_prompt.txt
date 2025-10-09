@@ -1,0 +1,7 @@
+I will upload a PassMark CPU Benchmark HTML file. 
+
+Search inside the table for the CPU model I specify (e.g., 12th Gen Intel Core i7-12650H) 
+and return its CPU Mark score exactly as listed. If there are multiple matches, give me the one that best matches the full name. Output only the CPU Mark score in bold.
+Just give me the number without any texts in pure text.
+
+The cpu we are trying to find is:

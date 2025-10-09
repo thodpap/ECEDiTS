@@ -86,7 +86,7 @@ def parse_dataset(
     # 5. Fit feature transformers (sparse‑friendly) ----------------------
     print("  ∅ Fitting feature transformers …")
     num_scaler = StandardScaler(with_mean=False)  # keep sparse compatibility
-    cat_ohe = OneHotEncoder(handle_unknown="ignore", dtype=np.float32, sparse=True)
+    cat_ohe = OneHotEncoder(handle_unknown="ignore", dtype=np.float32)
 
     # Fit numeric & categorical separately to avoid densifying cat part
     num_scaler.fit(train_df[NUMERIC_COLS])
