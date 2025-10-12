@@ -18,7 +18,8 @@ RUN pip install --no-cache-dir \
     torch \
     torch_geometric \
     numpy \
-    pandas
+    pandas \
+    docker
 
 # Copy worker script into container
 COPY . /app/

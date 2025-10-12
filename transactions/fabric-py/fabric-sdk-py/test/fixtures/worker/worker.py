@@ -2,10 +2,11 @@ import requests
 import time
 import socket
 import psutil
-from solver import solve
 import threading
 import multiprocessing
 from find_price import find_price
+import subprocess
+import docker
 
 FASTAPI_URL = "http://host.docker.internal:3000"  # for Docker Desktop. On Linux use host IP.
 WORKLOAD_ID = "workload123"
@@ -77,13 +78,37 @@ def monitor_resources(interval=15):
         time.sleep(interval)
 
 
+# def run_workload():
+#     monitor_proc = multiprocessing.Process(target=monitor_resources, daemon=True)
+#     monitor_proc.start()
+#     start = time.time()
+#     solution = solve()
+#     total = time.time() - start
+#     print(f"Solution took {total:.2f} seconds")
+#     monitor_proc.terminate()
+
 def run_workload():
     monitor_proc = multiprocessing.Process(target=monitor_resources, daemon=True)
     monitor_proc.start()
+
     start = time.time()
-    solution = solve()
+
+    client = docker.from_env()
+    # TODO : make this be taken as an argument from the api instead of hard coding image
+    image_name = "pkrimitsas/knapsack-solver:latest"
+
+    print(f"[{socket.gethostname()}] Running workload container: {image_name}", flush=True)
+
+    # Pull latest version to be safe
+    client.images.pull(image_name)
+
+    container = client.containers.run(image_name, detach=True, remove=True)
+    for line in container.logs(stream=True):
+        print(line.decode().strip(), flush=True)
+
     total = time.time() - start
-    print(f"Solution took {total:.2f} seconds")
+    print(f"Workload finished in {total:.2f} seconds", flush=True)
+
     monitor_proc.terminate()
 
 def main():
