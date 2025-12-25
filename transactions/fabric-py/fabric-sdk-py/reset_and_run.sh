@@ -11,4 +11,4 @@ echo "🚀 Exporting HLF_VERSION..."
 export HLF_VERSION=1.4.6
 
 echo "🚀 Starting Fabric network with docker-compose..."
-docker-compose -f test/fixtures/docker-compose-2orgs-4peers-tls.yaml up --build
+docker compose -f test/fixtures/docker-compose-2orgs-4peers-tls.yaml up --build

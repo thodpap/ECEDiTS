@@ -26,7 +26,7 @@ dockerFabricPull() {
 echo "===> Checking Docker and Docker-Compose version"
 docker version
 echo
-docker-compose -v
+docker compose -v
 
 if type tox; then
    tox_version=$(tox --version)

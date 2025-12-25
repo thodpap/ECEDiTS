@@ -6,7 +6,7 @@ set -Eeuo pipefail
 
 # Checks
 ls scripts/up.sh || { echo "run this script from the root directory: ./scripts/up.sh"; exit 1; }
-docker-compose version
+docker compose version
 git --version
 go version
 tokengen version || { echo "install tokengen (see readme)"; exit 1; }
@@ -22,7 +22,7 @@ export TEST_NETWORK_HOME=\"$TEST_NETWORK_HOME\"
 
 # Generate identities for the nodes, issuer, auditor and owner
 mkdir -p keys/ca
-docker-compose -f compose-ca.yaml up -d
+docker compose -f compose-ca.yaml up -d
 while ! fabric-ca-client getcainfo -u localhost:27054 2>/dev/null; do echo "waiting for CA to start..." && sleep 1; done
 ./scripts/enroll-users.sh
 # generate the parameters needed for the tokenchaincode
@@ -40,7 +40,7 @@ INIT_REQUIRED="--init-required" "$TEST_NETWORK_HOME/network.sh" deployCCAAS  -cc
 
 # Start token nodes
 mkdir -p data/auditor data/issuer data/owner1 data/owner2
-docker-compose up -d
+docker compose up -d
 echo "
 Ready!
 
