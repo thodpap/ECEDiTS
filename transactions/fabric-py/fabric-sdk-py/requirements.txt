@@ -16,7 +16,7 @@ cryptography==44.0.2
 distro==1.9.0
 dnspython==2.8.0
 docker==7.1.0
-fabric-sdk-py==0.9.0
+fabric-sdk-py==0.8.0
 fastapi==0.117.1
 filelock==3.19.1
 frozenlist==1.8.0
@@ -39,11 +39,11 @@ multidict==6.7.0
 networkx==3.5
 numpy==2.3.3
 openai==1.109.1
-ortools==9.14.6206
+ortools==9.7.2996
 pandas==2.3.3
 pillow==11.3.0
 propcache==0.4.0
-protobuf==6.31.1
+protobuf==4.23.3
 psutil==7.1.0
 pyarrow==21.0.0
 pycparser==2.23
