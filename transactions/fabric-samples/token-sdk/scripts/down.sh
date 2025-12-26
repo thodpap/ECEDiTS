@@ -10,8 +10,8 @@ ls "$TEST_NETWORK_HOME/network.sh" 1> /dev/null || { echo "Set the TEST_NETWORK_
 export TEST_NETWORK_HOME=\"$TEST_NETWORK_HOME\"
 "; exit 1; }
 
-docker compose down
-docker compose -f compose-ca.yaml down
+docker-compose down
+docker-compose -f compose-ca.yaml down
 
 docker stop peer0org1_tokenchaincode_ccaas peer0org2_tokenchaincode_ccaas
 bash "$TEST_NETWORK_HOME"/network.sh down
