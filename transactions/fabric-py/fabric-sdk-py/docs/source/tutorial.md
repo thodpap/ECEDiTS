@@ -8,7 +8,7 @@ $ docker pull hyperledger/fabric-peer:${HLF_VERSION} \
     && docker pull hyperledger/fabric-orderer:${HLF_VERSION} \
     && docker pull hyperledger/fabric-ca:${HLF_VERSION} \
     && docker pull hyperledger/fabric-ccenv:${HLF_VERSION}
-$ docker-compose -f test/fixtures/docker-compose-2orgs-4peers-tls.yaml up
+$ docker compose -f test/fixtures/docker-compose-2orgs-4peers-tls.yaml up
 $ pip3 install virtualenv; make venv
 $ source venv/bin/activate
 $ make install
@@ -50,7 +50,7 @@ $ docker pull hyperledger/fabric-peer:${HLF_VERSION}
 $ docker pull hyperledger/fabric-orderer:${HLF_VERSION}
 $ docker pull hyperledger/fabric-ca:${HLF_VERSION}
 $ docker pull hyperledger/fabric-ccenv:${HLF_VERSION}
-$ docker-compose -f test/fixtures/docker-compose-2orgs-4peers-tls.yaml up
+$ docker compose -f test/fixtures/docker-compose-2orgs-4peers-tls.yaml up
 ```
 
 Then you'll have a fabric network with 3 organizations, 4 peers and 1 orderer:
@@ -132,7 +132,7 @@ Here demos how to interact with Fabric CA.
 To use CA, a CA server must be started. For example,
 
 ```bash
-$ docker-compose -f test/fixtures/ca/docker-compose.yml up
+$ docker compose -f test/fixtures/ca/docker-compose.yml up
 ```
 
 ```python

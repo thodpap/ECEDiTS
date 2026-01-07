@@ -290,7 +290,7 @@ function createOrgs() {
 
 # After we create the org crypto material and the application channel genesis block,
 # we can now bring up the peers and ordering service. By default, the base
-# file for creating the network is "docker-compose-test-net.yaml" in the ``docker``
+# file for creating the network is "docker compose-test-net.yaml" in the ``docker``
 # folder. This file defines the environment variables and file mounts that
 # point the crypto material and genesis block that were created in earlier.
 
@@ -477,13 +477,13 @@ function networkDown() {
 
 . ./network.config
 
-# use this as the default docker-compose yaml definition
+# use this as the default docker compose yaml definition
 COMPOSE_FILE_BASE=compose-test-net.yaml
-# docker-compose.yaml file if you are using couchdb
+# docker compose.yaml file if you are using couchdb
 COMPOSE_FILE_COUCH=compose-couch.yaml
 # certificate authorities compose file
 COMPOSE_FILE_CA=compose-ca.yaml
-# use this as the default docker-compose yaml definition for org3
+# use this as the default docker compose yaml definition for org3
 COMPOSE_FILE_ORG3_BASE=compose-org3.yaml
 # use this as the docker compose couch file for org3
 COMPOSE_FILE_ORG3_COUCH=compose-couch-org3.yaml

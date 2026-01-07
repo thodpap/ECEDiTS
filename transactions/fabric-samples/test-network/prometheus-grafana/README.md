@@ -1,16 +1,16 @@
 # Description
 
-This sample provides an environment to display and capture metrics from the test-network in real time. It consists of a docker-compose file that starts a Prometheus and Grafana server setup configured to collect and display metrics for the test network.
+This sample provides an environment to display and capture metrics from the test-network in real time. It consists of a docker compose file that starts a Prometheus and Grafana server setup configured to collect and display metrics for the test network.
 
 ## Requirements
 
 This sample has been tested and is recommended to be used on **linux** in order to fully benefit from its capabilities, however it can be deployed and works on MacOS-intel machine as well (some modification to the cadvisor docker image and related queries are required to show docker containers metrics).
-You will need to have installed **docker-compose with version 1.29 or above** (note that this is higher than the v1.14 requirement requested for the test-network).
+You will need to have installed **docker compose with version 1.29 or above** (note that this is higher than the v1.14 requirement requested for the test-network).
 
 ## How to use
 
 1. Go to the test-network directory and run bring up the test-network **./network.sh up createChannel**
-2. Bring up the Prometheus/Grafana network in the test-network/prometheus-grafana directory and run **docker-compose up -d**
+2. Bring up the Prometheus/Grafana network in the test-network/prometheus-grafana directory and run **docker compose up -d**
 3. Log in: type "localhost:3000" on your web browser -> username="admin", password="admin" -> set a new password
 4. Browse dashboard and analyse results
    - The default dashboard "HLF Performances Review" can be found and displayed by hovering over the dashboard menu and clicking on the browse button.

@@ -6,7 +6,7 @@ providing a study guide for operational patterns, the test-network provided a ba
 the Fabric community to quickly get up to speed with a working, local system, author smart contracts, and develop
 simple blockchain applications.
 
-As a supplement to the docker-compose based test-network, this guide presents an equivalent Fabric network 
+As a supplement to the docker compose based test-network, this guide presents an equivalent Fabric network 
 suitable for running sample applications and chaincode, developing Gateway and Chaincode-as-a-Service applications, 
 and harmonizing CI and deployment flows with a unified container framework - Kubernetes.
 

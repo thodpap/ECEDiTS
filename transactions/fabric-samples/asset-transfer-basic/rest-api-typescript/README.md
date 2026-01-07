@@ -149,7 +149,7 @@ Start the sample REST server and Redis server
 
 ```shell
 export REDIS_PASSWORD=$(uuidgen)
-docker-compose up -d
+docker compose up -d
 ```
 
 ## REST API demo

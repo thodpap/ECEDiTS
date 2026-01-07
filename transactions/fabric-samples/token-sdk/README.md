@@ -40,7 +40,7 @@ From now on we'll call the services for the issuer, auditor and owners 'nodes' (
     - [Upgrade the Token SDK and Fabric Smart Client versions](#upgrade-the-token-sdk-and-fabric-smart-client-versions)
     - [Use another Fabric network](#use-another-fabric-network)
     - [Add a user / account](#add-a-user--account)
-    - [Run the service directly (instead of with docker-compose)](#run-the-service-directly-instead-of-with-docker-compose)
+    - [Run the service directly (instead of with docker compose)](#run-the-service-directly-instead-of-with-docker compose)
 
 
 ## Features
@@ -84,7 +84,7 @@ Prerequisites:
 - golang 1.20+
 - git
 - docker
-- docker-compose
+- docker compose
 
 ### Install dependencies
 
@@ -210,14 +210,14 @@ The following crypto will be generated:
 
 ```bash
 mkdir -p keys/ca
-docker-compose -f compose-ca.yaml up -d
+docker compose -f compose-ca.yaml up -d
 ./scripts/enroll-users.sh
 ```
 
 > If you want, you can stop the CA now. You don't need it unless you want to register more users. 
 > 
 > ```bash
-> docker-compose -f compose-ca.yaml down
+> docker compose -f compose-ca.yaml down
 > ```
 
 The Issuer and Auditor identities are used by the Token Chaincode to validate token transactions. It also needs the identity of the CA that issues the Idemix credentials to the Owner wallets. The tokengen command generates the configuration that contains these identities and the cryptographic parameters for the proofs. We store it in the `tokenchaincode` folder, so that it will be baked into the chaincode docker image later.
@@ -255,7 +255,7 @@ mkdir -p keys/fabric && cp -r ../test-network/organizations keys/fabric/
 ```bash
 rm -rf data/auditor data/issuer data/owner1 data/owner2
 mkdir -p data/auditor data/issuer data/owner1 data/owner2
-docker-compose up -d
+docker compose up -d
 ```
 
 Visit [http://localhost:8080](http://localhost:8080) to view the API documentation and execute some transactions.
@@ -268,7 +268,7 @@ Start it as follows:
 
 ```bash
 cd explorer
-docker-compose up -d
+docker compose up -d
 ```
 
 And visit it in the browser on [localhost:8081](http://localhost:8081).
@@ -276,7 +276,7 @@ And visit it in the browser on [localhost:8081](http://localhost:8081).
 To tear it down, do this (the -v is important; it removes the volumes that contain the identities and blocks):
 
 ```bash
-docker-compose down -v
+docker compose down -v
 ```
 
 ## Development
@@ -359,7 +359,7 @@ Of course you're not tied to the Fabric samples testnetwork. If you want to anch
 
 To add another user, simply register and enroll it at the Token CA (see `scripts/enroll-users.sh`), and configure it at one of the owner nodes (see `conf` dir).
 
-### Run the service directly (instead of with docker-compose)
+### Run the service directly (instead of with docker compose)
 
 For a faster development cycle, you may choose to run the services outside of docker. It requires some adjustments to your environment to make the paths and routes work.
 
@@ -384,11 +384,11 @@ For the paths you have two options:
     ```bash
     sudo ln -s "${PWD}" /var/fsc 
     ```
-    The advantage of this approach is that the configuration is portable across developer laptops and works with docker-compose as well as without.
+    The advantage of this approach is that the configuration is portable across developer laptops and works with docker compose as well as without.
 
 Start the blockchain and deploy the chaincode (see above).
 
-Instead of doing docker-compose up, start the token services with (each in their own terminal):
+Instead of doing docker compose up, start the token services with (each in their own terminal):
 
 ```bash
 mkdir bin

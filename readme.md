@@ -29,7 +29,7 @@ Table of contents
 Preconditions / system requirements
 - OS: Linux (Ubuntu 20.04/22.04 recommended) or macOS. Windows users should use WSL2 or a Linux VM.
 - Docker: 20.10+ (required by Fabric)
-- docker-compose (for the compose file used by reset_and_run.sh)
+- docker compose (for the compose file used by reset_and_run.sh)
 - Python 3.8+ (3.9/3.10 are commonly used)
 - pip
 - git
@@ -71,9 +71,9 @@ sudo usermod -aG docker $USER
 ```
 
 Docker Compose:
-- The repository uses docker-compose (the script calls docker-compose -f ...). Install the docker-compose binary or use Docker Compose v2 plugin. Verify with:
+- The repository uses docker compose (the script calls docker compose -f ...). Install the docker compose binary or use Docker Compose v2 plugin. Verify with:
 ```bash
-docker-compose version  # or: docker compose version
+docker compose version  # or: docker compose version
 ```
 
 Verify Docker:
@@ -86,7 +86,7 @@ docker info
 
 3) Install Hyperledger Fabric binaries, docker images, and fabric-samples
 
-The repository's Fabric orchestration is driven by docker-compose. You must have matching Fabric images available for the compose file referenced by reset_and_run.sh. For general Fabric setup follow the official Fabric docs; in short:
+The repository's Fabric orchestration is driven by docker compose. You must have matching Fabric images available for the compose file referenced by reset_and_run.sh. For general Fabric setup follow the official Fabric docs; in short:
 
 1. Clone fabric-samples and run the bootstrap script (choose versions compatible with the compose file in this repo). Example:
 ```bash
@@ -145,17 +145,17 @@ What this script does (explicit, exact steps from the file):
 - Prints "🔴 Stopping and removing all Docker containers..." and forcibly removes all Docker containers: docker rm -f $(docker ps -aq). If there are none, it prints "No containers to remove."
 - Prints "🗑️ Removing all Docker volumes..." and runs docker volume prune -f to remove unused Docker volumes. If you want to keep data, comment this line out.
 - Exports an environment variable HLF_VERSION=1.4.6 (used by downstream scripts or compose files expecting a Fabric 1.4.x image tag).
-- Starts the Fabric network via docker-compose using the compose file at test/fixtures/docker-compose-2orgs-4peers-tls.yaml with --build (docker-compose -f test/fixtures/docker-compose-2orgs-4peers-tls.yaml up --build).
+- Starts the Fabric network via docker compose using the compose file at test/fixtures/docker-compose-2orgs-4peers-tls.yaml with --build (docker compose -f test/fixtures/docker compose-2orgs-4peers-tls.yaml up --build).
 
 Why this exact sequence:
 - It ensures a clean Docker environment (no stale containers/volumes), sets the Fabric version used by any scripts or compose templates, and brings up the Fabric network defined in the repository's test fixtures compose file (two orgs, four peers, TLS enabled). The compose file is responsible for launching orderer(s), peer(s), and any supporting services referenced there. If you wish to keep data stored in MongoDB for testing purposes, don't run this script. Instead, run
 ```
-docker-compose -f test/fixtures/docker-compose-2orgs-4peers-tls.yaml up --build
+docker compose -f test/fixtures/docker-compose-2orgs-4peers-tls.yaml up --build
 ```
 
 What to watch for after running:
-- docker-compose will stream logs for the started containers. Ensure peers and orderer enter healthy/running states.
-- If you prefer the network to run in background, append -d to the docker-compose command. The script uses `up --build` (no -d), so it will run in foreground unless modified.
+- docker compose will stream logs for the started containers. Ensure peers and orderer enter healthy/running states.
+- If you prefer the network to run in background, append -d to the docker compose command. The script uses `up --build` (no -d), so it will run in foreground unless modified.
 
 Command 2: Start the gRPC server (server.py)
 ```bash

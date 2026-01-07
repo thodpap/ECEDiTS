@@ -48,7 +48,7 @@ public final class DockerCompose extends Command {
         public DockerCompose build() {
 
             ArrayList<String> list = new ArrayList<>();
-            list.add("docker-compose");
+            list.add("docker compose");
             if (composeFile != null && !composeFile.isEmpty()) {
                 list.add("-f");
                 list.add(composeFile);
