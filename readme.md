@@ -125,6 +125,7 @@ source venv/bin/activate
 pip install --upgrade pip
 # Install API requirements
 pip install -r requirements.txt
+pip install -e .
 ```
 
 Ensure MongoDB is running (the server writes to mongodb://localhost:27017/ by default). There is a convenience script transactions/fabric-py/fabric-sdk-py/api/start_mongo.sh that may help start a local MongoDB instance (inspect it before running).
@@ -135,10 +136,10 @@ Ensure MongoDB is running (the server writes to mongodb://localhost:27017/ by de
 
 Important: read and inspect the scripts before executing them. Below are exact behaviors based on the repository files.
 
-Command 1: reset_and_run.sh
+# Command 1: reset_and_run.sh
 ```bash
-chmod +x transactions/fabric-py/fabric-sdk-py/reset_and_run.sh
-./transactions/fabric-py/fabric-sdk-py/reset_and_run.sh
+chmod +x reset_and_run.sh
+./reset_and_run.sh
 ```
 
 What this script does (explicit, exact steps from the file):
@@ -157,10 +158,10 @@ What to watch for after running:
 - docker compose will stream logs for the started containers. Ensure peers and orderer enter healthy/running states.
 - If you prefer the network to run in background, append -d to the docker compose command. The script uses `up --build` (no -d), so it will run in foreground unless modified.
 
-Command 2: Start the gRPC server (server.py)
+# Command 2: Start the gRPC server (server.py)
 ```bash
 # run from repository root or from inside transactions/fabric-py/fabric-sdk-py
-python3 transactions/fabric-py/fabric-sdk-py/api/server.py
+python3 api/server.py
 ```
 
 What server.py actually is and what it does (line-for-line–based summary of behavior):
@@ -203,16 +204,16 @@ What to check while it runs:
 - MongoDB must be reachable at mongodb://localhost:27017/ (default used by server.py) before starting server.py, otherwise the server will fail when it tries to connect to the DB.
 - Fabric network must be up (from reset_and_run.sh) and network.json and the chaincode sources must exist at test/fixtures/.. paths used by the code.
 
-Command 3: FastAPI backend
+# Command 3: FastAPI backend
 - Important correction: transactions/fabric-py/fabric-sdk-py/api/server.py in this repository does NOT start a FastAPI backend. The FastAPI backend is started like this :
-```
-python3 transactions/fabric-py/fabric-sdk-py/api/api.py
+```bash
+python3 api/api.py
 ```
 
-Command 4: test_api.sh
+# Command 4: test_api.sh
 ```bash
-chmod +x transactions/fabric-py/fabric-sdk-py/api/test_api.sh
-./transactions/fabric-py/fabric-sdk-py/api/test_api.sh
+chmod +x api/test_api.sh
+./api/test_api.sh
 ```
 
 What test_api.sh does (explicitly, from the file):
