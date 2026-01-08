@@ -110,14 +110,17 @@ services:
       - 10051:7051
       - 10052:7052
     command: peer node start
-
   node1:
     build: ./worker
     container_name: node1
     hostname: 10.0.0.1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - FASTAPI_URL=http://host.docker.internal:3000
     volumes:
       - ./worker:/app
-      - /var/run/docker.sock:/var/run/docker.sock  # allows controlling the host's Docker
+      - /var/run/docker.sock:/var/run/docker.sock
     working_dir: /app
     command: tail -f /dev/null
 
@@ -125,9 +128,13 @@ services:
     build: ./worker
     container_name: node2
     hostname: 10.0.0.2
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - FASTAPI_URL=http://host.docker.internal:3000
     volumes:
       - ./worker:/app
-      - /var/run/docker.sock:/var/run/docker.sock  # allows controlling the host's Docker
+      - /var/run/docker.sock:/var/run/docker.sock
     working_dir: /app
     command: tail -f /dev/null
 
@@ -135,12 +142,15 @@ services:
     build: ./worker
     container_name: node3
     hostname: 10.0.0.3
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - FASTAPI_URL=http://host.docker.internal:3000
     volumes:
       - ./worker:/app
-      - /var/run/docker.sock:/var/run/docker.sock  # allows controlling the host's Docker
+      - /var/run/docker.sock:/var/run/docker.sock
     working_dir: /app
     command: tail -f /dev/null
-
 
   
   mongodb:
