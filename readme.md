@@ -56,11 +56,12 @@ docker version
 
 ```bash
 cd transactions/fabric-py/fabric-sdk-py
-make #this is expected to end with error under flake 8... its ok trust the progress.
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 pip install -e .
+mkdir fabric-bin
+curl -L https://github.com/hyperledger/fabric/releases/download/v1.4.6/hyperledger-fabric-linux-amd64-1.4.6.tar.gz | tar -C fabric-bin -vxz
 ```
 
 Ensure MongoDB is running at `mongodb://localhost:27017/` (use `api/start_mongo.sh` if available).
