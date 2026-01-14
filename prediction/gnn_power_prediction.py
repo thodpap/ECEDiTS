@@ -97,8 +97,31 @@ if args.charts:
     import charts
     charts.power_consumption_chart(df)
 
-train_df, val_df, future_test_df, feature_scaler, target_scaler, ohe, ohe_feature_names, feature_cols = parse_dataset(df, args)
+# parse_dataset returns (X_train, y_train, X_val, y_val, X_future, y_future,
+#  num_scaler, y_scaler, cat_ohe, ohe_feature_names, feature_cols,
+#  train_df, val_df, future_test_df)
+(
+    X_train, y_train,
+    X_val, y_val,
+    X_future, y_future,
+    feature_scaler, target_scaler, ohe,
+    ohe_feature_names, feature_cols,
+    train_df, val_df, future_test_df,
+) = parse_dataset(df, args)
+
 print(f"Regarding target scaler: mean={target_scaler.mean_[0]:.2f} W, scale={target_scaler.scale_[0]:.2f} W")
+
+# Attach per-row dense feature arrays and scaled targets required by the GNN
+def _attach_features_and_targets(df_obj, X_sparse, y_arr):
+    dense = X_sparse.toarray().astype(np.float32)
+    df_obj = df_obj.reset_index(drop=True)
+    df_obj["features"] = list(dense)
+    df_obj["y_scaled"] = list(y_arr.astype(np.float32))
+    return df_obj
+
+train_df = _attach_features_and_targets(train_df, X_train, y_train)
+val_df = _attach_features_and_targets(val_df, X_val, y_val)
+future_test_df = _attach_features_and_targets(future_test_df, X_future, y_future)
 
 if args.model == "gnn":
     from models.power_gnn import PowerGNN
@@ -314,9 +337,9 @@ print("  ∅ Saving final bundle …")
 bundle = {
     "model_state_dict": torch.load("best_gnn.pt", map_location="cpu"),
     "feature_cols": feature_cols,
-    "numeric_means": scaler.mean_.tolist(),
-    "numeric_scales": scaler.scale_.tolist(),
-    "ohe_columns": all_ohe_cols,
+    "numeric_means": feature_scaler.mean_.tolist(),
+    "numeric_scales": feature_scaler.scale_.tolist(),
+    "ohe_columns": ohe_feature_names,
     "categorical_cols": CATEGORICAL_COLS,
     "target_mean": float(target_scaler.mean_[0]),
     "target_scale": float(target_scaler.scale_[0]),

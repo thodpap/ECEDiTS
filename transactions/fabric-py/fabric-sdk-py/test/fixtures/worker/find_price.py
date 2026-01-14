@@ -8,6 +8,7 @@ import numpy as np
 
 def find_cpu_score(cpu):
     load_dotenv()
+    return 1000
     # print(os.path.abspath(os.path.join(os.path.dirname(__file__), "../cpu")))
     # return
     client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
