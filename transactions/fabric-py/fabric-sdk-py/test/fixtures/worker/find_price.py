@@ -7,7 +7,7 @@ import torch
 import numpy as np
 
 def find_cpu_score(cpu):
-    load_dotenv()
+    # load_dotenv()
     return 1000
     # print(os.path.abspath(os.path.join(os.path.dirname(__file__), "../cpu")))
     # return

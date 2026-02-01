@@ -8,7 +8,7 @@ from find_price import find_price
 import subprocess
 import docker
 
-FASTAPI_URL = "http://192.168.2.18:3000"  # for Docker Desktop. On Linux use host IP.
+FASTAPI_URL = "http://192.168.2.18:3000"  # for Docker Desktop. On Linux YOU NEED TO ADD YOUR IPV4 ADDRESS
 WORKLOAD_ID = "workload123"
 
 CPU_MAP = {

@@ -24,8 +24,32 @@ def get_model_bundle():
     # ---------------------------------------------------------------
     # 2. Recreate the model architecture
     # ---------------------------------------------------------------
+    # Extract parameters from bundle; infer from state_dict if missing
+    hidden = bundle.get("hidden", None)
+    dropout = bundle.get("dropout", 0.3)
+    use_batchnorm = bundle.get("use_batchnorm", None)
+    
+    state_dict = bundle["model_state_dict"]
+    
+    # Infer hidden size from state_dict if not in bundle
+    if hidden is None:
+        # net.0.weight shape is [hidden, in_feats]
+        hidden = state_dict["net.0.weight"].shape[0]
+        print(f"⚠️  Inferred hidden={hidden} from state_dict")
+    
+    # Infer use_batchnorm from state_dict if not in bundle
+    if use_batchnorm is None:
+        # Check if BatchNorm layers exist in state_dict
+        use_batchnorm = "net.1.running_mean" in state_dict
+        print(f"⚠️  Inferred use_batchnorm={use_batchnorm} from state_dict")
+    
+    print(f"🔧 Creating PowerMLP with: in_feats={len(bundle['feature_cols'])}, hidden={hidden}, dropout={dropout}, use_batchnorm={use_batchnorm}")
+    
     model = PowerMLP(
-        in_feats=len(bundle["feature_cols"])
+        in_feats=len(bundle["feature_cols"]),
+        hidden=hidden,
+        dropout=dropout,
+        use_batchnorm=use_batchnorm
     )
     model.load_state_dict(bundle["model_state_dict"])
     model.eval()
