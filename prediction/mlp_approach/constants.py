@@ -7,6 +7,7 @@ NUMERIC_COLS = [
     "num_tasks",
     "run_time",
 ]
+
 CATEGORICAL_COLS = [
     "shared",
     "priority",

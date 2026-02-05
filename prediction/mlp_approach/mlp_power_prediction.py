@@ -20,9 +20,12 @@ Usage
 -----
 ```bash
 python mlp_power_prediction.py \
-    --csv datasets/job_table.csv \
-    --hidden 256 --dropout 0.2 --use_batchnorm
+    --csv ../datasets/job_table.csv \
+    --hidden 256 --dropout 0.05 --use_batchnorm --patience 5
 ```
+python inference.py --csv ../datasets/test_split.csv
+python calc_avg_pct_error.py
+
 Produces:
 * **best_mlp.pt** – raw weights of the best validation epoch
 * **mlp_power_predictor.pth** – bundle with weights + encoders for
@@ -45,19 +48,31 @@ from torch.optim import Adam
 # -----------------------------------------------------------------------------
 # 1 – CLI
 # -----------------------------------------------------------------------------
+def str_to_bool(v):
+    """Convert string to boolean."""
+    if isinstance(v, bool):
+        return v
+    if v.lower() in ('yes', 'true', 't', 'y', '1'):
+        return True
+    elif v.lower() in ('no', 'false', 'f', 'n', '0'):
+        return False
+    else:
+        raise argparse.ArgumentTypeError('Boolean value expected.')
+
 parser = argparse.ArgumentParser()
 parser.add_argument("--csv", required=True, help="CSV with job traces")
 parser.add_argument("--hidden", type=int, default=128, help="MLP hidden width")
-parser.add_argument("--dropout", type=float, default=0.3, help="dropout prob (0 = off)")
+parser.add_argument("--dropout", type=float, default=0.15, help="dropout prob (0 = off)")
 parser.add_argument("--use_batchnorm", action="store_true", help="insert BatchNorm layers")
 parser.add_argument("--epochs", type=int, default=300)
-parser.add_argument("--cut", type=float, default=0.3, help="We are splitting into cut and (1-cut) the dataset. We train on the cut part")
-parser.add_argument("--patience", type=int, default=15, help="early‑stopping patience (epochs)")
+parser.add_argument("--cut", type=float, default=0.5, help="We are splitting into cut and (1-cut) the dataset. We train on the cut part")
+parser.add_argument("--patience", type=int, default=5, help="early‑stopping patience (epochs)")
 parser.add_argument("--batch_size", type=int, default=1024)
 parser.add_argument("--learning_rate", type=float, default=1e-4)
-parser.add_argument("--weight_decay", type=float, default=1e-3, help="L2 regularization")
+parser.add_argument("--weight_decay", type=float, default=1e-4, help="L2 regularization")
 parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-parser.add_argument("--validation_split", type=float, default=0.2, help="We are splitting into cut and (1-cut) the dataset. We train on the cut part")
+parser.add_argument("--validation_split", type=float, default=0.3, help="We are splitting into cut and (1-cut) the dataset that remains after i have set the future dataset. We train on the cut part")
+parser.add_argument("--balanced_sampling", type=str_to_bool, default=False, help="Enable balanced sampling: True/False to get equal rows from each 1000W power range")
 
 args = parser.parse_args()
 
@@ -76,20 +91,13 @@ X_train, y_train, X_val, y_val, X_future, y_future, num_scaler, target_scaler, o
 )
 
 # After parse_dataset()
-future_test_df.to_csv("datasets/test_split.csv", index=False)
+future_test_df.to_csv("../datasets/test_split.csv", index=False)
 print("✅ Saved test split to datasets/test_split.csv")
 
 
 print(f"Numeric scaler: mean → {num_scaler.mean_.round(2).tolist()} | scale → {num_scaler.scale_.round(2).tolist()}")
 print(f"Target scaler:  mean={target_scaler.mean_[0]:.2f} W  scale={target_scaler.scale_[0]:.2f} W")
 
-# from charts import *
-# plot_target_distributions(train_df, val_df, future_test_df, TARGET_COL, y_train, y_val, y_future)
-# plot_numeric_distributions(train_df, val_df, future_test_df, NUMERIC_COLS)
-# plot_categorical_distributions(train_df, val_df, future_test_df, CATEGORICAL_COLS)
-# plot_pca_features(X_train, X_val, X_future)
-# plot_corr_heatmap(train_df, NUMERIC_COLS)
-# plot_time_series(train_df, "start_time", TARGET_COL, "Train")
 
 # -----------------------------------------------------------------------------
 # 3 – Dataset & DataLoaders
@@ -115,7 +123,7 @@ val_loader   = DataLoader(JobDataset(X_val, y_val),     batch_size=args.batch_si
 # -----------------------------------------------------------------------------
 # 4 – Model definition (re‑use existing PowerMLP)
 # -----------------------------------------------------------------------------
-from models.power_mlp import PowerMLP
+from power_mlp import PowerMLP
 
 model = PowerMLP(len(feature_cols), hidden=args.hidden, dropout=args.dropout,
                  use_batchnorm=args.use_batchnorm).to(DEVICE)
@@ -172,7 +180,7 @@ for epoch in range(1, args.epochs + 1):
 # -----------------------------------------------------------------------------
 # 6 – Bundle artefact for portable inference
 # -----------------------------------------------------------------------------
-print("  ∅ Saving artefact bundle …")
+print("∅ Saving artefact bundle …")
 
 bundle = {
     "model_state_dict": torch.load("best_mlp.pt", map_location="cpu"),
