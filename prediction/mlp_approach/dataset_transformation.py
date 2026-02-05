@@ -85,30 +85,30 @@ def parse_dataset(
     use_balanced_sampling = getattr(args, 'balanced_sampling', False)
     
     if use_balanced_sampling:
-        print("∅ Using balanced sampling: equal sampling from all power ranges (0-500W, 500-1000W, etc.)…")
-        power_range_size = 500  # 500W per range
+        print("∅ Using balanced sampling: creating ranges with 500 jobs each, then equal sampling from all ranges…")
+        jobs_per_range = 100  # Each range contains 100 jobs
         
         # Sort by power
         df_sorted = df.sort_values(TARGET_RAW).reset_index(drop=True)
         
-        # Determine which power range each job belongs to (0-500W = range 0, 500-1000W = range 1, etc.)
-        df_sorted['power_range_id'] = (df_sorted[TARGET_RAW] / power_range_size).astype(int)
+        # Assign range ID based on position: first 500 jobs = range 0, next 500 = range 1, etc.
+        df_sorted['power_range_id'] = df_sorted.index // jobs_per_range
         
         num_ranges = df_sorted['power_range_id'].max() + 1
-        print(f"   Created {num_ranges} power ranges (0-{power_range_size}W, {power_range_size}-{power_range_size*2}W, etc.)")
+        print(f"   Created {num_ranges} ranges with {jobs_per_range} jobs each (sorted by power)")
         
-        # Calculate equal samples per range
+        # Calculate equal samples per range to reach cut_idx total
         equal_per_range = cut_idx // num_ranges
         print(f"   Target cut: {cut_idx} rows")
-        print(f"   Sampling equal {equal_per_range} rows per range…")
+        print(f"   Sampling equal {equal_per_range} rows from each of {num_ranges} ranges…")
         
         train_val_indices = []
         
         # Sample equal amount from each range
         for range_id in range(num_ranges):
             range_data = df_sorted[df_sorted['power_range_id'] == range_id]
-            min_power = range_id * power_range_size
-            max_power = (range_id + 1) * power_range_size
+            min_power = range_data[TARGET_RAW].min()
+            max_power = range_data[TARGET_RAW].max()
             
             # Sample up to equal_per_range, or all available if fewer
             sample_size = min(equal_per_range, len(range_data))
@@ -118,7 +118,7 @@ def parse_dataset(
                     random_state=args.seed if hasattr(args, "seed") else 42
                 )
                 train_val_indices.extend(sampled.index.tolist())
-                print(f"   Range {range_id} ({min_power}-{max_power}W): sampled {sample_size} / {len(range_data)}")
+                print(f"   Range {range_id} ({min_power:.0f}-{max_power:.0f}W): sampled {sample_size} / {len(range_data)}")
         
         # Get original indices back
         train_val_mask = df_sorted.index.isin(train_val_indices)
@@ -139,8 +139,8 @@ def parse_dataset(
     # Randomly split train and val
     if use_balanced_sampling:
         # Add power_range_id back for stratification
-        power_range_size = 500
-        train_val_df['power_range_id'] = (train_val_df[TARGET_RAW] / power_range_size).astype(int)
+        jobs_per_range = 100
+        train_val_df['power_range_id'] = (train_val_df.index // jobs_per_range)
         
         # Stratify by power range to maintain balance
         print("∅ Stratifying train/val split to maintain power range balance…")

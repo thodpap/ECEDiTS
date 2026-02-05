@@ -18,12 +18,13 @@ Key points vs. the full GNN script
 
 Usage
 -----
-```bash
+
 python mlp_power_prediction.py \
     --csv ../datasets/job_table.csv \
-    --hidden 256 --dropout 0.05 --use_batchnorm --patience 5
-```
+    --hidden 256 --dropout 0.05 --use_batchnorm --patience 5 
+
 python inference.py --csv ../datasets/test_split.csv
+
 python calc_avg_pct_error.py
 
 Produces:
@@ -61,7 +62,7 @@ def str_to_bool(v):
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--csv", required=True, help="CSV with job traces")
-parser.add_argument("--hidden", type=int, default=128, help="MLP hidden width")
+parser.add_argument("--hidden", type=int, default=256, help="MLP hidden width")
 parser.add_argument("--dropout", type=float, default=0.15, help="dropout prob (0 = off)")
 parser.add_argument("--use_batchnorm", action="store_true", help="insert BatchNorm layers")
 parser.add_argument("--epochs", type=int, default=300)
@@ -72,7 +73,7 @@ parser.add_argument("--learning_rate", type=float, default=1e-4)
 parser.add_argument("--weight_decay", type=float, default=1e-4, help="L2 regularization")
 parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
 parser.add_argument("--validation_split", type=float, default=0.3, help="We are splitting into cut and (1-cut) the dataset that remains after i have set the future dataset. We train on the cut part")
-parser.add_argument("--balanced_sampling", type=str_to_bool, default=False, help="Enable balanced sampling: True/False to get equal rows from each 1000W power range")
+parser.add_argument("--balanced_sampling", type=str_to_bool, default=True, help="Enable balanced sampling: True/False to get equal rows from each 1000W power range")
 
 args = parser.parse_args()
 
