@@ -57,16 +57,16 @@ def parse_dataset(
     df[TARGET_COL] = df[TARGET_RAW] #/ df["num_nodes_alloc"].clip(lower=1) #THIS IS DANGEROUS WE HAVE ALREADY CALCULATED THE MEAN POWER
     print("Target watts stats:\n", df[TARGET_COL].describe()[["min", "mean", "max"]])
 
-    # # 2b. Compute weighted job time (job duration × number of assigned nodes) ---
-    # if 'run_time' in df.columns and 'num_nodes_alloc' in df.columns:
-    #     print("∅ Computing weighted job time (run_time / num_nodes_alloc)…")
-    #     df['run_time'] = df['run_time'] / df['num_nodes_alloc'].clip(lower=1)
-    #     print("Weighted job time stats:\n", df['run_time'].describe()[["min", "mean", "max"]])
-    # elif 'run_time' in df.columns:
-    #     print("⚠ run_time column found but num_nodes_alloc not found. Using run_time as-is.")
-    #     df['run_time'] = df['run_time']
-    # else:
-    #     print("⚠ run_time column not found in dataset. Skipping weighted time computation.")
+    # 2b. Compute weighted job time (job duration × number of assigned nodes) ---
+    if 'run_time' in df.columns and 'num_nodes_alloc' in df.columns:
+        print("∅ Computing weighted job time (run_time * num_nodes_alloc)…")
+        df['run_time'] = df['run_time'] * ((df['num_cores_req'].clip(lower=1)/16) + df['num_gpus_req'])   # 16 is the number of cores each cpu has in macroni hpc 
+        print("Weighted job time stats:\n", df['run_time'].describe()[["min", "mean", "max"]])
+    elif 'run_time' in df.columns:
+        print("⚠ run_time column found but num_nodes_alloc not found. Using run_time as-is.")
+        df['run_time'] = df['run_time']
+    else:
+        print("⚠ run_time column not found in dataset. Skipping weighted time computation.")
 
     # 3. Time‑order ------------------------------------------------------
     
