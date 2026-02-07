@@ -100,9 +100,7 @@ def _transform_data_with_bundle(df: pd.DataFrame, bundle) -> Tuple[sparse.csr_ma
     # Create target column
     df[TARGET_COL] = df[TARGET_RAW]
     
-    # Multiply run_time by num_nodes_req
-    # df['run_time'] = df['run_time'] * df['num_nodes_req'].clip(lower=1)
-    
+   
     # Transform numeric features
     num_transformed = num_scaler.transform(df[NUMERIC_COLS]).astype(np.float32)
     num_sp = sparse.csr_matrix(num_transformed)

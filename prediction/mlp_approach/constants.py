@@ -1,5 +1,7 @@
 NUMERIC_COLS = [
-    "cores_per_task",
+# The line `    "cores_per_task",` is defining a column name "cores_per_task" in a list of numeric
+# columns in a Python script. This column likely represents the number of CPU cores required per task
+# in a computational task or job.
     "num_cores_req",
     "num_gpus_req",
     "num_nodes_req",
@@ -9,9 +11,9 @@ NUMERIC_COLS = [
 ]
 
 CATEGORICAL_COLS = [
-    "shared",
+    # "shared",
     "priority",
-    "partition",
+    # "partition", These were removed as it is dangerous to have irrelevant columns in trainning
 ]
 TARGET_RAW = "node_power_consumption"   # raw list or scalar in CSV
 TARGET_COL = "power_per_node_w"         # our cleaned & scaled target
