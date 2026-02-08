@@ -62,7 +62,7 @@ def parse_dataset(
     # 2b. Compute weighted job time (job duration × number of assigned cores/nodes) ---
     
     print("∅ Computing weighted job time (run_time * num_cores_req)…")
-    df['run_time'] = df['run_time'] * df['num_cores_req'].clip(lower=1)
+    # df['run_time'] = df['run_time'] * (df['num_cores_req'].clip(lower=1))
     print("Weighted job time stats:\n", df['run_time'].describe()[["min", "mean", "max"]])
     
     # 3. Sort chronologically by start_time (oldest to newest) ----------

@@ -63,17 +63,18 @@ def str_to_bool(v):
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--csv", required=True, help="CSV with job traces")
-parser.add_argument("--hidden", type=int, default=2048, help="MLP hidden width")
-parser.add_argument("--dropout", type=float, default=0.4, help="dropout prob (0 = off)")
+parser.add_argument("--hidden", type=int, default=1024, help="MLP hidden width")
+parser.add_argument("--dropout", type=float, default=0.05, help="dropout prob (0 = off)")
 parser.add_argument("--use_batchnorm", action="store_true", help="insert BatchNorm layers")
-parser.add_argument("--epochs", type=int, default=1000)
-parser.add_argument("--cut", type=float, default=0.1, help="Fraction of oldest jobs for train+val (e.g., 0.8 = oldest 80% for train+val, newest 20% for future test)")
-parser.add_argument("--patience", type=int, default=5, help="early‑stopping patience (epochs)")
+parser.add_argument("--epochs", type=int, default=1024)
+parser.add_argument("--cut", type=float, default=0.2, help="Fraction of oldest jobs for train+val (e.g., 0.8 = oldest 80%% for train+val, newest 20%% for future test)")
+parser.add_argument("--patience", type=int, default=1, help="early‑stopping patience (epochs)")
 parser.add_argument("--batch_size", type=int, default=1024)
-parser.add_argument("--learning_rate", type=float, default=1e-4)
-parser.add_argument("--weight_decay", type=float, default=1e-20, help="L2 regularization")
+parser.add_argument("--learning_rate", type=float, default=0.0006)
+parser.add_argument("--weight_decay", type=float, default=0.0001, help="L2 regularization")
+parser.add_argument("--loss", choices=["mse", "l1", "huber", "smoothl1", "logcosh", "quantile", "weighted", "mine"], default="mine", help="Loss function: mse, l1, huber, smoothl1, logcosh, quantile, weighted, mine (custom)")
 parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-parser.add_argument("--validation_split", type=float, default=0.2, help="Validation split within train+val: newest (1-validation_split) fraction becomes validation")
+parser.add_argument("--validation_split", type=float, default=0.5, help="Validation split within train+val: newest (1-validation_split) fraction becomes validation")
 
 args = parser.parse_args()
 
@@ -130,19 +131,171 @@ from power_mlp import PowerMLP
 model = PowerMLP(len(feature_cols), hidden=args.hidden, dropout=args.dropout,
                  use_batchnorm=args.use_batchnorm).to(DEVICE)
 
-criterion = nn.MSELoss()
+# Custom loss functions for those not in PyTorch
+class LogCoshLoss(nn.Module):
+    """Log-Cosh loss: log(cosh(x)) ≈ (x**2) / 2 for small x, |x| - log(2) for large x"""
+    def forward(self, pred, target):
+        x = pred - target
+        return torch.mean(x + torch.nn.functional.softplus(-2.0 * x) - torch.log(torch.tensor(2.0, device=x.device)))
+
+class QuantileLoss(nn.Module):
+    """Quantile loss (pinball loss) for median regression (quantile=0.5)"""
+    def __init__(self, quantile=0.5):
+        super().__init__()
+        self.quantile = quantile
+    
+    def forward(self, pred, target):
+        error = target - pred
+        return torch.mean(torch.max((self.quantile - 1) * error, self.quantile * error))
+
+class WeightedMSEL1Loss(nn.Module):
+    """Weighted combination: alpha * MSE + (1-alpha) * L1"""
+    def __init__(self, alpha=0.5):
+        super().__init__()
+        self.alpha = alpha
+        self.mse_loss = nn.MSELoss()
+        self.l1_loss = nn.L1Loss()
+    
+    def forward(self, pred, target):
+        return self.alpha * self.mse_loss(pred, target) + (1 - self.alpha) * self.l1_loss(pred, target)
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# YOUR CUSTOM LOSS FUNCTION – Implement your own logic here!
+# ═════════════════════════════════════════════════════════════════════════════════
+#
+# DATA DISTRIBUTION (job_table.csv):
+#   green  (0-10kW)    : 172,112 jobs (93.75%)
+#   yellow (10-25kW)   :   8,942 jobs ( 4.87%)
+#   orange (25-50kW)   :   1,129 jobs ( 0.62%)
+#   red    (50-100kW)  :     845 jobs ( 0.46%)
+#   purple (100kW+)    :     578 jobs ( 0.31%)
+#
+# ─── WEIGHT STRATEGY OPTIONS ─────────────────────────────────────────────────
+#
+# Strategy 1 – Inverse Frequency: w_i = n_min / n_i
+#   Strongest rebalancing. Risk: can make training unstable.
+#   weights = [1.0, 0.68, 0.51, 0.065, 0.0034]
+#
+# Strategy 2 – Square Root Inverse Frequency: w_i = sqrt(n_min) / sqrt(n_i)
+#   Recommended. Good balance between rebalancing and stability.
+#   weights = [1.0, 0.83, 0.72, 0.25, 0.058]
+#
+# Strategy 3 – Log Inverse Frequency: w_i = log(n_max) / log(n_i)
+#   Gentlest rebalancing. Barely changes the loss landscape.
+#   weights = [1.92, 1.83, 1.71, 1.32, 1.0]
+#
+# Strategy 4 – Effective Number of Samples (Cui et al., beta=0.999):
+#   w_i = (1 - beta) / (1 - beta^n_i), then normalized.
+#   weights = [1.0, 0.73, 0.55, 0.075, 0.0034]
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+class MineLoss(nn.Module):
+    """
+    WEIGHTED CATEGORICAL LOSS FUNCTION
+    
+    Applies different weights to the error based on target (actual power) ranges.
+    Thresholds and weights are configurable lists.
+    
+    Default uses Strategy 2 (Square Root Inverse Frequency):
+    - target >= 100000W:              weight = 1.0
+    - target >= 50000W  and < 100000W: weight = 0.83
+    - target >= 25000W  and < 50000W:  weight = 0.72
+    - target >= 10000W  and < 25000W:  weight = 0.25
+    - target < 10000W:                 weight = 0.058
+    
+    REQUIREMENTS:
+    1. Return a SCALAR torch tensor (use torch.mean() or torch.sum())
+    2. Must be DIFFERENTIABLE (use torch operations only)
+    3. LOWER values = better predictions
+    """
+    def __init__(self, thresholds=None, weights=None):
+        super().__init__()
+        # Category thresholds in descending order: [100000, 50000, 25000, 10000]
+        # These define boundaries: >= thresholds[0], >= thresholds[1], ..., < thresholds[-1], and all below
+        self.thresholds = thresholds if thresholds is not None else [100000, 50000, 25000, 10000]
+        # Weights for each category (must have len(thresholds) + 1 elements)
+        # [weight_for_>=100k, weight_for_50k-100k, weight_for_25k-50k, weight_for_10k-25k, weight_for_<10k]
+        # Using Strategy 2 – Square Root Inverse Frequency (recommended)
+        self.weights = weights if weights is not None else [1.0, 0.73, 0.55, 0.075, 0.0034]
+        
+        if len(self.weights) != len(self.thresholds) + 1:
+            raise ValueError(f"Weights list must have {len(self.thresholds) + 1} elements, got {len(self.weights)}")
+    
+    def forward(self, pred, target):
+        """
+        Args:
+            pred: Model predictions (torch tensor, shape: [batch_size])
+            target: Actual values (torch tensor, shape: [batch_size])
+        
+        Returns:
+            Scalar torch tensor representing the loss
+        """
+        # Calculate raw error
+        error = pred - target
+        
+        # Initialize weight tensor with the last weight (for lowest category)
+        weights = torch.full_like(target, self.weights[-1], dtype=target.dtype)
+        
+        # Assign weights based on thresholds in descending order
+        # For each threshold, apply the corresponding weight if target >= threshold
+        for i, threshold in enumerate(self.thresholds):
+            weights = torch.where(
+                (pred+target)/2 >= threshold,
+                torch.tensor(self.weights[i], device=target.device, dtype=target.dtype),
+                weights
+            )
+        
+        # Apply weights to absolute error
+        weighted_abs_error = weights * torch.abs(error)
+        
+        # Return mean loss
+        return torch.mean(weighted_abs_error)
+
+# Select loss function
+if args.loss == "mse":
+    criterion = nn.MSELoss()
+elif args.loss == "l1":
+    criterion = nn.L1Loss()
+elif args.loss == "huber":
+    criterion = nn.HuberLoss(delta=1.0)
+elif args.loss == "smoothl1":
+    criterion = nn.SmoothL1Loss(beta=1.0)
+elif args.loss == "logcosh":
+    criterion = LogCoshLoss()
+elif args.loss == "quantile":
+    criterion = QuantileLoss(quantile=0.5)
+elif args.loss == "weighted":
+    criterion = WeightedMSEL1Loss(alpha=0.5)
+elif args.loss == "mine":
+    criterion = MineLoss()
+else:
+    raise ValueError(f"Unknown loss function: {args.loss}")
+
+loss_display_names = {
+    "mse": "Mean Squared Error (MSE)",
+    "l1": "Mean Absolute Error (L1)",
+    "huber": "Huber Loss",
+    "smoothl1": "Smooth L1 Loss",
+    "logcosh": "Log-Cosh Loss",
+    "quantile": "Quantile Loss (Median)",
+    "weighted": "Weighted MSE+L1 (0.5 each)",
+    "mine": "Custom Loss Function",
+}
+
+print(f"∅ Using {loss_display_names.get(args.loss, args.loss.upper())} loss function")
 optimizer = Adam(model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay)
 
 # -----------------------------------------------------------------------------
 # 5 – Training loop with optional early stopping
 # -----------------------------------------------------------------------------
-print("▶ Training …")
+print(f"▶ Training … [Loss: {loss_display_names.get(args.loss, args.loss.upper())}]")
 patience_ctr, best_val = 0, float("inf")
 
 for epoch in range(1, args.epochs + 1):
     # ---- train ----
     model.train()
-    running_se, running_n = 0.0, 0
+    running_loss, running_n = 0.0, 0
     for x, y in train_loader:
         x, y = x.to(DEVICE), y.to(DEVICE)
         optimizer.zero_grad()
@@ -150,27 +303,75 @@ for epoch in range(1, args.epochs + 1):
         loss = criterion(pred, y)
         loss.backward()
         optimizer.step()
-        running_se += loss.item() * x.size(0)
+        running_loss += loss.item() * x.size(0)
         running_n  += x.size(0)
 
-    rmse_tr = math.sqrt(running_se / running_n) * target_scaler.scale_[0]
+    # Compute appropriate metric based on loss function
+    avg_loss_tr = running_loss / running_n
+    if args.loss == "mse":
+        metric_tr = math.sqrt(avg_loss_tr) * target_scaler.scale_[0]
+        metric_name = "RMSE"
+    elif args.loss == "l1":
+        metric_tr = avg_loss_tr * target_scaler.scale_[0]
+        metric_name = "MAE"
+    elif args.loss == "huber":
+        metric_tr = avg_loss_tr * target_scaler.scale_[0]
+        metric_name = "Huber"
+    elif args.loss == "smoothl1":
+        metric_tr = avg_loss_tr * target_scaler.scale_[0]
+        metric_name = "SmoothL1"
+    elif args.loss == "logcosh":
+        metric_tr = avg_loss_tr
+        metric_name = "LogCosh"
+    elif args.loss == "quantile":
+        metric_tr = avg_loss_tr * target_scaler.scale_[0]
+        metric_name = "Quantile"
+    elif args.loss == "weighted":
+        metric_tr = avg_loss_tr * target_scaler.scale_[0]
+        metric_name = "Weighted"
+    elif args.loss == "mine":
+        metric_tr = avg_loss_tr * target_scaler.scale_[0]  # TODO: Adjust scaling if needed
+        metric_name = "Mine"
+    else:
+        metric_tr = avg_loss_tr
+        metric_name = "Loss"
 
     # ---- validation ----
     model.eval()
-    val_se, val_n = 0.0, 0
+    val_loss, val_n = 0.0, 0
     with torch.no_grad():
         for x, y in val_loader:
             x, y = x.to(DEVICE), y.to(DEVICE)
             pred = model(x)
-            val_se += criterion(pred, y).item() * x.size(0)
+            val_loss += criterion(pred, y).item() * x.size(0)
             val_n  += x.size(0)
 
-    rmse_val = math.sqrt(val_se / val_n) * target_scaler.scale_[0]
-    print(f"Epoch {epoch:03d}   RMSE_train={rmse_tr:8.3f} W   RMSE_val={rmse_val:8.3f} W")
+    # Compute validation metric using same approach
+    avg_loss_val = val_loss / val_n
+    if args.loss == "mse":
+        metric_val = math.sqrt(avg_loss_val) * target_scaler.scale_[0]
+    elif args.loss == "l1":
+        metric_val = avg_loss_val * target_scaler.scale_[0]
+    elif args.loss == "huber":
+        metric_val = avg_loss_val * target_scaler.scale_[0]
+    elif args.loss == "smoothl1":
+        metric_val = avg_loss_val * target_scaler.scale_[0]
+    elif args.loss == "logcosh":
+        metric_val = avg_loss_val
+    elif args.loss == "quantile":
+        metric_val = avg_loss_val * target_scaler.scale_[0]
+    elif args.loss == "weighted":
+        metric_val = avg_loss_val * target_scaler.scale_[0]
+    elif args.loss == "mine":
+        metric_val = avg_loss_val * target_scaler.scale_[0]  # TODO: Adjust scaling if needed
+    else:
+        metric_val = avg_loss_val
+    
+    print(f"Epoch {epoch:03d}   [{args.loss}]   {metric_name}_train={metric_tr:8.3f}{'':1s}   {metric_name}_val={metric_val:8.3f}")
 
     # ---- early stopping ----
-    if rmse_val < best_val:
-        best_val = rmse_val
+    if metric_val < best_val:
+        best_val = metric_val
         patience_ctr = 0
         torch.save(model.state_dict(), "best_mlp.pt")
     else:
@@ -197,6 +398,7 @@ bundle = {
     "hidden": args.hidden,
     "dropout": args.dropout,
     "use_batchnorm": args.use_batchnorm,
+    "loss": args.loss,
 }
 
 torch.save(bundle, "mlp_power_predictor.pth")
@@ -314,6 +516,7 @@ results_df = pd.DataFrame({
     "error": err,
     "abs_error": abs_err,
     "pct_error": pct_error,
+    "loss_function": args.loss,
 })
 
 # Save predictions with errors
@@ -374,6 +577,7 @@ try:
         "hidden": args.hidden,
         "dropout": args.dropout,
         "use_batchnorm": bool(args.use_batchnorm),
+        "loss": args.loss,
         "epochs_requested": args.epochs,
         "epochs_trained": epochs_trained,
         "patience": args.patience,
@@ -412,3 +616,95 @@ try:
     print(f"✅ Appended run summary to {archive_fname}")
 except Exception as _e:
     print(f"⚠️  Failed to append archive row: {_e}")
+
+# ═════════════════════════════════════════════════════════════════════════════════
+# 8 – Analyze errors by power ranges (MineLoss categories)
+# ═════════════════════════════════════════════════════════════════════════════════
+print("\n" + "=" * 100)
+print("DETAILED ERROR ANALYSIS BY POWER RANGES (MineLoss Categories)")
+print("=" * 100)
+
+try:
+    # Categorize predictions by MineLoss power ranges
+    def categorize_power_range(wattage):
+        """Categorize by MineLoss power ranges"""
+        if wattage < 10000:
+            return "green (0-10kW)"
+        elif wattage < 25000:
+            return "yellow (10-25kW)"
+        elif wattage < 50000:
+            return "orange (25-50kW)"
+        elif wattage < 100000:
+            return "red (50-100kW)"
+        else:
+            return "purple (100kW+)"
+    
+    # Apply categorization
+    results_df['power_range'] = results_df['y_true'].apply(categorize_power_range)
+    
+    # Display error statistics by power range
+    power_ranges_order = ["green (0-10kW)", "yellow (10-25kW)", "orange (25-50kW)", 
+                          "red (50-100kW)", "purple (100kW+)"]
+    
+    print(f"\n{'Power Range':<20} {'Samples':>12} {'Avg Error':>12} {'Median':>12} {'Std Dev':>12} {'Min':>12} {'Max':>12}")
+    print("-" * 100)
+    
+    range_summary = []
+    for range_name in power_ranges_order:
+        range_data = results_df[results_df['power_range'] == range_name]
+        
+        if len(range_data) > 0:
+            count = len(range_data)
+            avg_error = range_data['pct_error'].mean()
+            median_error = range_data['pct_error'].median()
+            std_error = range_data['pct_error'].std()
+            min_error = range_data['pct_error'].min()
+            max_error = range_data['pct_error'].max()
+            
+            range_summary.append({
+                'range': range_name,
+                'count': count,
+                'avg': avg_error,
+                'median': median_error,
+                'std': std_error,
+                'min': min_error,
+                'max': max_error
+            })
+            
+            print(f"{range_name:<20} {count:>12,} {avg_error:>11.2f}% {median_error:>11.2f}% {std_error:>11.2f}% {min_error:>11.2f}% {max_error:>11.2f}%")
+    
+    print("-" * 100)
+    
+    # Save range summary to file
+    range_summary_df = pd.DataFrame(range_summary)
+    range_summary_path = script_dir / f"error_by_range_{dataset_name}.csv"
+    range_summary_df.to_csv(range_summary_path, index=False)
+    print(f"\n✅ Saved error breakdown by range → {range_summary_path}")
+    
+except Exception as _e:
+    print(f"⚠️  Failed to calculate error analysis by power ranges: {_e}")
+
+# Optionally run calc_avg_pct_error.py for additional validation
+try:
+    import subprocess
+    import sys
+    
+    calc_script = script_dir / "calc_avg_pct_error.py"
+    if calc_script.exists():
+        print("\n" + "=" * 100)
+        print("VALIDATION: Running calc_avg_pct_error.py")
+        print("=" * 100)
+        result = subprocess.run(
+            [sys.executable, str(calc_script), "-f", str(pred_fname)],
+            capture_output=True,
+            text=True,
+            timeout=60
+        )
+        
+        if result.returncode == 0:
+            print(result.stdout)
+        else:
+            print(f"⚠️  Error running validation script:")
+            print(result.stderr)
+except Exception as _e:
+    pass  # Silent fail for optional validation
