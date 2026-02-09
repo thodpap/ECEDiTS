@@ -1,0 +1,45 @@
+# GNN Approach .gitignore
+# Track experiment metadata but not large model files
+
+# Current run artifacts (can be locally large)
+best_gnn.pt
+best_mlp.pt
+gnn_power_predictor.pth
+mlp_power_predictor.pth
+test_predictions.csv
+test_metrics.json
+training_log.txt
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# History: track index, ignore large files
+history/index.csv
+history/run_*/config.json
+history/run_*/metadata.json
+history/run_*/training_log.txt
+
+# But ignore the large model weights in history
+history/*/best_gnn.pt
+history/*/gnn_power_predictor.pth
+history/*/test_predictions.csv
+history/*/checkpoint_epoch_*.pt
+
+# Garbage folder - temporary stuff
+garbage/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Datasets (optional, if very large)
+# datasets/

@@ -8,12 +8,8 @@ NUMERIC_COLS = [
     "mem_req",
     "num_tasks",
     "run_time",
+    "priority",
 ]
 
-CATEGORICAL_COLS = [
-    # "shared",
-    "priority",
-    # "partition", These were removed as it is dangerous to have irrelevant columns in trainning
-]
 TARGET_RAW = "node_power_consumption"   # raw list or scalar in CSV
 TARGET_COL = "power_per_node_w"         # our cleaned & scaled target

@@ -50,16 +50,7 @@ from torch.optim import Adam
 # -----------------------------------------------------------------------------
 # 1 – CLI
 # -----------------------------------------------------------------------------
-def str_to_bool(v):
-    """Convert string to boolean."""
-    if isinstance(v, bool):
-        return v
-    if v.lower() in ('yes', 'true', 't', 'y', '1'):
-        return True
-    elif v.lower() in ('no', 'false', 'f', 'n', '0'):
-        return False
-    else:
-        raise argparse.ArgumentTypeError('Boolean value expected.')
+
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--csv", required=True, help="CSV with job traces")
@@ -70,8 +61,8 @@ parser.add_argument("--epochs", type=int, default=1024)
 parser.add_argument("--cut", type=float, default=0.2, help="Fraction of oldest jobs for train+val (e.g., 0.8 = oldest 80%% for train+val, newest 20%% for future test)")
 parser.add_argument("--patience", type=int, default=1, help="early‑stopping patience (epochs)")
 parser.add_argument("--batch_size", type=int, default=1024)
-parser.add_argument("--learning_rate", type=float, default=0.0006)
-parser.add_argument("--weight_decay", type=float, default=0.0001, help="L2 regularization")
+parser.add_argument("--learning_rate", type=float, default=0.0001)
+parser.add_argument("--weight_decay", type=float, default=0, help="L2 regularization")
 parser.add_argument("--loss", choices=["mse", "l1", "huber", "smoothl1", "logcosh", "quantile", "weighted", "mine"], default="mine", help="Loss function: mse, l1, huber, smoothl1, logcosh, quantile, weighted, mine (custom)")
 parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
 parser.add_argument("--validation_split", type=float, default=0.5, help="Validation split within train+val: newest (1-validation_split) fraction becomes validation")
@@ -86,7 +77,7 @@ DEVICE = torch.device(args.device)
 print(f"▶ Loading {args.csv}")
 from dataset_transformation import parse_dataset, _reduce_power
 from scipy import sparse
-from constants import *  # NUMERIC_COLS, CATEGORICAL_COLS, TARGET_COL
+from constants import *  # NUMERIC_COLS, TARGET_COL
 
 raw_df = pd.read_csv(args.csv)
 X_train, y_train, X_val, y_val, X_future, y_future, num_scaler, target_scaler, ohe, ohe_cols, feature_cols, train_df, val_df, future_test_df = (
@@ -130,34 +121,6 @@ from power_mlp import PowerMLP
 
 model = PowerMLP(len(feature_cols), hidden=args.hidden, dropout=args.dropout,
                  use_batchnorm=args.use_batchnorm).to(DEVICE)
-
-# Custom loss functions for those not in PyTorch
-class LogCoshLoss(nn.Module):
-    """Log-Cosh loss: log(cosh(x)) ≈ (x**2) / 2 for small x, |x| - log(2) for large x"""
-    def forward(self, pred, target):
-        x = pred - target
-        return torch.mean(x + torch.nn.functional.softplus(-2.0 * x) - torch.log(torch.tensor(2.0, device=x.device)))
-
-class QuantileLoss(nn.Module):
-    """Quantile loss (pinball loss) for median regression (quantile=0.5)"""
-    def __init__(self, quantile=0.5):
-        super().__init__()
-        self.quantile = quantile
-    
-    def forward(self, pred, target):
-        error = target - pred
-        return torch.mean(torch.max((self.quantile - 1) * error, self.quantile * error))
-
-class WeightedMSEL1Loss(nn.Module):
-    """Weighted combination: alpha * MSE + (1-alpha) * L1"""
-    def __init__(self, alpha=0.5):
-        super().__init__()
-        self.alpha = alpha
-        self.mse_loss = nn.MSELoss()
-        self.l1_loss = nn.L1Loss()
-    
-    def forward(self, pred, target):
-        return self.alpha * self.mse_loss(pred, target) + (1 - self.alpha) * self.l1_loss(pred, target)
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # YOUR CUSTOM LOSS FUNCTION – Implement your own logic here!
@@ -259,14 +222,6 @@ elif args.loss == "l1":
     criterion = nn.L1Loss()
 elif args.loss == "huber":
     criterion = nn.HuberLoss(delta=1.0)
-elif args.loss == "smoothl1":
-    criterion = nn.SmoothL1Loss(beta=1.0)
-elif args.loss == "logcosh":
-    criterion = LogCoshLoss()
-elif args.loss == "quantile":
-    criterion = QuantileLoss(quantile=0.5)
-elif args.loss == "weighted":
-    criterion = WeightedMSEL1Loss(alpha=0.5)
 elif args.loss == "mine":
     criterion = MineLoss()
 else:
@@ -276,10 +231,6 @@ loss_display_names = {
     "mse": "Mean Squared Error (MSE)",
     "l1": "Mean Absolute Error (L1)",
     "huber": "Huber Loss",
-    "smoothl1": "Smooth L1 Loss",
-    "logcosh": "Log-Cosh Loss",
-    "quantile": "Quantile Loss (Median)",
-    "weighted": "Weighted MSE+L1 (0.5 each)",
     "mine": "Custom Loss Function",
 }
 
@@ -390,8 +341,7 @@ bundle = {
     "feature_cols": feature_cols,
     "numeric_means": num_scaler.mean_.tolist(),
     "numeric_scales": num_scaler.scale_.tolist(),
-    "ohe_columns": ohe_cols,
-    "categorical_cols": CATEGORICAL_COLS,
+    "ohe_columns": [],
     "target_mean": float(target_scaler.mean_[0]),
     "target_scale": float(target_scaler.scale_[0]),
     "model_type": "mlp",
@@ -484,14 +434,12 @@ if test_csv_path.exists():
     df_test = pd.read_csv(test_csv_path)
     # Clean & reduce raw power column like in dataset_transformation
     df_test[TARGET_RAW] = df_test[TARGET_RAW].apply(_reduce_power)
-    df_test.dropna(subset=NUMERIC_COLS + CATEGORICAL_COLS + [TARGET_RAW, "start_time"], inplace=True)
+    df_test.dropna(subset=NUMERIC_COLS + [TARGET_RAW, "start_time"], inplace=True)
     df_test[TARGET_COL] = df_test[TARGET_RAW]
 
     # Build features using fitted transformers from parse_dataset
     num = num_scaler.transform(df_test[NUMERIC_COLS]).astype(np.float32)
-    num_sp = sparse.csr_matrix(num)
-    cat_sp = ohe.transform(df_test[CATEGORICAL_COLS].astype(str))
-    X_future_file = sparse.hstack([num_sp, cat_sp], format="csr")
+    X_future_file = sparse.csr_matrix(num)
 
     # Ground-truth (actual) targets
     y_future_actual = df_test[TARGET_COL].to_numpy(dtype=np.float32, copy=False).reshape(-1)

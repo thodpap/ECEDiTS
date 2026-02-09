@@ -28,13 +28,23 @@ df[TARGET_RAW] = df[TARGET_RAW].apply(_reduce_power)
 # Remove NaN values
 df = df.dropna(subset=[TARGET_RAW])
 
-# Define power regions
+# Define power regions (fine-grained)
 regions = [
-    (0, 10000),
-    (10000, 25000),
-    (25000, 50000),
-    (50000, 100000),
-    (100000, float('inf'))
+    (0, 500),
+    (500, 650),
+    (650, 800),
+    (800, 1000),
+    (1000, 2500),
+    (2500, 5000),
+    (5000, 10000),
+    (10000, 15000),
+    (15000, 25000),
+    (25000, 35000),
+    (35000, 50000),
+    (50000, 75000),
+    (75000, 100000),
+    (100000, 200000),
+    (200000, float('inf'))
 ]
 
 print("\n" + "="*60)

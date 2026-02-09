@@ -3,11 +3,10 @@ import numpy as np
 import pandas as pd
 import re
 from scipy import sparse
-from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split
 
-from constants import *  # NUMERIC_COLS, CATEGORICAL_COLS, TARGET_RAW, TARGET_COL
+from constants import *  # NUMERIC_COLS, TARGET_RAW, TARGET_COL
 
 
 def _reduce_power(x: Union[str, float, int]):
@@ -28,8 +27,8 @@ def parse_dataset(
     sparse.csr_matrix, np.ndarray,  # X_train, y_train
     sparse.csr_matrix, np.ndarray,  # X_val,   y_val
     sparse.csr_matrix, np.ndarray,  # X_future, y_future
-    StandardScaler, StandardScaler, OneHotEncoder,
-    List[str], List[str],  # ohe_feature_names, full_feature_names
+    StandardScaler, StandardScaler, None,  # num_scaler, y_scaler, (no ohe)
+    List[str], List[str],  # feature_names (empty list), full_feature_names
 ]:
     """Clean, split and *sparsely* encode the dataset.
 
@@ -44,7 +43,7 @@ def parse_dataset(
 
     # 1. Validate & clean raw power column --------------------------------
     
-    required_cols = set(NUMERIC_COLS + CATEGORICAL_COLS + [TARGET_RAW, "start_time"])
+    required_cols = set(NUMERIC_COLS + [TARGET_RAW, "start_time"])
     missing = required_cols.difference(df.columns)
     
     if missing:
@@ -52,7 +51,7 @@ def parse_dataset(
 
     print("∅ Reducing raw power column: if job uses multiple nodes, taking mean of power consumption…")
     df[TARGET_RAW] = df[TARGET_RAW].apply(_reduce_power)
-    df.dropna(subset=NUMERIC_COLS + CATEGORICAL_COLS + [TARGET_RAW, "start_time"], inplace=True)
+    df.dropna(subset=NUMERIC_COLS + [TARGET_RAW, "start_time"], inplace=True)
 
     # 2. Compute target column -----------------------------------------
     print(df[TARGET_RAW])
@@ -105,19 +104,14 @@ def parse_dataset(
     print(f"Summary: total={n_total}  train={len(train_df)}  val={len(val_df)}  future={len(future_test_df)}")
 
     # 6. Fit feature transformers (sparse‑friendly) ----------------------
-
-    # 6. Fit feature transformers (sparse‑friendly) ----------------------
     
     print("∅ Fitting feature transformers …")
     num_scaler = StandardScaler(with_mean=False)  # keep sparse compatibility
-    cat_ohe = OneHotEncoder(handle_unknown="ignore", dtype=np.float32)
 
-    # Fit numeric & categorical separately to avoid densifying cat part
+    # Fit numeric scaler
     num_scaler.fit(train_df[NUMERIC_COLS])
-    cat_ohe.fit(train_df[CATEGORICAL_COLS].astype(str))
 
-    ohe_feature_names: List[str] = cat_ohe.get_feature_names_out(CATEGORICAL_COLS).tolist()
-    feature_cols: List[str] = NUMERIC_COLS + ohe_feature_names
+    feature_cols: List[str] = NUMERIC_COLS
 
     # 7. Fit target scaler -----------------------------------------------
     
@@ -129,9 +123,7 @@ def parse_dataset(
     
     def _build_features(block: pd.DataFrame) -> sparse.csr_matrix:
         num = num_scaler.transform(block[NUMERIC_COLS]).astype(np.float32)
-        num_sp = sparse.csr_matrix(num)
-        cat_sp = cat_ohe.transform(block[CATEGORICAL_COLS].astype(str))
-        return sparse.hstack([num_sp, cat_sp], format="csr")
+        return sparse.csr_matrix(num)
 
     # 9. Transform splits -------------------------------------------------
     
@@ -147,7 +139,7 @@ def parse_dataset(
         X_train, y_train,
         X_val, y_val,
         X_future, y_future,
-        num_scaler, y_scaler, cat_ohe,
-        ohe_feature_names, feature_cols,
+        num_scaler, y_scaler, None,
+        [], feature_cols,
         train_df, val_df, future_test_df
     )

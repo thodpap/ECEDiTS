@@ -25,8 +25,8 @@ Key differences versus the original research code
 
 Run:
     python gnn_power_prediction.py \
-        --csv datasets/job_table.csv \
-        --model gnn            # or mlp
+        --csv ../datasets/job_table.csv \
+        
 
 The script produces two artefacts:
     best_gnn.pt               – raw model weights (picked by val RMSE)
@@ -65,12 +65,12 @@ pd.set_option("display.max_columns", None)
 # ---------------------------------------------------------------------
 parser = argparse.ArgumentParser()
 parser.add_argument("--csv", required=True, help="CSV with job traces")
-parser.add_argument("--batch_nodes", type=int, default=2048, help="how many graph nodes per PyG mini-graph")
-parser.add_argument("--model", choices=["gnn", "mlp"], default="gnn", help="model backbone to use")
-parser.add_argument("--hidden", type=int, default=128, help="hidden feature width")
+parser.add_argument("--batch_nodes", type=int, default=1000, help="how many graph nodes per PyG mini-graph")
+parser.add_argument("--hidden", type=int, default=256, help="hidden feature width")
 parser.add_argument("--dropout", type=float, default=0.3, help="dropout probability (0 = off)")
 parser.add_argument("--use_batchnorm", action="store_true", help="add BatchNorm layers – off by default")
 parser.add_argument("--epochs", type=int, default=300)
+parser.add_argument("--patience", type=int, default=3, help="early-stopping patience (epochs)")
 parser.add_argument("--k_knn", type=int, default=5, help="This is the value for k-nn neighbors")
 parser.add_argument("--cut", type=float, default=0.3, help="We are splitting into cut and (1-cut) the dataset. We train on the cut part")
 parser.add_argument("--validation_split", type=float, default=0.2, help="We are splitting into cut and (1-cut) the dataset. We train on the cut part")
@@ -123,31 +123,21 @@ train_df = _attach_features_and_targets(train_df, X_train, y_train)
 val_df = _attach_features_and_targets(val_df, X_val, y_val)
 future_test_df = _attach_features_and_targets(future_test_df, X_future, y_future)
 
-if args.model == "gnn":
-    from models.power_gnn import PowerGNN
-    ModelCls = PowerGNN
-else:
-    from models.power_mlp import PowerMLP
-    ModelCls = PowerMLP
+from models.power_gnn import PowerGNN
 
-from models.grouped_loss import GroupedLoss
-
-model = ModelCls(len(feature_cols), hidden=args.hidden, dropout=args.dropout,
+model = PowerGNN(len(feature_cols), hidden=args.hidden, dropout=args.dropout,
                  use_batchnorm=args.use_batchnorm).to(DEVICE)
+optimizer = Adam(model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay)
 
-criterion = GroupedLoss(
-    scaler=target_scaler, 
-    weights=(100.0, 2.0, 1.0),
-    powers=(4, 3, 2)
-)
+# ─────────────────────────────────────────────────────────────────────────────
+# 6 – Training loop with early stopping
+# ─────────────────────────────────────────────────────────────────────────────
+
 criterion = nn.MSELoss()
 optimizer = Adam(model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay)
 
-# ---------------------------------------------------------------------
-# 7 – Training loop with early stopping ----------------------------------------
-# ---------------------------------------------------------------------
 print("▶ Training …")
-patience, patience_ctr, best_val = 15, 0, float("inf")
+patience_ctr, best_val = 0, float("inf")
 
 
 def group_rmse_scale(
@@ -263,22 +253,14 @@ def build_epoch_graphs(df, *, batch_nodes: int, k_knn: int):
     return graphs
 
 
-train_loader = DataLoader(
-    build_epoch_graphs(train_df,
-                        batch_nodes=args.batch_nodes,
-                        k_knn=args.k_knn),
-    batch_size=args.batch_size,
-    shuffle=True,            # shuffles *graphs* this epoch
-    num_workers=0)           # graphs are already in-memory
-val_loader = DataLoader(
-    build_epoch_graphs(val_df,
-                        batch_nodes=args.batch_nodes,
-                        k_knn=args.k_knn),   # you may keep val static if you wish
-    batch_size=args.batch_size,
-    shuffle=False,
-    num_workers=0)
-
 for epoch in range(1, args.epochs + 1):
+    # Build fresh graphs for this epoch
+    train_graphs = build_epoch_graphs(train_df, batch_nodes=args.batch_nodes, k_knn=args.k_knn)
+    val_graphs = build_epoch_graphs(val_df, batch_nodes=args.batch_nodes, k_knn=args.k_knn)
+    
+    train_loader = DataLoader(train_graphs, batch_size=args.batch_size, shuffle=True, num_workers=0)
+    val_loader = DataLoader(val_graphs, batch_size=args.batch_size, shuffle=False, num_workers=0)
+    
     model.train()
     tr_se, tr_n = 0.0, 0
     for g in train_loader:
@@ -320,19 +302,97 @@ for epoch in range(1, args.epochs + 1):
           f"RMSE_train={rmse_tr:8.3f} W  "
           f"RMSE_val={rmse_val:8.3f} W  {group_rmses_str}")
 
-    # if rmse_val < best_val:
-    #     best_val = rmse_val
-    #     patience_ctr = 0
-    # else:
-    #     patience_ctr += 1
-    #     if patience_ctr > patience:
-    #         print("⏹️  Early stopping triggered.")
-    #         break
+    # Early stopping
+    if rmse_val < best_val:
+        best_val = rmse_val
+        patience_ctr = 0
+        torch.save(model.state_dict(), "best_gnn.pt")
+    else:
+        patience_ctr += 1
+        if patience_ctr > args.patience:
+            print(f"⏹️  Early stopping triggered at epoch {epoch}.")
+            break
 
-# ---------------------------------------------------------------------
-# 8 – Save artefact bundle ------------------------------------------------------
-# ---------------------------------------------------------------------
-print("  ∅ Saving final bundle …")
+# ─────────────────────────────────────────────────────────────────────────────
+# 7 – Load best model and evaluate on test set
+# ─────────────────────────────────────────────────────────────────────────────
+
+print("\n▶ Loading best model and evaluating on test set …")
+model.load_state_dict(torch.load("best_gnn.pt", map_location=DEVICE))
+model.eval()
+
+# Build test graphs
+test_graphs = build_epoch_graphs(future_test_df, batch_nodes=args.batch_nodes, k_knn=args.k_knn)
+test_loader = DataLoader(test_graphs, batch_size=args.batch_size, shuffle=False, num_workers=0)
+
+# Run inference on test set
+test_se, test_n = 0.0, 0
+all_test_pred, all_test_true = [], []
+with torch.no_grad():
+    for g in test_loader:
+        g = g.to(DEVICE)
+        out = model(g)
+        all_test_pred.append(out.cpu())
+        all_test_true.append(g.y.cpu())
+        mse = criterion(out, g.y)
+        test_se += mse.item() * g.num_nodes
+        test_n += g.num_nodes
+
+test_preds = torch.cat(all_test_pred, dim=0)
+test_trues = torch.cat(all_test_true, dim=0)
+
+# Compute test metrics
+test_rmse = math.sqrt(test_se / test_n) * target_scaler.scale_[0]
+
+# Inverse-transform to real Watts
+test_pred_w = test_preds.view(-1).detach().cpu().numpy() * target_scaler.scale_[0] + target_scaler.mean_[0]
+test_target_w = test_trues.view(-1).detach().cpu().numpy() * target_scaler.scale_[0] + target_scaler.mean_[0]
+
+# Compute detailed metrics
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+mae = mean_absolute_error(test_target_w, test_pred_w)
+rmse = math.sqrt(mean_squared_error(test_target_w, test_pred_w))
+r2 = r2_score(test_target_w, test_pred_w)
+mape = np.mean(np.abs((test_target_w - test_pred_w) / test_target_w)) * 100
+
+print(f"\n{'='*70}")
+print(f"TEST SET EVALUATION RESULTS")
+print(f"{'='*70}")
+print(f"Number of test samples: {len(test_target_w)}")
+print(f"\nMetrics:")
+print(f"  • RMSE: {rmse:.3f} W")
+print(f"  • MAE:  {mae:.3f} W")
+print(f"  • MAPE: {mape:.2f} %")
+print(f"  • R²:   {r2:.4f}")
+
+print(f"\nPrediction Statistics:")
+print(f"  • Predictions: min={test_pred_w.min():.1f}W, max={test_pred_w.max():.1f}W, mean={test_pred_w.mean():.1f}W")
+print(f"  • Targets:     min={test_target_w.min():.1f}W, max={test_target_w.max():.1f}W, mean={test_target_w.mean():.1f}W")
+
+# Group-wise evaluation
+print(f"\nGroup-wise RMSE (power ranges):")
+test_group_rmses = group_rmse(test_preds, test_trues, target_scaler.scale_[0], target_scaler.mean_[0], bin_edges=[0, 550, 750])
+for label, rmse_val in test_group_rmses.items():
+    print(f"  • {label}: {rmse_val:.3f} W")
+
+print(f"{'='*70}\n")
+
+# Save test results to CSV
+test_results_df = pd.DataFrame({
+    'predicted_power_w': test_pred_w,
+    'actual_power_w': test_target_w,
+    'error_w': test_pred_w - test_target_w,
+    'abs_error_w': np.abs(test_pred_w - test_target_w),
+    'percent_error': np.abs((test_pred_w - test_target_w) / test_target_w) * 100
+})
+test_results_df.to_csv("test_predictions.csv", index=False)
+print(f"✅ Test predictions saved to test_predictions.csv")
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 8 – Save artefact bundle
+# ─────────────────────────────────────────────────────────────────────────────
+print("∅ Saving final bundle …")
 
 bundle = {
     "model_state_dict": torch.load("best_gnn.pt", map_location="cpu"),
@@ -343,7 +403,7 @@ bundle = {
     "categorical_cols": CATEGORICAL_COLS,
     "target_mean": float(target_scaler.mean_[0]),
     "target_scale": float(target_scaler.scale_[0]),
-    "model_type": args.model,
+    "model_type": "gnn",
     "hidden": args.hidden,
     "dropout": args.dropout,
     "use_batchnorm": args.use_batchnorm,
@@ -352,13 +412,13 @@ bundle = {
 torch.save(bundle, "gnn_power_predictor.pth")
 print("✅ Bundle saved → gnn_power_predictor.pth")
 
-# ---------------------------------------------------------------------
-# 9 – Convenience: lightweight inference API -----------------------------------
-# ---------------------------------------------------------------------
+# ─────────────────────────────────────────────────────────────────────────────
+# 9 – Convenience: lightweight inference API
+# ─────────────────────────────────────────────────────────────────────────────
 
 def _load_bundle(path: str | Path):
     b = torch.load(path, map_location=DEVICE)
-    mdl = ModelCls(len(b["feature_cols"]), hidden=b["hidden"],
+    mdl = PowerGNN(len(b["feature_cols"]), hidden=b["hidden"],
                   dropout=b["dropout"], use_batchnorm=b["use_batchnorm"]).to(DEVICE)
     mdl.load_state_dict(b["model_state_dict"])
     mdl.eval()

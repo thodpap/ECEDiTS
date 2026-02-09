@@ -65,13 +65,23 @@ def categorize_jobs(input_csv, output_dir=None):
         print(f"⚠ Removed {removed} rows with NaN power values")
     print(f"✓ Processing complete. {len(df)} valid jobs remaining")
     
-    # Define power regions with descriptive names
+    # Define power regions with descriptive names (fine-grained)
     regions = [
-        (0, 10000, "0_to_10kW"),
-        (10000, 25000, "10k_to_25kW"),
-        (25000, 50000, "25k_to_50kW"),
-        (50000, 100000, "50k_to_100kW"),
-        (100000, float('inf'), "100kW_and_above"),
+        (0, 500, "0_to_500W"),
+        (500, 650, "500W_to_650W"),
+        (650, 800, "650W_to_800W"),
+        (800, 1000, "800W_to_1kW"),
+        (1000, 2500, "1k_to_2500W"),
+        (2500, 5000, "2500W_to_5kW"),
+        (5000, 10000, "5k_to_10kW"),
+        (10000, 15000, "10k_to_15kW"),
+        (15000, 25000, "15k_to_25kW"),
+        (25000, 35000, "25k_to_35kW"),
+        (35000, 50000, "35k_to_50kW"),
+        (50000, 75000, "50k_to_75kW"),
+        (75000, 100000, "75k_to_100kW"),
+        (100000, 200000, "100k_to_200kW"),
+        (200000, float('inf'), "200kW_and_above"),
     ]
     
     # Categorize and export
