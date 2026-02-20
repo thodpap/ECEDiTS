@@ -1,0 +1,100 @@
+"""
+Random Forest Regressor for node power consumption prediction.
+
+Reuses the same data pipeline from mlp_approach/.
+Run from this folder:
+
+    python random_forest_prediction.py --csv ../datasets/job_table.csv --target_scaling
+
+Tune the key knobs below (marked with ★) to experiment.
+"""
+
+import math, argparse, joblib
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+from dataset_transformation import parse_dataset
+from constants import NUMERIC_COLS, TARGET_RAW, TARGET_COL
+
+# ── CLI ──────────────────────────────────────────────────────────────────────
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--csv", required=True)
+parser.add_argument("--cut", type=float, default=0.1)
+parser.add_argument("--validation_split", type=float, default=0.01)
+parser.add_argument("--target_scaling", action="store_true")
+args = parser.parse_args()
+
+# ── Data ─────────────────────────────────────────────────────────────────────
+
+raw_df = pd.read_csv(args.csv)
+(X_train, y_train,
+ X_val, y_val,
+ X_future, y_future,
+ num_scaler, target_scaler, _,
+ _, feature_cols,
+ train_df, val_df, future_test_df) = parse_dataset(raw_df, args)
+
+print(f"\nSamples  → train: {X_train.shape[0]}  val: {X_val.shape[0]}  future: {X_future.shape[0]}")
+print(f"Features → {feature_cols}\n")
+
+future_test_df.to_csv("test_split.csv", index=False)
+print("💾 Saved → test_split.csv")
+
+# ── ★ Random Forest  ────────────────────────────
+
+# The code snippet you provided is creating an instance of the `RandomForestRegressor` class from
+# scikit-learn library. Let's break down the parameters being passed to the constructor:
+rf = RandomForestRegressor(
+    n_estimators=1,       # ★ number of trees (try 200, 500)
+    max_depth=1000,         # ★ max tree depth  (try 10, 20, 30)
+    min_samples_split=20,    # ★ min samples to split a node
+    min_samples_leaf=100,     # ★ min samples in a leaf
+    max_features=2,    # ★ features per split ("sqrt", "log2", 1.0, or int)
+    n_jobs=-1,              # use all CPU cores
+    random_state=42,
+    verbose=1,
+)
+
+print("Training …")
+rf.fit(X_train, y_train)
+
+# ── Evaluate ─────────────────────────────────────────────────────────────────
+
+def evaluate(tag, X, y_true):
+    y_pred = rf.predict(X)
+    if target_scaler is not None:
+        y_true = target_scaler.inverse_transform(y_true.reshape(-1, 1)).ravel()
+        y_pred = target_scaler.inverse_transform(y_pred.reshape(-1, 1)).ravel()
+    mae  = mean_absolute_error(y_true, y_pred)
+    rmse = math.sqrt(mean_squared_error(y_true, y_pred))
+    r2   = r2_score(y_true, y_pred)
+    mask = y_true != 0
+    mape = np.mean(np.abs((y_true[mask] - y_pred[mask]) / y_true[mask])) * 100 if mask.any() else float("nan")
+    print(f"[{tag:8s}]  MAE={mae:,.0f} W   RMSE={rmse:,.0f} W   R²={r2:.4f}   MAPE={mape:.1f}%")
+    return y_pred
+
+evaluate("TRAIN",  X_train,  y_train)
+evaluate("VAL",    X_val,    y_val)
+y_pred_f = evaluate("FUTURE", X_future, y_future)
+
+# ── Feature importances ─────────────────────────────────────────────────────
+
+print("\nFeature importances:")
+for name, imp in sorted(zip(feature_cols, rf.feature_importances_), key=lambda x: -x[1]):
+    print(f"  {name:25s}  {imp:.4f}")
+
+# ── Save model bundle for inference ──────────────────────────────────────────
+
+bundle = {
+    "model": rf,
+    "num_scaler": num_scaler,
+    "target_scaler": target_scaler,
+    "feature_cols": feature_cols,
+}
+joblib.dump(bundle, "rf_model.joblib")
+print("\n💾 Saved → rf_model.joblib")
+
+print("\nDone.")

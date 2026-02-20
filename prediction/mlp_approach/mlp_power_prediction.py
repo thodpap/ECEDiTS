@@ -20,7 +20,7 @@ Usage
 -----
 
 python mlp_power_prediction.py \
-    --csv ../datasets/job_table.csv --use_batchnorm
+    --csv ../datasets/job_table.csv --target_scaling
      
 
 python inference.py --csv ../datasets/test_split.csv
@@ -54,18 +54,19 @@ from torch.optim import Adam
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--csv", required=True, help="CSV with job traces")
-parser.add_argument("--hidden", type=int, default=1024, help="MLP hidden width")
-parser.add_argument("--dropout", type=float, default=0.05, help="dropout prob (0 = off)")
+parser.add_argument("--hidden", type=int, default=5000, help="MLP hidden width")
+parser.add_argument("--dropout", type=float, default=0, help="dropout prob (0 = off)")
 parser.add_argument("--use_batchnorm", action="store_true", help="insert BatchNorm layers")
 parser.add_argument("--epochs", type=int, default=1024)
-parser.add_argument("--cut", type=float, default=0.2, help="Fraction of oldest jobs for train+val (e.g., 0.8 = oldest 80%% for train+val, newest 20%% for future test)")
-parser.add_argument("--patience", type=int, default=1, help="early‑stopping patience (epochs)")
+parser.add_argument("--cut", type=float, default=0.8, help="Fraction of oldest jobs for train+val (e.g., 0.8 = oldest 80%% for train+val, newest 20%% for future test)")
+parser.add_argument("--patience", type=int, default=5, help="early‑stopping patience (epochs)")
 parser.add_argument("--batch_size", type=int, default=1024)
-parser.add_argument("--learning_rate", type=float, default=0.0001)
+parser.add_argument("--learning_rate", type=float, default=1e-5)
 parser.add_argument("--weight_decay", type=float, default=0, help="L2 regularization")
-parser.add_argument("--loss", choices=["mse", "l1", "huber", "smoothl1", "logcosh", "quantile", "weighted", "mine"], default="mine", help="Loss function: mse, l1, huber, smoothl1, logcosh, quantile, weighted, mine (custom)")
+parser.add_argument("--loss", choices=["mse", "l1", "huber", "smoothl1", "logcosh", "quantile", "weighted", "mine"], default="l1", help="Loss function: mse, l1, huber, smoothl1, logcosh, quantile, weighted, mine (custom)")
 parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-parser.add_argument("--validation_split", type=float, default=0.5, help="Validation split within train+val: newest (1-validation_split) fraction becomes validation")
+parser.add_argument("--validation_split", type=float, default=0.1, help="Validation split within train+val: newest (1-validation_split) fraction becomes validation")
+parser.add_argument("--target_scaling", action="store_true", help="Enable StandardScaler on target (power). Off by default so MineLoss thresholds work in real watts.")
 
 args = parser.parse_args()
 
@@ -90,7 +91,10 @@ print("✅ Saved test split to datasets/test_split.csv")
 
 
 print(f"Numeric scaler: mean → {num_scaler.mean_.round(2).tolist()} | scale → {num_scaler.scale_.round(2).tolist()}")
-print(f"Target scaler:  mean={target_scaler.mean_[0]:.2f} W  scale={target_scaler.scale_[0]:.2f} W")
+if target_scaler is not None:
+    print(f"Target scaler:  mean={target_scaler.mean_[0]:.2f} W  scale={target_scaler.scale_[0]:.2f} W")
+else:
+    print("Target scaling: DISABLED (model predicts raw watts)")
 
 
 # -----------------------------------------------------------------------------
@@ -259,32 +263,22 @@ for epoch in range(1, args.epochs + 1):
 
     # Compute appropriate metric based on loss function
     avg_loss_tr = running_loss / running_n
+    # When target scaling is active, multiply by scale to convert back to watts
+    ts = target_scaler.scale_[0] if target_scaler is not None else 1.0
     if args.loss == "mse":
-        metric_tr = math.sqrt(avg_loss_tr) * target_scaler.scale_[0]
+        metric_tr = math.sqrt(avg_loss_tr) * ts
         metric_name = "RMSE"
     elif args.loss == "l1":
-        metric_tr = avg_loss_tr * target_scaler.scale_[0]
+        metric_tr = avg_loss_tr * ts
         metric_name = "MAE"
     elif args.loss == "huber":
-        metric_tr = avg_loss_tr * target_scaler.scale_[0]
+        metric_tr = avg_loss_tr * ts
         metric_name = "Huber"
-    elif args.loss == "smoothl1":
-        metric_tr = avg_loss_tr * target_scaler.scale_[0]
-        metric_name = "SmoothL1"
-    elif args.loss == "logcosh":
-        metric_tr = avg_loss_tr
-        metric_name = "LogCosh"
-    elif args.loss == "quantile":
-        metric_tr = avg_loss_tr * target_scaler.scale_[0]
-        metric_name = "Quantile"
-    elif args.loss == "weighted":
-        metric_tr = avg_loss_tr * target_scaler.scale_[0]
-        metric_name = "Weighted"
     elif args.loss == "mine":
-        metric_tr = avg_loss_tr * target_scaler.scale_[0]  # TODO: Adjust scaling if needed
+        metric_tr = avg_loss_tr * ts
         metric_name = "Mine"
     else:
-        metric_tr = avg_loss_tr
+        metric_tr = avg_loss_tr * ts
         metric_name = "Loss"
 
     # ---- validation ----
@@ -297,26 +291,18 @@ for epoch in range(1, args.epochs + 1):
             val_loss += criterion(pred, y).item() * x.size(0)
             val_n  += x.size(0)
 
-    # Compute validation metric using same approach
+    # Compute validation metric
     avg_loss_val = val_loss / val_n
     if args.loss == "mse":
-        metric_val = math.sqrt(avg_loss_val) * target_scaler.scale_[0]
+        metric_val = math.sqrt(avg_loss_val) * ts
     elif args.loss == "l1":
-        metric_val = avg_loss_val * target_scaler.scale_[0]
+        metric_val = avg_loss_val * ts
     elif args.loss == "huber":
-        metric_val = avg_loss_val * target_scaler.scale_[0]
-    elif args.loss == "smoothl1":
-        metric_val = avg_loss_val * target_scaler.scale_[0]
-    elif args.loss == "logcosh":
-        metric_val = avg_loss_val
-    elif args.loss == "quantile":
-        metric_val = avg_loss_val * target_scaler.scale_[0]
-    elif args.loss == "weighted":
-        metric_val = avg_loss_val * target_scaler.scale_[0]
+        metric_val = avg_loss_val * ts
     elif args.loss == "mine":
-        metric_val = avg_loss_val * target_scaler.scale_[0]  # TODO: Adjust scaling if needed
+        metric_val = avg_loss_val * ts
     else:
-        metric_val = avg_loss_val
+        metric_val = avg_loss_val * ts
     
     print(f"Epoch {epoch:03d}   [{args.loss}]   {metric_name}_train={metric_tr:8.3f}{'':1s}   {metric_name}_val={metric_val:8.3f}")
 
@@ -342,8 +328,9 @@ bundle = {
     "numeric_means": num_scaler.mean_.tolist(),
     "numeric_scales": num_scaler.scale_.tolist(),
     "ohe_columns": [],
-    "target_mean": float(target_scaler.mean_[0]),
-    "target_scale": float(target_scaler.scale_[0]),
+    "target_mean": float(target_scaler.mean_[0]) if target_scaler is not None else 0.0,
+    "target_scale": float(target_scaler.scale_[0]) if target_scaler is not None else 1.0,
+    "target_scaling": args.target_scaling,
     "model_type": "mlp",
     "hidden": args.hidden,
     "dropout": args.dropout,

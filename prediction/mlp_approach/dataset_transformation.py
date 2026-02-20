@@ -55,15 +55,15 @@ def parse_dataset(
 
     # 2. Compute target column -----------------------------------------
     print(df[TARGET_RAW])
-    df[TARGET_COL] = df[TARGET_RAW] #/ df["num_nodes_alloc"].clip(lower=1) #THIS IS DANGEROUS WE HAVE ALREADY CALCULATED THE MEAN POWER
+    df[TARGET_COL] = df[TARGET_RAW] #/ df["num_nodes_alloc"].clip(lower=1) 
     print("Target watts stats:\n", df[TARGET_COL].describe()[["min", "mean", "max"]])
 
     # 2b. Compute weighted job time (job duration × number of assigned cores/nodes) ---
     
     print("∅ Computing weighted job time (run_time * num_cores_req)…")
-    # df['run_time'] = df['run_time'] * (df['num_cores_req'].clip(lower=1))
+    #df['run_time'] = df['run_time'] * (df['num_nodes_req'].clip(lower=1))
     print("Weighted job time stats:\n", df['run_time'].describe()[["min", "mean", "max"]])
-    
+    print("these are the priorities: \n",df["priority"])
     # 3. Sort chronologically by start_time (oldest to newest) ----------
     
     print("∅ Sorting chronologically by start_time (oldest to newest)…")
@@ -113,11 +113,20 @@ def parse_dataset(
 
     feature_cols: List[str] = NUMERIC_COLS
 
-    # 7. Fit target scaler -----------------------------------------------
-    
-    print("∅ Fitting target scaler …")
-    y_scaler = StandardScaler()
-    y_scaler.fit(train_df[[TARGET_COL]])
+     # 7. Optionally fit target scaler -----------------------------------
+    #    When target_scaling is enabled, targets are z-score normalised.
+    #    When disabled (default), targets remain in raw watts – this is
+    #    required for MineLoss thresholds to work correctly.
+
+    use_target_scaling = getattr(args, "target_scaling", False)
+
+    if use_target_scaling:
+        print("∅ Fitting target scaler (StandardScaler) …")
+        y_scaler = StandardScaler()
+        y_scaler.fit(train_df[[TARGET_COL]])
+    else:
+        print("∅ Target scaling DISABLED – targets are raw watts.")
+        y_scaler = None
 
     # 8. Helper to build sparse feature matrices -------------------------
     
@@ -131,9 +140,14 @@ def parse_dataset(
     X_val   = _build_features(val_df)
     X_future = _build_features(future_test_df)
 
-    y_train = y_scaler.transform(train_df[[TARGET_COL]]).astype(np.float32).ravel()
-    y_val   = y_scaler.transform(val_df[[TARGET_COL]]).astype(np.float32).ravel()
-    y_future = y_scaler.transform(future_test_df[[TARGET_COL]]).astype(np.float32).ravel()
+    if y_scaler is not None:
+        y_train = y_scaler.transform(train_df[[TARGET_COL]]).astype(np.float32).ravel()
+        y_val   = y_scaler.transform(val_df[[TARGET_COL]]).astype(np.float32).ravel()
+        y_future = y_scaler.transform(future_test_df[[TARGET_COL]]).astype(np.float32).ravel()
+    else:
+        y_train = train_df[TARGET_COL].to_numpy(dtype=np.float32)
+        y_val   = val_df[TARGET_COL].to_numpy(dtype=np.float32)
+        y_future = future_test_df[TARGET_COL].to_numpy(dtype=np.float32)
 
     return (
         X_train, y_train,

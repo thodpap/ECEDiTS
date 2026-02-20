@@ -1,3 +1,0 @@
-A Job Power Consumption Dataset of a Large-Scale HPC System: https://zenodo.org/records/10127767
-Paper: https://dl.acm.org/doi/pdf/10.1145/3624062.3624263
-https://github.com/francescoantici/PM100-data/blob/main/documentation/job_features.md

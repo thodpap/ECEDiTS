@@ -56,7 +56,7 @@ def parse_dataset(
 
     # 2. Compute target column -----------------------------------------
     print(df[TARGET_RAW])
-    df[TARGET_COL] = df[TARGET_RAW] #/ df["num_nodes_alloc"].clip(lower=1) #THIS IS DANGEROUS WE HAVE ALREADY CALCULATED THE MEAN POWER
+    df[TARGET_COL] = df[TARGET_RAW] / df["num_nodes_alloc"].clip(lower=1) #THIS IS DANGEROUS WE HAVE ALREADY CALCULATED THE MEAN POWER
     print("Target watts stats:\n", df[TARGET_COL].describe()[["min", "mean", "max"]])
 
     # 2b. Compute weighted job time (job duration × number of assigned cores/nodes) ---
