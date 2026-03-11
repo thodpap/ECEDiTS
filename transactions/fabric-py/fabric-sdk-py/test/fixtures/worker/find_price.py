@@ -129,7 +129,7 @@ def predict_power(job_features: dict) -> float:
 def find_price(cpu_model : str, client_cpu: str, client_time: str, location: str):
     score_client = find_cpu_score(client_cpu)
     my_score = find_cpu_score(cpu_model)
-    execution_time = float(client_time) * score_client / my_score
+    execution_time = float(client_time) * score_client / my_score 
     job_features = get_system_features()
     kW_prediction = predict_power(job_features)
     total_price = execution_time * find_kWH(location) * kW_prediction

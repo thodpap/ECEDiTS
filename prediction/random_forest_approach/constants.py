@@ -8,5 +8,9 @@ NUMERIC_COLS = [
     "priority",
 ]
 
+CATEGORICAL_COLS = [
+    "user_id",
+]
+
 TARGET_RAW = "node_power_consumption"   # raw list or scalar in CSV
 TARGET_COL = "power_per_node_w"         # our cleaned & scaled target

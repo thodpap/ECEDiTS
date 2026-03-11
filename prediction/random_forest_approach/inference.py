@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
-from constants import TARGET_RAW, TARGET_COL
+from constants import NUMERIC_COLS, CATEGORICAL_COLS, TARGET_RAW, TARGET_COL
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--csv", required=True, help="CSV with unseen job traces")
@@ -24,6 +24,9 @@ rf             = bundle["model"]
 num_scaler     = bundle["num_scaler"]
 target_scaler  = bundle["target_scaler"]
 feature_cols   = bundle["feature_cols"]
+known_categories = bundle.get("known_categories")
+if known_categories is None:
+    known_categories = {"user_id": bundle.get("known_users", [])}
 
 print(f"✅ Loaded model from {args.model}")
 print(f"   Features: {feature_cols}")
@@ -44,12 +47,19 @@ def _reduce_power(x):
 
 df[TARGET_RAW] = df[TARGET_RAW].apply(_reduce_power)
 df[TARGET_COL] = df[TARGET_RAW]
-df.dropna(subset=feature_cols + [TARGET_COL], inplace=True)
+df.dropna(subset=NUMERIC_COLS + CATEGORICAL_COLS + [TARGET_COL], inplace=True)
 
 print(f"   Samples after cleaning: {len(df)}")
 
-# Scale features (same scaler used during training)
-X = num_scaler.transform(df[feature_cols]).astype(np.float32)
+# Scale numeric features (same scaler used during training)
+num = num_scaler.transform(df[NUMERIC_COLS]).astype(np.float32)
+
+# Encode categorical features using known categories from training
+from dataset_transformation import _encode_categorical_columns
+cat_sp, _, _ = _encode_categorical_columns(df, known_categories=known_categories, fit=False)
+
+# Combine numeric + categorical in training order
+X = np.hstack([num, cat_sp.toarray()]).astype(np.float32, copy=False)
 
 # True targets in watts
 y_true_w = df[TARGET_COL].to_numpy(dtype=np.float32)

@@ -5,10 +5,12 @@ NUMERIC_COLS = [
     "mem_req",
     "num_tasks",
     "run_time",
+    "priority",
 ]
 
 CATEGORICAL_COLS = [
-    "priority",
+    "user_id",
+    # "priority",  # optional priority as categorical
 ]
 
 TARGET_RAW = "node_power_consumption"   # raw list or scalar in CSV

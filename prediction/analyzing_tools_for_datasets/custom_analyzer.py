@@ -14,7 +14,7 @@ input_csv = os.path.join(os.path.dirname(__file__), '..', 'datasets', 'job_table
 # 9. Export analysis results to a report or new CSV file
 
 df = pandas.read_csv(input_csv)
-print("The column names are these : " , df.columns)
+
 
 
 print("# This is now a part in where we will analyze how this dataset is rigged!")
@@ -24,6 +24,8 @@ core_underproblem = core_overproblem = 0
 gpu_underproblem = gpu_overproblem = 0
 node_underproblem = node_overproblem = 0 
 mem_perfect = core_perfect = gpu_perfect = node_perfect = 0 
+
+
 for index, row in df.iterrows():
     
     if row['num_cores_alloc'] > row['num_cores_req']:

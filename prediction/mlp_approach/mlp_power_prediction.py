@@ -46,6 +46,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
 from torch.optim import Adam
+import matplotlib.pyplot as plt
 
 # -----------------------------------------------------------------------------
 # 1 – CLI
@@ -54,14 +55,14 @@ from torch.optim import Adam
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--csv", required=True, help="CSV with job traces")
-parser.add_argument("--hidden", type=int, default=5000, help="MLP hidden width")
+parser.add_argument("--hidden", type=int, default=1024,help="MLP hidden width")
 parser.add_argument("--dropout", type=float, default=0, help="dropout prob (0 = off)")
 parser.add_argument("--use_batchnorm", action="store_true", help="insert BatchNorm layers")
-parser.add_argument("--epochs", type=int, default=1024)
+parser.add_argument("--epochs", type=int, default=1000)
 parser.add_argument("--cut", type=float, default=0.8, help="Fraction of oldest jobs for train+val (e.g., 0.8 = oldest 80%% for train+val, newest 20%% for future test)")
 parser.add_argument("--patience", type=int, default=5, help="early‑stopping patience (epochs)")
 parser.add_argument("--batch_size", type=int, default=1024)
-parser.add_argument("--learning_rate", type=float, default=1e-5)
+parser.add_argument("--learning_rate", type=float, default=1e-4)
 parser.add_argument("--weight_decay", type=float, default=0, help="L2 regularization")
 parser.add_argument("--loss", choices=["mse", "l1", "huber", "smoothl1", "logcosh", "quantile", "weighted", "mine"], default="l1", help="Loss function: mse, l1, huber, smoothl1, logcosh, quantile, weighted, mine (custom)")
 parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -81,7 +82,7 @@ from scipy import sparse
 from constants import *  # NUMERIC_COLS, TARGET_COL
 
 raw_df = pd.read_csv(args.csv)
-X_train, y_train, X_val, y_val, X_future, y_future, num_scaler, target_scaler, ohe, ohe_cols, feature_cols, train_df, val_df, future_test_df = (
+X_train, y_train, X_val, y_val, X_future, y_future, num_scaler, target_scaler, ohe, ohe_cols, feature_cols, train_df, val_df, future_test_df, known_categories = (
     parse_dataset(raw_df, args)
 )
 
@@ -247,6 +248,11 @@ optimizer = Adam(model.parameters(), lr=args.learning_rate, weight_decay=args.we
 print(f"▶ Training … [Loss: {loss_display_names.get(args.loss, args.loss.upper())}]")
 patience_ctr, best_val = 0, float("inf")
 
+# Track loss history for plotting
+train_losses = []
+val_losses = []
+epochs_list = []
+
 for epoch in range(1, args.epochs + 1):
     # ---- train ----
     model.train()
@@ -306,6 +312,11 @@ for epoch in range(1, args.epochs + 1):
     
     print(f"Epoch {epoch:03d}   [{args.loss}]   {metric_name}_train={metric_tr:8.3f}{'':1s}   {metric_name}_val={metric_val:8.3f}")
 
+    # Store loss history for plotting
+    train_losses.append(metric_tr)
+    val_losses.append(metric_val)
+    epochs_list.append(epoch)
+
     # ---- early stopping ----
     if metric_val < best_val:
         best_val = metric_val
@@ -317,6 +328,51 @@ for epoch in range(1, args.epochs + 1):
             print("⏹️  Early stopping triggered.")
             break
 
+# ═════════════════════════════════════════════════════════════════════════════════
+# Plot training history
+# ═════════════════════════════════════════════════════════════════════════════════
+print("\n✓ Generating training loss plots…")
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+# Plot 1: Train vs Validation Loss
+axes[0].plot(epochs_list, train_losses, 'b-', label='Train Loss', linewidth=2)
+axes[0].plot(epochs_list, val_losses, 'r-', label='Validation Loss', linewidth=2)
+axes[0].set_xlabel('Epoch', fontsize=12)
+axes[0].set_ylabel(f'{metric_name} ({"raw watts" if not args.target_scaling else "scaled"})', fontsize=12)
+axes[0].set_title(f'Training Progress - {metric_name} Loss', fontsize=14, fontweight='bold')
+axes[0].legend(fontsize=11)
+axes[0].grid(True, alpha=0.3)
+
+# Plot 2: Zoomed-in (skip first few epochs for detail)
+skip_epochs = min(5, len(epochs_list) // 5)
+if len(epochs_list) > skip_epochs:
+    axes[1].plot(epochs_list[skip_epochs:], train_losses[skip_epochs:], 'b-', label='Train Loss', linewidth=2)
+    axes[1].plot(epochs_list[skip_epochs:], val_losses[skip_epochs:], 'r-', label='Validation Loss', linewidth=2)
+    axes[1].set_xlabel('Epoch', fontsize=12)
+    axes[1].set_ylabel(f'{metric_name}', fontsize=12)
+    axes[1].set_title(f'Training Progress (Zoomed - from Epoch {skip_epochs+1})', fontsize=14, fontweight='bold')
+else:
+    axes[1].plot(epochs_list, train_losses, 'b-', label='Train Loss', linewidth=2)
+    axes[1].plot(epochs_list, val_losses, 'r-', label='Validation Loss', linewidth=2)
+    axes[1].set_xlabel('Epoch', fontsize=12)
+    axes[1].set_ylabel(f'{metric_name}', fontsize=12)
+    axes[1].set_title(f'Training Progress', fontsize=14, fontweight='bold')
+
+axes[1].legend(fontsize=11)
+axes[1].grid(True, alpha=0.3)
+
+plt.tight_layout()
+
+dataset_name_plot = Path(args.csv).stem if args.csv else "unknown_dataset"
+script_dir_plot = Path(__file__).resolve().parent
+plot_fname = script_dir_plot / f"training_loss_{dataset_name_plot}.png"
+plt.savefig(plot_fname, dpi=150, bbox_inches='tight')
+print(f"✅ Training loss plot saved → {plot_fname}")
+
+plt.close()
+
+
 # -----------------------------------------------------------------------------
 # 6 – Bundle artefact for portable inference
 # -----------------------------------------------------------------------------
@@ -327,6 +383,8 @@ bundle = {
     "feature_cols": feature_cols,
     "numeric_means": num_scaler.mean_.tolist(),
     "numeric_scales": num_scaler.scale_.tolist(),
+    "known_categories": known_categories,
+    "known_users": known_categories.get("user_id", []),  # backward compatibility
     "ohe_columns": [],
     "target_mean": float(target_scaler.mean_[0]) if target_scaler is not None else 0.0,
     "target_scale": float(target_scaler.scale_[0]) if target_scaler is not None else 1.0,
@@ -421,12 +479,20 @@ if test_csv_path.exists():
     df_test = pd.read_csv(test_csv_path)
     # Clean & reduce raw power column like in dataset_transformation
     df_test[TARGET_RAW] = df_test[TARGET_RAW].apply(_reduce_power)
-    df_test.dropna(subset=NUMERIC_COLS + [TARGET_RAW, "start_time"], inplace=True)
+    df_test.dropna(subset=NUMERIC_COLS + CATEGORICAL_COLS + [TARGET_RAW, "start_time"], inplace=True)
     df_test[TARGET_COL] = df_test[TARGET_RAW]
 
     # Build features using fitted transformers from parse_dataset
+    # Numeric features
     num = num_scaler.transform(df_test[NUMERIC_COLS]).astype(np.float32)
-    X_future_file = sparse.csr_matrix(num)
+    num_sp = sparse.csr_matrix(num)
+    
+    # Categorical features using known categories from training
+    from dataset_transformation import _encode_categorical_columns
+    cat_sp, _, _ = _encode_categorical_columns(df_test, known_categories=known_categories, fit=False)
+    
+    # Combine numeric + categorical
+    X_future_file = sparse.hstack([num_sp, cat_sp], format='csr').astype(np.float32)
 
     # Ground-truth (actual) targets
     y_future_actual = df_test[TARGET_COL].to_numpy(dtype=np.float32, copy=False).reshape(-1)
@@ -501,8 +567,10 @@ try:
     model_structure = (
         f"Linear({len(feature_cols)}->{args.hidden})->" \
         f"{'BN->' if args.use_batchnorm else ''}ReLU->Drop({args.dropout})->" \
-        f"Linear({args.hidden}->{args.hidden})->" \
-        f"{'BN->' if args.use_batchnorm else ''}ReLU->Drop({args.dropout})->Linear({args.hidden}->1)"
+        f"Linear({args.hidden}->{args.hidden//2})->" \
+        f"{'BN->' if args.use_batchnorm else ''}ReLU->Drop({args.dropout})->" \
+        f"Linear({args.hidden//2}->{args.hidden//4})->" \
+        f"{'BN->' if args.use_batchnorm else ''}ReLU->Drop({args.dropout})->Linear({args.hidden//4}->1)"
     )
 
     row = {

@@ -1,0 +1,99 @@
+"""
+LightGBM regressor for node power consumption prediction.
+
+Run from this folder:
+
+    python lightgbm_prediction.py --csv ../datasets/job_table.csv --target_scaling
+"""
+
+import math, argparse, joblib
+import numpy as np
+import pandas as pd
+
+try:
+    from lightgbm import LGBMRegressor
+except ImportError as exc:
+    raise ImportError(
+        "LightGBM is not installed. Install with: pip install lightgbm"
+    ) from exc
+
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+from dataset_transformation import parse_dataset
+from constants import NUMERIC_COLS, CATEGORICAL_COLS, TARGET_RAW, TARGET_COL
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--csv", required=True)
+parser.add_argument("--cut", type=float, default=0.8)
+parser.add_argument("--validation_split", type=float, default=0.1)
+parser.add_argument("--target_scaling", action="store_true")
+args = parser.parse_args()
+
+raw_df = pd.read_csv(args.csv)
+(
+    X_train, y_train,
+    X_val, y_val,
+    X_future, y_future,
+    num_scaler, target_scaler, _,
+    _, feature_cols,
+    train_df, val_df, future_test_df,
+    known_categories,
+) = parse_dataset(raw_df, args)
+
+print(f"\nSamples  -> train: {X_train.shape[0]}  val: {X_val.shape[0]}  future: {X_future.shape[0]}")
+print(f"Features -> {len(feature_cols)}")
+
+future_test_df.to_csv("test_split.csv", index=False)
+print("Saved -> test_split.csv")
+
+model = LGBMRegressor(
+    n_estimators=300,
+    learning_rate=0.01359,
+    num_leaves=1000,
+    max_depth=-1,
+    subsample=1,
+    colsample_bytree=1.0,
+    reg_alpha=0.05,
+    reg_lambda=0.05,
+    random_state=43,
+    n_jobs=-1,
+)
+
+print("Training …")
+model.fit(X_train, y_train)
+
+
+def evaluate(tag, X, y_true):
+    y_pred = model.predict(X)
+    if target_scaler is not None:
+        y_true = target_scaler.inverse_transform(y_true.reshape(-1, 1)).ravel()
+        y_pred = target_scaler.inverse_transform(y_pred.reshape(-1, 1)).ravel()
+    mae = mean_absolute_error(y_true, y_pred)
+    rmse = math.sqrt(mean_squared_error(y_true, y_pred))
+    r2 = r2_score(y_true, y_pred)
+    mask = y_true != 0
+    mape = (
+        np.mean(np.abs((y_true[mask] - y_pred[mask]) / y_true[mask])) * 100
+        if mask.any()
+        else float("nan")
+    )
+    print(f"[{tag:8s}]  MAE={mae:,.0f} W   RMSE={rmse:,.0f} W   R2={r2:.4f}   MAPE={mape:.1f}%")
+    return y_pred
+
+
+evaluate("TRAIN", X_train, y_train)
+evaluate("VAL", X_val, y_val)
+_ = evaluate("FUTURE", X_future, y_future)
+
+bundle = {
+    "model": model,
+    "num_scaler": num_scaler,
+    "target_scaler": target_scaler,
+    "feature_cols": feature_cols,
+    "known_categories": known_categories,
+    "known_users": known_categories.get("user_id", []),
+}
+joblib.dump(bundle, "lgbm_model.joblib")
+print("Saved -> lgbm_model.joblib")
+
+print("Done.")

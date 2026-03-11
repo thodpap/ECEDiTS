@@ -105,28 +105,17 @@ def _transform_data_with_bundle(df: pd.DataFrame, bundle) -> Tuple[sparse.csr_ma
     num_transformed = num_scaler.transform(df[NUMERIC_COLS]).astype(np.float32)
     num_sp = sparse.csr_matrix(num_transformed)
     
-    # Transform categorical features using fitted OHE from bundle
-    from sklearn.preprocessing import OneHotEncoder
-    cat_ohe = OneHotEncoder(handle_unknown="ignore", dtype=np.float32)
-    
-    # Manually reconstruct the OHE by fitting on the same categories
-    # Extract categories from bundle's ohe_columns
-    ohe_columns = bundle["ohe_columns"]
-    categorical_cols = bundle["categorical_cols"]
-    
-    # Create a mapping from ohe_columns back to categories per categorical feature
-    categories = {}
-    for cat_col in categorical_cols:
-        prefix = cat_col + "_"
-        cats_for_col = [c.replace(prefix, "") for c in ohe_columns if c.startswith(prefix)]
-        categories[cat_col] = np.array(cats_for_col)
-    
-    cat_ohe.set_params(categories=[categories[c] for c in categorical_cols])
-    cat_ohe.fit(df[categorical_cols].astype(str))
-    cat_transformed = cat_ohe.transform(df[categorical_cols].astype(str))
+    # Transform categorical features using known values from bundle
+    from dataset_transformation import _encode_categorical_columns
+
+    known_categories = bundle.get("known_categories")
+    if known_categories is None:
+        known_categories = {"user_id": bundle.get("known_users", [])}
+
+    cat_sp, _, _ = _encode_categorical_columns(df, known_categories=known_categories, fit=False)
     
     # Combine numeric and categorical
-    X = sparse.hstack([num_sp, cat_transformed], format="csr")
+    X = sparse.hstack([num_sp, cat_sp], format="csr")
     
     # Scale target
     y = target_scaler.transform(df[[TARGET_COL]]).astype(np.float32).ravel()

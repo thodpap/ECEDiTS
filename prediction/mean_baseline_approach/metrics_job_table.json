@@ -1,0 +1,31 @@
+{
+  "baseline": "train_mean",
+  "dataset_csv": "../datasets/job_table.csv",
+  "dataset_name": "job_table",
+  "train_mean_prediction": 2937.865478515625,
+  "train_median_prediction": 769.7872314453125,
+  "n_train": 146883,
+  "n_val": 16321,
+  "n_future": 40802,
+  "validation_metrics": {
+    "MAE": 5052.62109375,
+    "RMSE": 10489.4150390625,
+    "R2": -0.04347761845166209,
+    "MAPE_%": 229.34120178222656,
+    "Median_AE": 2246.20556640625
+  },
+  "future_metrics": {
+    "MAE": 2782.444091796875,
+    "RMSE": 7624.6044921875,
+    "R2": -0.024196576213329157,
+    "MAPE_%": 268.5820007324219,
+    "Median_AE": 2127.865478515625
+  },
+  "future_percentage_error_stats": {
+    "avg_pct_error": 268.58203125,
+    "median_pct_error": 253.95970153808594,
+    "std_pct_error": 113.09226989746094,
+    "min_pct_error": 0.06353809684515,
+    "max_pct_error": 3164.294921875
+  }
+}

@@ -6,7 +6,7 @@ from scipy import sparse
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split
 
-from constants import *  # NUMERIC_COLS, TARGET_RAW, TARGET_COL
+from constants import *  # NUMERIC_COLS, CATEGORICAL_COLS, TARGET_RAW, TARGET_COL
 
 
 def _reduce_power(x: Union[str, float, int]):
@@ -20,6 +20,66 @@ def _reduce_power(x: Union[str, float, int]):
     return np.nan if pd.isna(x) else float(x)
 
 
+def _encode_categorical_columns(
+    block: pd.DataFrame,
+    known_categories: dict = None,
+    fit: bool = False,
+) -> Tuple[sparse.csr_matrix, dict, List[str]]:
+    """
+    One-hot encode all CATEGORICAL_COLS with unknown-category handling.
+    
+    - If fit=True: discover all unique values per categorical column.
+    - If fit=False: use provided known values; unseen values map to "unknown" bucket.
+    
+    Returns:
+        (encoded_sparse_matrix, known_categories_map, categorical_feature_names)
+    """
+    known_categories = known_categories or {}
+
+    if fit:
+        known_categories = {
+            col: sorted(block[col].dropna().astype(str).unique().tolist())
+            for col in CATEGORICAL_COLS
+        }
+        for col, values in known_categories.items():
+            print(f"∅ Discovered {len(values)} unique {col} values.")
+
+    n = len(block)
+
+    encoded_parts = []
+    categorical_feature_names: List[str] = []
+
+    for col in CATEGORICAL_COLS:
+        known_values = known_categories.get(col, [])
+        value_to_idx = {val: i for i, val in enumerate(known_values)}
+
+        values = block[col].astype(str).tolist()
+        row_indices = np.arange(n, dtype=np.int32)
+        col_indices = np.array(
+            [value_to_idx.get(v, len(known_values)) for v in values],
+            dtype=np.int32,
+        )
+        data = np.ones(n, dtype=np.float32)
+
+        encoded_col = sparse.csr_matrix(
+            (data, (row_indices, col_indices)),
+            shape=(n, len(known_values) + 1),
+            dtype=np.float32,
+        )
+        encoded_parts.append(encoded_col)
+
+        categorical_feature_names.extend([f"{col}_{v}" for v in known_values])
+        categorical_feature_names.append(f"{col}_unknown")
+
+    if encoded_parts:
+        encoded = sparse.hstack(encoded_parts, format="csr").astype(np.float32)
+    else:
+        encoded = sparse.csr_matrix((n, 0), dtype=np.float32)
+
+    return encoded, known_categories, categorical_feature_names
+
+
+
 def parse_dataset(
     df: pd.DataFrame,
     args,
@@ -28,9 +88,11 @@ def parse_dataset(
     sparse.csr_matrix, np.ndarray,  # X_val,   y_val
     sparse.csr_matrix, np.ndarray,  # X_future, y_future
     StandardScaler, StandardScaler, None,  # num_scaler, y_scaler, (no ohe)
-    List[str], List[str],  # feature_names (empty list), full_feature_names
+    List[str], List[str],  # ohe_cols (empty), feature_names
+    pd.DataFrame, pd.DataFrame, pd.DataFrame,  # train_df, val_df, future_test_df
+    dict,  # known_categories
 ]:
-    """Clean, split and *sparsely* encode the dataset.
+    """Clean, split and *sparsely* encode the dataset with categorical features.
 
     - **No per‑row dense feature arrays** are stored in the DataFrames → far lower RAM.
     - Returns sparse CSR matrices (X_*) and scaled targets (y_*).
@@ -38,6 +100,7 @@ def parse_dataset(
       * First `cut` oldest jobs → train + validation
       * Remaining newest jobs → future test
       * Within train+val: oldest (1-validation_split) → train, newest validation_split → validation
+    - Categorical columns are one-hot encoded; unknown values map to per-column "*_unknown" categories.
     - Still returns the individual transformers so you can save/ reload them.
     """
 
@@ -51,7 +114,7 @@ def parse_dataset(
 
     print("∅ Reducing raw power column: if job uses multiple nodes, taking mean of power consumption…")
     df[TARGET_RAW] = df[TARGET_RAW].apply(_reduce_power)
-    df.dropna(subset=NUMERIC_COLS + [TARGET_RAW, "start_time"], inplace=True)
+    df.dropna(subset=NUMERIC_COLS + CATEGORICAL_COLS + [TARGET_RAW, "start_time"], inplace=True)
 
     # 2. Compute target column -----------------------------------------
     print(df[TARGET_RAW])
@@ -63,7 +126,6 @@ def parse_dataset(
     print("∅ Computing weighted job time (run_time * num_cores_req)…")
     #df['run_time'] = df['run_time'] * (df['num_nodes_req'].clip(lower=1))
     print("Weighted job time stats:\n", df['run_time'].describe()[["min", "mean", "max"]])
-    print("these are the priorities: \n",df["priority"])
     # 3. Sort chronologically by start_time (oldest to newest) ----------
     
     print("∅ Sorting chronologically by start_time (oldest to newest)…")
@@ -110,8 +172,19 @@ def parse_dataset(
 
     # Fit numeric scaler
     num_scaler.fit(train_df[NUMERIC_COLS])
+    
+    # Fit categorical encoder on training data
+    if CATEGORICAL_COLS:
+        print(f"∅ Fitting categorical encoder for {', '.join(CATEGORICAL_COLS)}…")
+    else:
+        print("∅ No categorical columns configured; skipping categorical encoder fit.")
 
-    feature_cols: List[str] = NUMERIC_COLS
+    _, known_categories, categorical_feature_cols = _encode_categorical_columns(train_df, fit=True)
+    for col in CATEGORICAL_COLS:
+        known_values = known_categories.get(col, [])
+        print(f"   Known {col}: {known_values[:5]}{'...' if len(known_values) > 5 else ''}")
+
+    feature_cols: List[str] = NUMERIC_COLS + categorical_feature_cols
 
      # 7. Optionally fit target scaler -----------------------------------
     #    When target_scaling is enabled, targets are z-score normalised.
@@ -131,8 +204,16 @@ def parse_dataset(
     # 8. Helper to build sparse feature matrices -------------------------
     
     def _build_features(block: pd.DataFrame) -> sparse.csr_matrix:
+        # Numeric features
         num = num_scaler.transform(block[NUMERIC_COLS]).astype(np.float32)
-        return sparse.csr_matrix(num)
+        num_sparse = sparse.csr_matrix(num)
+        
+        # Categorical features – use known values from training
+        cat_sparse, _, _ = _encode_categorical_columns(block, known_categories=known_categories, fit=False)
+        
+        # Concatenate: [numeric | categorical]
+        combined = sparse.hstack([num_sparse, cat_sparse], format='csr').astype(np.float32)
+        return combined
 
     # 9. Transform splits -------------------------------------------------
     
@@ -155,5 +236,6 @@ def parse_dataset(
         X_future, y_future,
         num_scaler, y_scaler, None,
         [], feature_cols,
-        train_df, val_df, future_test_df
+        train_df, val_df, future_test_df,
+        known_categories
     )

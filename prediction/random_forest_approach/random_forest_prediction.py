@@ -16,14 +16,14 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 from dataset_transformation import parse_dataset
-from constants import NUMERIC_COLS, TARGET_RAW, TARGET_COL
+from constants import NUMERIC_COLS, CATEGORICAL_COLS, TARGET_RAW, TARGET_COL
 
 # ── CLI ──────────────────────────────────────────────────────────────────────
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--csv", required=True)
-parser.add_argument("--cut", type=float, default=0.1)
-parser.add_argument("--validation_split", type=float, default=0.01)
+parser.add_argument("--cut", type=float, default=0.8)
+parser.add_argument("--validation_split", type=float, default=0.1)
 parser.add_argument("--target_scaling", action="store_true")
 args = parser.parse_args()
 
@@ -35,7 +35,7 @@ raw_df = pd.read_csv(args.csv)
  X_future, y_future,
  num_scaler, target_scaler, _,
  _, feature_cols,
- train_df, val_df, future_test_df) = parse_dataset(raw_df, args)
+ train_df, val_df, future_test_df, known_categories) = parse_dataset(raw_df, args)
 
 print(f"\nSamples  → train: {X_train.shape[0]}  val: {X_val.shape[0]}  future: {X_future.shape[0]}")
 print(f"Features → {feature_cols}\n")
@@ -48,13 +48,13 @@ print("💾 Saved → test_split.csv")
 # The code snippet you provided is creating an instance of the `RandomForestRegressor` class from
 # scikit-learn library. Let's break down the parameters being passed to the constructor:
 rf = RandomForestRegressor(
-    n_estimators=1,       # ★ number of trees (try 200, 500)
+    n_estimators=600,       # ★ number of trees (try 200, 500)
     max_depth=1000,         # ★ max tree depth  (try 10, 20, 30)
-    min_samples_split=20,    # ★ min samples to split a node
-    min_samples_leaf=100,     # ★ min samples in a leaf
-    max_features=2,    # ★ features per split ("sqrt", "log2", 1.0, or int)
+    min_samples_split=300,    # ★ min samples to split a node
+    min_samples_leaf=80,     # ★ min samples in a leaf
+    max_features=1.0,    # ★ features per split ("sqrt", "log2", 1.0, or int)
     n_jobs=-1,              # use all CPU cores
-    random_state=42,
+    random_state=43,
     verbose=1,
 )
 
@@ -93,6 +93,8 @@ bundle = {
     "num_scaler": num_scaler,
     "target_scaler": target_scaler,
     "feature_cols": feature_cols,
+    "known_categories": known_categories,
+    "known_users": known_categories.get("user_id", []),
 }
 joblib.dump(bundle, "rf_model.joblib")
 print("\n💾 Saved → rf_model.joblib")
