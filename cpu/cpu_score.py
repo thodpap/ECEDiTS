@@ -10,7 +10,7 @@ client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 # Step 1: Download PassMark HTML
 url = "https://www.cpubenchmark.net/cpu_list.php"
-html_file = "cpu_list.html"
+html_file = "cpu_list.html" 
 prompt_file = "cpu_score_prompt.txt"
 
 headers = {
