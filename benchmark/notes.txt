@@ -1,4 +1,6 @@
-cpu -------------------
+---------------- cpu -------------------
 python benchmark/cpu_demanding_benchmark.py --size 2200 --iterations 400 --seed 42
-- AMD Ryzen 9 7900X 12-Core Processor | score : 51,376 | total time : 12.438520
-- 
+- AMD Ryzen 9 7900X 12-Core Processor | score : 51,376 | total time : 12.438520 (1)
+- 12th Gen Intel i5-12450H (12) @ 4.400GHz  | score : 16,192 | 79.667626 (2) ~ laptop thought , i need a desktop for fair comparison.
+
+If (2) = [score(2)/score(1)] * 79.66 = 25,10 περιπου...πεφτει αρκετα εξω.. αλλα ειναι με cpu απο λαπτοπ
