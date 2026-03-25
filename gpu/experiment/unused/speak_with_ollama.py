@@ -1,8 +1,11 @@
+# this file is not actively being used
+
+
 from ollama import chat
 from ollama import ChatResponse
 
 
-file = open('../cpu_study/cpu_list_clean.csv', 'r').read()
+file = open('../benchmarks_source/cpu_list_clean.csv', 'r').read()
 print(file)
 response: ChatResponse = chat(model='ministral-3:3b', messages=[
   {
