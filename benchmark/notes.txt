@@ -4,3 +4,32 @@ python benchmark/cpu_demanding_benchmark.py --size 2200 --iterations 400 --seed 
 - 12th Gen Intel i5-12450H (12) @ 4.400GHz  | score : 16,192 | 79.667626 (2) ~ laptop thought , i need a desktop for fair comparison.
 
 If (2) = [score(2)/score(1)] * 79.66 = 25,10 περιπου...πεφτει αρκετα εξω.. αλλα ειναι με cpu απο λαπτοπ
+ 
+7749 του λαπτοπ η cpu και 15658 του desktop 
+
+
+==== long test ===
+
+(1) 70.82 seconds score in nanoreview is single 2016 multi 29300|passmark 51376  (not inside exactly)
+(2) 302.515 nanoreview 1689 and multi 13228 | passmark 21131
+
+passmark => (2) = 70.82 * 51376 / 21131 = 172,18 
+nanoreview => (2) = 70.82 * 29300 / 13228 = 156.86 | = 70.82 * (29300+2016) / (13228+1689) = 148.67  
+
+-------------gpu----------------
+desktop nvidia rtx 5060 ti 16gbs (1)
+-total time was 0.07 seconds | predicted score 148626
+laptop nvidia rtx 3050 mobile (2)
+-total time 0.3868 seconds | predicted score 58733
+
+if we follow same tactic as in cpu
+time(1)=58733*0.3868/148626 = 0.15 που ειναι σχεδον το διπλο απο το πραγματικο
+
+
+
+
+long only nanoreview Here
+()  36 seconds 148626
+(2) 121.42 seconds 58733
+
+(2) = 148626 * 36 / 58733 = 91.09 ... πολυ κοντα!

@@ -53,7 +53,7 @@ def run_gpu_benchmark(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="GPU completion-time benchmark")
     parser.add_argument("--size", type=int, default=3072, help="Square matrix size")
-    parser.add_argument("--iterations", type=int, default=60, help="Number of multiplications")
+    parser.add_argument("--iterations", type=int, default=30000, help="Number of multiplications")
     parser.add_argument("--warmup", type=int, default=10, help="Warmup iterations")
     parser.add_argument(
         "--dtype",

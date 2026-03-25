@@ -34,7 +34,7 @@ def run_cpu_benchmark(size: int, iterations: int, seed: int | None) -> tuple[flo
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="CPU completion-time benchmark")
     parser.add_argument("--size", type=int, default=1800, help="Square matrix size")
-    parser.add_argument("--iterations", type=int, default=20, help="Number of multiplications")
+    parser.add_argument("--iterations", type=int, default=4000, help="Number of multiplications")
     parser.add_argument("--seed", type=int, default=42, help="Random seed (set -1 to disable)")
     return parser.parse_args()
 
