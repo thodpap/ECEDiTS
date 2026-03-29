@@ -8,7 +8,7 @@ from ollama import ChatResponse
 
 # Path to the CPU list CSV
 CPU_CSV_PATH = '../benchmarks_source/passmark/cpu_list_clean.csv'
-MAX_CANDIDATES_TO_LLM = 100
+MAX_CANDIDATES_TO_LLM = 10
 
 def load_cpu_list(csv_path):
     """Load CPU list from CSV file"""
@@ -43,11 +43,13 @@ def normalize_cpu_name_with_llm(user_input):
     Ask LLM to normalize CPU name to canonical form for filtering.
     Minimal prompt for weak models.
     """
-    prompt = f"Convert this to a CPU model name (no explanation, just the model): {user_input}"
+    prompt = f"Convert this to a CPU model name and not alter the numbers as you must assume the user typed it correct (no explanation, just the model): {user_input}"
     try:
         response: ChatResponse = chat(
             model='ministral-3:3b',
-            messages=[{'role': 'user', 'content': prompt}]
+            messages=[
+                {'role': 'system', 'content': "You are a Cpu name specialist and your role is to normalize the user's input and fix any error they may have(keep numbers the same as it might be a model you may not be informed yet)."},
+                {'role': 'user', 'content': prompt}]
         )
         result = _strip_code_fences(response.message.content.strip())
         return result if result else user_input
@@ -206,8 +208,7 @@ def query_ollama_for_score(cpu_name, normalized_query, filtered_csv, top_fallbac
     If LLM fails, fallback to top filtered candidate.
     """
     prompt = f"""
-You are a CPU benchmark matcher.
-Find the single best CPU for: '{cpu_name}'
+Find the benchmark score for the exact CPU or the closest one for: '{cpu_name}'.Please pick the closest one to the name that the user typed. Dont make logical jumps, and pick the closest model name. Please choose according to name similarity.
 Use ONLY the list below. Return ONLY valid JSON with a single score:
 {{"comment":"<short reason>","score":<CPU Mark number>}}
 
@@ -217,7 +218,9 @@ Candidates:
     try:
         response: ChatResponse = chat(
             model='ministral-3:3b',
-            messages=[{'role': 'user', 'content': prompt}]
+            messages=[
+                {'role': 'system', 'content':"You are a CPU benchmark specialist and your job is to help user with finding their's cpu score from the provided list"},
+                {'role': 'user', 'content': prompt}]
         )
         result = _strip_code_fences(response.message.content.strip())
         

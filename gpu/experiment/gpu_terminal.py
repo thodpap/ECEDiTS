@@ -9,7 +9,7 @@ from ollama import ChatResponse
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DESKTOP_GPU_CSV_PATH = os.path.join(SCRIPT_DIR, '../benchmarks_source/nanoreview/desktop_gpu_nanoreview.csv')
 LAPTOP_GPU_CSV_PATH = os.path.join(SCRIPT_DIR, '../benchmarks_source/nanoreview/laptop_gpu_nanoreview.csv')
-MAX_CANDIDATES_TO_LLM = 100
+MAX_CANDIDATES_TO_LLM = 10
 
 
 def _parse_source_selection(argv):
@@ -86,9 +86,6 @@ def normalize_gpu_name_with_llm(user_input):
 	form that matches how GPUs are officially named in benchmark databases.
 	"""
 	prompt = f"""
-You are a GPU name normalization expert.
-
-Your role: Convert informal GPU name inputs into official canonical GPU names used in benchmarks.
 Input: {user_input}
 
 Goal: Output a standardized GPU name that can be searched in benchmark databases.
@@ -97,7 +94,7 @@ Output Rules:
 - Output ONLY the canonical GPU name in plain text format.
 - NO markdown, code fences, or extra quotes.
 - Keep ONLY the most identifying model/series parts.
-- PRESERVE all numbers exactly as they are (numbers are critical for matching).
+- You must not change the numbers of the model i typed even though you may not know it.
 - Use official naming conventions:
   * NVIDIA: format like "rtx 4090", "gtx 1080ti", "a100 pcie"
   * AMD: format like "radeon rx 7900 xtx", "radeon 6800 xt"
@@ -117,10 +114,8 @@ Examples:
 	response: ChatResponse = chat(
 		model='ministral-3:3b',
 		messages=[
-			{
-				'role': 'user',
-				'content': prompt,
-			}
+			{'role': 'system','content': "You are an expert in gpu names of different brands.You need to take note of what user tries to type and make it formal and sort. Take note that the name he gives might represent a model you may not know yet. You are not allowed to change any numbers that user types as we assume he knows at least the numbers typed."},
+			{'role': 'user','content': prompt}
 		]
 	)
 	print(response.message.content)
@@ -284,9 +279,6 @@ def query_ollama_for_score(gpu_name, normalized_query, filtered_csv):
 	its benchmark scores, even if the exact model isn't present.
 	"""
 	prompt = f"""
-You are a GPU benchmark database matcher expert.
-
-Your role: Identify the correct GPU from candidates that the user was asking about and return its benchmark score.
 
 Context:
 - User asked for: '{gpu_name}'
@@ -299,11 +291,12 @@ Your task:
 2. Return ONLY valid data from the benchmark list (do not make up scores)
 3. If exact match exists, use it
 4. If exact match doesn't exist:
-   - Pick the closest GPU by generation, performance tier, and release timeframe
+   - Pick the closest GPU by generation and name similarity
    - Example: User asks for "rtx 4070" but you only have "rtx 4060ti" and "rtx 4080" → pick the closer one
    - Example: User asks for "amd 6800" but you have "6800 xt" and "6800 non-xt" → either is acceptable
 5. If multiple similar options exist, prefer:
-   - Same generation (newer is better if tied)
+   - closest name , if there are multiple choices assume the gpu wanted is the worse one and dont assume higher gpus 
+   - Same generation 
    - Closer performance tier
    - Same form factor (mobile vs desktop)
 6. Only use score of -1 if you cannot reasonably match the user's request to ANY GPU in the list
@@ -316,10 +309,8 @@ Output format (ONLY valid JSON, no markdown, no explanation):
 		response: ChatResponse = chat(
 			model='ministral-3:3b',
 			messages=[
-				{
-					'role': 'user',
-					'content': prompt,
-				}
+				{'role': 'system','content': "You are a GPU benchmark database matcher expert. You need to read the provided list from the user and find the score for the gpu of the user. Take note that if in the list the exact gpu is not found, you need to think and choose the next most relative gpu first in generation and later on in performance."},
+				{'role': 'user','content': prompt}
 			]
 		)
 		return response.message.content

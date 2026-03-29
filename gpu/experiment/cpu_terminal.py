@@ -93,9 +93,7 @@ def normalize_cpu_name_with_llm(user_input):
 	form that matches how CPUs are officially named in benchmark databases.
 	"""
 	prompt = f"""
-You are a CPU name normalization expert.
-
-Your role: Convert informal CPU name inputs into official canonical CPU names used in benchmarks.
+You are a CPU name normalization expert. Your role: Convert informal CPU name inputs into official canonical CPU names used in benchmarks.
 Input: {user_input}
 
 Goal: Output a standardized CPU name that can be searched in benchmark databases.
@@ -121,10 +119,8 @@ Examples:
 	response: ChatResponse = chat(
 		model='ministral-3:3b',
 		messages=[
-			{
-				'role': 'user',
-				'content': prompt,
-			}
+      		{'role': 'system','content' : "You are a CPU name normalization expert. Your role: Convert informal CPU name inputs into official canonical CPU names used in benchmarks."},
+			{'role': 'user','content': prompt}
 		]
 	)
 	print(response.message.content)
@@ -288,10 +284,6 @@ def query_ollama_for_score(cpu_name, normalized_query, filtered_csv):
 	its benchmark scores, even if the exact model isn't present.
 	"""
 	prompt = f"""
-You are a CPU benchmark database matcher expert.
-
-Your role: Identify the correct CPU from candidates that the user was asking about and return its benchmark scores.
-
 Context:
 - User asked for: '{cpu_name}'
 - Normalized search key: '{normalized_query}'
@@ -303,7 +295,7 @@ Your task:
 2. Return ONLY valid data from the benchmark list (do not make up scores)
 3. If exact match exists, use it
 4. If exact match doesn't exist:
-   - Pick the closest CPU by generation, performance tier, and release timeframe
+   - Pick the closest CPU prioritizing being at least in the same generation and the closest in model number.
    - Example: User asks for "i5-12450" but you only have "i5-12400" → i5-12400 is acceptable (same generation)
    - Example: User asks for "ryzen 7" but you have "ryzen 5" and "ryzen 9" → pick whichever is closer to typical ryzen 7
 5. If multiple similar options exist, prefer:
@@ -321,10 +313,8 @@ Output format (ONLY valid JSON, no markdown, no explanation):
 		response: ChatResponse = chat(
 			model='ministral-3:3b',
 			messages=[
-				{
-					'role': 'user',
-					'content': prompt,
-				}
+				{'role': 'system','content': "You are a CPU benchmark database matcher expert. You are in charge of understanding what cpu the user means he has and then find it from a cpu list and provide the score. You pick the closest in generation cpu if the one is not inside the list provided"},
+				{'role': 'user','content': prompt}
 			]
 		)
 		return response.message.content
