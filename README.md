@@ -3,10 +3,12 @@
 Setup and run the Fabric-based parts of this repository using fabric-sdk-py and the project's API.
 
 **Run sequence:**
-1. transactions/fabric-py/fabric-sdk-py/reset_and_run.sh
-2. python3 transactions/fabric-py/fabric-sdk-py/api/server.py  (gRPC server)
-3. python3 transactions/fabric-py/fabric-sdk-py/api/api.py  (FastAPI backend)
-4. transactions/fabric-py/fabric-sdk-py/api/test_api.sh
+Above all run in the terminal inside the repository's folder this:
+'cd transactions/fabric-py/fabric-sdk-py && source venv/bin/activate'
+1. reset_and_run.sh
+2. python3 api/server.py  (gRPC server)
+3. python3 api/api.py  (FastAPI backend)
+4. api/test_api.sh
 
 **Note:** server.py is a gRPC server, not FastAPI. Use api.py for the REST server at http://localhost:3000.
 

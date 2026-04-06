@@ -1,11 +1,14 @@
 import csv
 import html
 import re
+from pathlib import Path
 
-# Path to the HTML file
-HTML_FILE = "cpu_list.html"
-# Output CSV file
-CSV_FILE = "cpu_list_clean.csv"
+import requests
+
+BASE_DIR = Path(__file__).resolve().parent
+HTML_FILE = BASE_DIR / "cpu_list.html"
+CSV_FILE = BASE_DIR / "cpu_benchmark_list.csv"
+SOURCE_URL = "https://www.cpubenchmark.net/cpu_list.php"
 
 TABLE_RE = re.compile(
     r'<table[^>]*\bid=["\']cputable["\'][^>]*>(.*?)</table>',
@@ -29,6 +32,24 @@ def _clean_cpu_mark(mark_text: str) -> str:
     # Keep only digits so values like "5,830" become "5830".
     digits = re.sub(r"[^0-9]", "", mark_text)
     return digits
+
+
+def download_cpu_list(html_file: Path):
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (X11; Linux x86_64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/127.0.0.0 Safari/537.36"
+        ),
+        "Referer": "https://www.cpubenchmark.net/",
+    }
+
+    response = requests.get(SOURCE_URL, headers=headers, timeout=30)
+    response.raise_for_status()
+
+    html_file.write_text(response.text, encoding="utf-8")
+    print(f"Downloaded {html_file.name}")
+
 
 def extract_cpu_data(html_file, csv_file):
     with open(html_file, "r", encoding="utf-8") as f:
@@ -58,4 +79,5 @@ def extract_cpu_data(html_file, csv_file):
     print(f"Extracted {len(data)} CPUs to {csv_file}")
 
 if __name__ == "__main__":
+    download_cpu_list(HTML_FILE)
     extract_cpu_data(HTML_FILE, CSV_FILE)

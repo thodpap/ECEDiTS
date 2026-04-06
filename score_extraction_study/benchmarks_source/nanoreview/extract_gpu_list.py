@@ -1,7 +1,17 @@
 import csv
 import html
 import re
+import urllib.error
+import urllib.request
 from pathlib import Path
+
+
+SOURCE_PAGES = {
+    "desktop_cpu_nanoreview.html": "https://nanoreview.net/en/cpu-list/desktop-chips-rating",
+    "desktop_gpu_nanoreview.html": "https://nanoreview.net/en/gpu-list/desktop-graphics-rating",
+    "laptop_gpu_nanoreview.html": "https://nanoreview.net/en/gpu-list/laptop-graphics-rating",
+    "laptop_processors_nanoreview.html": "https://nanoreview.net/en/cpu-list/laptop-chips-rating",
+}
 
 
 def strip_tags(raw: str) -> str:
@@ -138,8 +148,38 @@ def convert_file(html_path: Path):
     return out_path
 
 
+def download_file(url: str, destination: Path):
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
+            "Cache-Control": "no-cache",
+            "Pragma": "no-cache",
+            "Referer": "https://nanoreview.net/",
+            "Upgrade-Insecure-Requests": "1",
+        },
+    )
+
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            destination.write_bytes(response.read())
+            print(f"Downloaded {destination.name}")
+    except urllib.error.HTTPError as error:
+        if error.code == 403 and destination.exists():
+            print(f"Skipping download for {destination.name}: NanoReview returned 403, using local file")
+            return
+        raise
+
+def download_all_html_files(base_dir: Path):
+    for file_name, url in SOURCE_PAGES.items():
+        download_file(url, base_dir / file_name)
+
+
 def main():
     base_dir = Path(__file__).resolve().parent
+    download_all_html_files(base_dir)
     html_files = sorted(base_dir.glob("*.html"))
 
     created = []
