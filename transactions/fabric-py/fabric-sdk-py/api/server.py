@@ -10,6 +10,16 @@ from datetime import datetime
 import asyncio
 from hfc.fabric import Client
 
+
+def decode_resource_tagged_model(raw_model: str):
+    """Decode model tags in the form GPU::<model> or CPU::<model>."""
+    model = raw_model or ""
+    if model.startswith("GPU::"):
+        return "gpu", model.replace("GPU::", "", 1)
+    if model.startswith("CPU::"):
+        return "cpu", model.replace("CPU::", "", 1)
+    return "cpu", model
+
 def initiate_fabric():
     loop = asyncio.get_event_loop()
     cli = Client(net_profile="test/fixtures/network.json")
@@ -163,6 +173,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
         self.client_cpu = None
         self.client_time = None
         self.client_ip = None
+        self.client_workload_type = "cpu"
 
         # MongoDB setup
         client = MongoClient("mongodb://localhost:27017/")
@@ -180,30 +191,42 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
 
             self.current_workload_id = request.workload_id
             self.client_ip = request.ip
-            self.client_cpu = request.cpu_name
+            self.client_workload_type, self.client_cpu = decode_resource_tagged_model(request.cpu_name)
             self.client_time = request.time
             self.bids = []
             self.auction_active = True
             self.auction_result = None
 
             print(f"✅ Auction started for workload {self.current_workload_id} from {self.client_ip}")
-            print(f"Execution time for client was {self.client_time} on cpu: {self.client_cpu}")
+            print(
+                f"Execution time for client was {self.client_time} on {self.client_workload_type}: {self.client_cpu}"
+            )
             self.start_auction_timer()
 
-            return test_pb2.Message(contents=f"Auction started for {self.current_workload_id} with ip: {self.client_ip}. Client workload execution estimation is {self.client_time} on cpu: {self.client_cpu}")
+            return test_pb2.Message(
+                contents=(
+                    f"Auction started for {self.current_workload_id} with ip: {self.client_ip}. "
+                    f"Client workload execution estimation is {self.client_time} "
+                    f"on {self.client_workload_type}: {self.client_cpu}"
+                )
+            )
 
 
     def GetWorkloadHistory(self, request, context):
-        doc = self.bids_collection.find_one({"workload_id": request.workload_id})
+        # Return the most recent auction record for this workload_id.
+        doc = self.bids_collection.find_one(
+            {"workload_id": request.workload_id},
+            sort=[("_id", -1)],
+        )
         if not doc:
             return test_pb2.WorkloadHistory(workload_id=request.workload_id)
         
         # Convert DB document into protobuf
         return test_pb2.WorkloadHistory(
-            workload_id=doc["workload_id"],
-            initiator_cpu=doc["initiator_cpu"],
-            server_ip=doc["server_ip"],
-            initiator_location=doc["initiator_location"],
+            workload_id=doc.get("workload_id", request.workload_id),
+            initiator_cpu=doc.get("initiator_cpu", ""),
+            server_ip=doc.get("server_ip", ""),
+            initiator_location=doc.get("initiator_location", ""),
             bids=[
                 test_pb2.BidEntry(
                     price=bid["price"],
@@ -230,7 +253,9 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                 # Save auction to MongoDB
                 self.bids_collection.insert_one({
                     "workload_id": self.current_workload_id,
+                    "created_at": datetime.utcnow(),
                     "initiator_cpu": self.client_cpu,
+                    "initiator_resource": self.client_workload_type,
                     "server_ip": self.ip,
                     "initiator_location": self.client_time,
                     "bids": [
@@ -240,7 +265,8 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                             "expected_time": bid.expected_time,
                             "address": bid.server.address,
                             "timestamp": datetime.utcnow(),
-                            "cpu_model": bid.cpu_model,
+                            "cpu_model": decode_resource_tagged_model(bid.cpu_model)[1],
+                            "resource_type": decode_resource_tagged_model(bid.cpu_model)[0],
                             "location": bid.location
                         }
                         for bid in self.bids
@@ -252,9 +278,18 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                     }
                 })
 
-                ### TODO
-                ### insert the auction winner to the ledger
-                insert_to_ledger(self.loop, self.cli, self.org1_admin, self.auction_result.winner, self.ip, self.auction_result.final_price)
+                # Insert winner payment to ledger only when a winner exists.
+                if self.auction_result.winner:
+                    insert_to_ledger(
+                        self.loop,
+                        self.cli,
+                        self.org1_admin,
+                        self.auction_result.winner,
+                        self.ip,
+                        self.auction_result.final_price,
+                    )
+                else:
+                    print(f"No winner for {self.current_workload_id}; skipping ledger invoke")
 
                 print(f"Auction ended for {self.current_workload_id} :", self.auction_result)
 
@@ -262,7 +297,8 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
         timer.start()
 
     def GetClientCpu(self, request, context):
-        return test_pb2.CpuInfo(cpu=self.client_cpu, time=self.client_time)
+        tagged_model = f"{self.client_workload_type.upper()}::{self.client_cpu}"
+        return test_pb2.CpuInfo(cpu=tagged_model, time=self.client_time)
 
     def receiveBid(self, request, context):
         with self.lock:
@@ -271,6 +307,15 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
 
             if request.workload_id != self.current_workload_id:
                 return test_pb2.Message(contents=f"❌ Invalid workload ID. Expected {self.current_workload_id}, got {request.workload_id}")
+
+            bid_resource_type, _ = decode_resource_tagged_model(request.cpu_model)
+            if bid_resource_type != self.client_workload_type:
+                return test_pb2.Message(
+                    contents=(
+                        f"❌ Bid rejected. Workload {self.current_workload_id} requires "
+                        f"{self.client_workload_type.upper()} bids."
+                    )
+                )
 
             self.bids.append(request)
             print(f"📥 Bid received for {self.current_workload_id}: {request}")

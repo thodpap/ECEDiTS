@@ -21,10 +21,15 @@ def run_auction(bids: list):
     """
     Run a Vickrey (second-price sealed-bid) auction.
     bids: list of Bid messages
-    Returns: dict with winner and final price
+    Returns: test_pb2.AuctionResult with winner and final price
     """
     if not bids:
-        return {"winner": None, "price": 0, "msg": "No bids received"}
+        return test_pb2.AuctionResult(
+            winner="",
+            bid_price=0,
+            final_price=0,
+            msg="No bids received",
+        )
 
     # Sort bids by price ascending
     sorted_bids = sorted(bids, key=lambda b: b.price, reverse=False)

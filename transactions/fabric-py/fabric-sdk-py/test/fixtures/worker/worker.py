@@ -8,7 +8,7 @@ from find_price import find_price
 import subprocess
 import docker
 
-FASTAPI_URL = "http://192.168.2.18:3000"  # for Docker Desktop. On Linux YOU NEED TO ADD YOUR IPV4 ADDRESS
+FASTAPI_URL = "http://192.168.2.3:3000"  # for Docker Desktop. On Linux YOU NEED TO ADD YOUR IPV4 ADDRESS
 WORKLOAD_ID = "workload123"
 
 CPU_MAP = {
@@ -121,6 +121,11 @@ def main():
     # mem_total_mb = psutil.virtual_memory().total / (1024 ** 2)  # in MB
 
     resp = requests.get(f"{FASTAPI_URL}/workloadInformation/{WORKLOAD_ID}").json()
+    workload_type = resp.get("workload_type", "cpu").lower()
+    if workload_type == "gpu":
+        print(f"[Client {ip}] Skipping workload {WORKLOAD_ID}: requires GPU", flush=True)
+        return
+
     client_cpu_model = resp["client_cpu"]
     client_time = resp["client_time"]
 
@@ -128,10 +133,11 @@ def main():
 
 
     # Submit bid
+    tagged_cpu_model = f"CPU::{cpu_model}"
     resp = requests.get(f"{FASTAPI_URL}/submitBids/{WORKLOAD_ID}",
                         params={
                             "ip": ip,
-                            "cpu_model": cpu_model,
+                            "cpu_model": tagged_cpu_model,
                             "location": location,
                             "total_price": total_price,
                             "kW_execution": kW_execution,

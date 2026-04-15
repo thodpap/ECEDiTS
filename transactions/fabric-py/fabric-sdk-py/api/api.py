@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 import uvicorn
 import client  # <-- import the functions above
 import startAuction_client
@@ -14,8 +14,14 @@ def get_history(workload_id : str):
     return result
 
 @app.get("/startAuction/{workload_id}")
-def start_auction(workload_id : str, cpu_name : str, time: str, ip: str):
-    result = startAuction_client.start_auction(workload_id, cpu_name, time, ip)
+def start_auction(workload_id : str, cpu_name : str, time: str, ip: str, workload_type: str = "cpu"):
+    normalized_type = workload_type.strip().lower()
+    if normalized_type not in {"cpu", "gpu"}:
+        raise HTTPException(status_code=400, detail="workload_type must be 'cpu' or 'gpu'")
+
+    # Keep proto compatibility by embedding the requested execution type in cpu_name.
+    tagged_model = f"GPU::{cpu_name}" if normalized_type == "gpu" else f"CPU::{cpu_name}"
+    result = startAuction_client.start_auction(workload_id, tagged_model, time, ip)
     # TODO : make server return json to us
     return result
 
@@ -31,10 +37,10 @@ def submit_bids(workload_id : str, ip: str, cpu_model, location, total_price, kW
 
 @app.get("/getBalances")
 def checkWinner():
-    result = ""
+    lines = []
     for i in range (0, 12):
-        result += verifyPayment.verify_payment(f"10.0.0.{i}")
-    return result
+        lines.append(verifyPayment.verify_payment(f"10.0.0.{i}"))
+    return "\n".join(lines)
 
 
 

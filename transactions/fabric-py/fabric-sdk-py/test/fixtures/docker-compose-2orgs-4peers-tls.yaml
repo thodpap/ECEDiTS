@@ -160,8 +160,12 @@ services:
       - "host.docker.internal:172.17.0.1"
     environment:
       - FASTAPI_URL=http://host.docker.internal:3000
+      - WORKLOAD_ID=workload123
+      - LOCATION=Paris
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - OLLAMA_HOST=http://127.0.0.1:11434
+      - OLLAMA_MODEL=ministral-3:3b
     volumes:
       - ./gpu_worker:/app
       - /var/run/docker.sock:/var/run/docker.sock
@@ -177,8 +181,12 @@ services:
       - "host.docker.internal:172.17.0.1"
     environment:
       - FASTAPI_URL=http://host.docker.internal:3000
+      - WORKLOAD_ID=workload123
+      - LOCATION=Toronto
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - OLLAMA_HOST=http://127.0.0.1:11434
+      - OLLAMA_MODEL=ministral-3:3b
     volumes:
       - ./gpu_worker:/app
       - /var/run/docker.sock:/var/run/docker.sock

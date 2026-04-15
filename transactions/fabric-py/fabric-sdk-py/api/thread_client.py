@@ -1,4 +1,5 @@
 import grpc
+import time
 import test_pb2
 import test_pb2_grpc
 
@@ -11,9 +12,21 @@ def returnClientInformation(workload_id : str):
 
         client_info = stub.GetClientCpu(test_pb2.WorkloadRequest(workload_id=workload_id))
 
+        raw_model = client_info.cpu or ""
+        workload_type = "cpu"
+        client_model = raw_model
+
+        if raw_model.startswith("GPU::"):
+            workload_type = "gpu"
+            client_model = raw_model.replace("GPU::", "", 1)
+        elif raw_model.startswith("CPU::"):
+            workload_type = "cpu"
+            client_model = raw_model.replace("CPU::", "", 1)
+
         return {
-            "client_cpu": client_info.cpu,
-            "client_time": client_info.time
+            "client_cpu": client_model,
+            "client_time": client_info.time,
+            "workload_type": workload_type
         }
 
 def submit(workload_id, ip, cpu_model, location, total_price, kW_execution, execution_time):
@@ -38,7 +51,22 @@ def submit(workload_id, ip, cpu_model, location, total_price, kW_execution, exec
         response = stub.receiveBid(bid)
         print(f"[Client {ip}] Sent bid with CPU {cpu_model} → {total_price}, Server: {response.contents}")
 
+        if response.contents != "✅ Bid accepted":
+            return {
+                "bid_price": total_price,
+                "cpu_model": cpu_model,
+                "server_response": response.contents,
+                "ip": ip,
+                "information": f"{ip} bid rejected",
+                "auction_result": {
+                    "winner": "",
+                    "final_price": 0,
+                    "msg": response.contents,
+                },
+            }
+
         # Poll until result
+        deadline = time.time() + 90
         while True:
             result = stub.GetAuctionResult(test_pb2.IpAddr(address=ip))
             if result.msg != "Auction still running":
@@ -54,6 +82,22 @@ def submit(workload_id, ip, cpu_model, location, total_price, kW_execution, exec
                         "msg": result.msg
                     }
                 }
+
+            if time.time() > deadline:
+                return {
+                    "bid_price": total_price,
+                    "cpu_model": cpu_model,
+                    "server_response": response.contents,
+                    "ip": ip,
+                    "information": f"{ip} timed out waiting for auction result",
+                    "auction_result": {
+                        "winner": "",
+                        "final_price": 0,
+                        "msg": "Timed out waiting for auction result",
+                    },
+                }
+
+            time.sleep(1)
 
 # def submit(workload_id : str):
 #     threads = []
