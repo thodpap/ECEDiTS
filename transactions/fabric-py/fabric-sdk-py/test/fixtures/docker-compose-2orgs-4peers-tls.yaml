@@ -152,6 +152,40 @@ services:
     working_dir: /app
     command: tail -f /dev/null
 
+  gpu_node1:
+    build: ./gpu_worker
+    container_name: gpu_node1
+    hostname: 10.0.0.4
+    extra_hosts:
+      - "host.docker.internal:172.17.0.1"
+    environment:
+      - FASTAPI_URL=http://host.docker.internal:3000
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    volumes:
+      - ./gpu_worker:/app
+      - /var/run/docker.sock:/var/run/docker.sock
+    working_dir: /app
+    gpus: all
+    command: tail -f /dev/null
+
+  gpu_node2:
+    build: ./gpu_worker
+    container_name: gpu_node2
+    hostname: 10.0.0.5
+    extra_hosts:
+      - "host.docker.internal:172.17.0.1"
+    environment:
+      - FASTAPI_URL=http://host.docker.internal:3000
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    volumes:
+      - ./gpu_worker:/app
+      - /var/run/docker.sock:/var/run/docker.sock
+    working_dir: /app
+    gpus: all
+    command: tail -f /dev/null
+
   
   mongodb:
     image: mongo:7.0

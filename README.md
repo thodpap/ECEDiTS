@@ -1,4 +1,7 @@
 # ECEDiTS — Setup & Run Guide (Fabric + fabric‑sdk‑py + API)
+Before all it would be wise to check:
+- gpu_guides.md
+
 
 Setup and run the Fabric-based parts of this repository using fabric-sdk-py and the project's API.
 
