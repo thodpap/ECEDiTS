@@ -1,0 +1,38 @@
+25 slightly altered GPU names IN NanoReview CSV (closest real CSV GPU shown):
+1. R X 7900 XTX -> closest: RX 7900 XTX OK
+2. R X 7900 XT -> closest: RX 7900 XT NOT
+3. R X 9070 XT -> closest: RX 9070 XT NOT
+4. R X 9070 -> closest: RX 9070 NOT
+5. R X 7900 GRE -> closest: RX 7900 GRE NOT
+6. R X 6950 XT -> closest: RX 6950 XT NOT
+7. R X 7800 XT -> closest: RX 7800 XT NOT
+8. R X 6900 XT -> closest: RX 6900 XT NOT
+9. R X 6800 XT -> closest: RX 6800 XT OK
+10. R X 7700 XT -> closest: RX 7700 XT OK
+11. R X 6800 -> closest: RX 6800 NOT
+12. R X 9060 XT -> closest: RX 9060 XT NOT
+13. RT X 5090 -> closest: RTX 5090 OK
+14. RT X 4090 -> closest: RTX 4090 OK
+15. RT X 5080 -> closest: RTX 5080 OK
+16. RT X 6000 Ada -> closest: RTX 6000 Ada NOT
+17. RT X 4080 SUPER -> closest: RTX 4080 SUPER OK
+18. RT X 5070 Ti -> closest: RTX 5070 Ti OK
+19. RT X 4080 -> closest: RTX 4080 OK
+20. RT X 5000 Ada -> closest: RTX 5000 Ada OK
+21. RT X 4070 Ti SUPER -> closest: RTX 4070 Ti SUPER OK
+22. M3 Ultra GPU 80-c0re -> closest: M3 Ultra GPU (80-core) NOT
+23. Arc B580 X -> closest: Arc B580 NOT
+24. Arc A770 X -> closest: Arc A770 NOT
+25. Arc A750 X -> closest: Arc A750 NOT
+
+10 GPU names NOT in NanoReview CSV (with closest CSV GPU):
+1. RX 7900 XTZ -> closest: RX 7900 XT NOT
+2. RX 9070X -> closest: RX 9070 NOT
+3. Radeon 80605 -> closest: Radeon 8060S NOT
+4. RX 77005 -> closest: RX 7700S NOT
+5. RX 6800 XXT -> closest: RX 6800 XT OK
+6. RTX 5090 Laptpo -> closest: RTX 5090 Laptop OK
+7. RTX 3070 T1 Laptop -> closest: RTX 3070 Ti Laptop NOT
+8. M4 Max GPU 40 c0re -> closest: M4 Max GPU (40-core) NOT
+9. RTX 5000 Adaa -> closest: RTX 5000 Ada NOT
+10. Arc B397 -> closest: Arc B390 OK

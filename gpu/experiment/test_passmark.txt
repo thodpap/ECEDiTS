@@ -1,0 +1,38 @@
+25 slightly altered CPU names (closest real CSV CPU shown):
+1. 06/5F -> closest: 06/5f OK
+2. AArch 64 -> closest: AArch64 OK
+3. AArch64 rv 2 (aarch64) -> closest: AArch64 rev 2 (aarch64) OK
+4. AArch64 rev4 (aarch64) -> closest: AArch64 rev 4 (aarch64) OK
+5. AC 8257V/WAB -> closest: AC8257V/WAB OK
+6. AC8259V-WAB -> closest: AC8259V/WAB OK
+7. Allwinner A-133 -> closest: Allwinner A133 OK
+8. All winner A523 -> closest: Allwinner A523 OK
+9. Allwinner A 527 -> closest: Allwinner A527 OK
+10. Allwiner A733 -> closest: Allwinner A733 OK
+11. Allwinner H-618 -> closest: Allwinner H618 OK
+12. Allwinner h 728 -> closest: Allwinner h728 OK
+13. AMD3015Ce -> closest: AMD 3015Ce OK
+14. AMD 3015E -> closest: AMD 3015e OK
+15. AMD-3020e -> closest: AMD 3020e OK
+16. AMD 4700-S -> closest: AMD 4700S OK
+17. AMD A10 Micro 6700T APU -> closest: AMD A10 Micro-6700T APU OK
+18. AMD A10 PRO7350B APU -> closest: AMD A10 PRO-7350B APU OK
+19. AMD A10 PRO 7800B APU -> closest: AMD A10 PRO-7800B APU OK
+20. AMD A10 PR0-7850B APU -> closest: AMD A10 PRO-7850B APU OK
+21. AMD A10 4600M APU -> closest: AMD A10-4600M APU OK
+22. AMD A10-4655M AUP -> closest: AMD A10-4655M APU OK
+23. ADM A10-4657M APU -> closest: AMD A10-4657M APU OK
+24. AMD A10-5700APU -> closest: AMD A10-5700 APU OK
+25. AMD A10-5745M APUu -> closest: AMD A10-5745M APU OK
+
+10 CPU names NOT in CSV (with closest CSV CPU):
+1. AMD A10-5800X APU -> closest: AMD A10-5800K APU NOT
+2. AMD A10-7700X APU -> closest: AMD A10-7700K APU OK
+3. AArch46 rev 4 (aarch64) -> closest: AArch64 rev 4 (aarch64) OK
+4. Allwinner A572 -> closest: Allwinner A527 OK
+5. AMD 47005 -> closest: AMD 4700S OK
+6. AMD A10-575OM APU -> closest: AMD A10-5750M APU OK
+7. AMD A10-6800X APU -> closest: AMD A10-6800K APU OK
+8. AMD A10 PRO-78508 APU -> closest: AMD A10 PRO-7850B APU OK
+9. AMD A10-7400R -> closest: AMD A10-7400P OK
+10. Allwinner A733X -> closest: Allwinner A733 OK
