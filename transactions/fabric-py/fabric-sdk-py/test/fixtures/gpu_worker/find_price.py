@@ -295,19 +295,3 @@ def find_price(gpu_model: str, client_reference_model: str, client_time: str, lo
     total_price = execution_time * find_kWH(location) * kW_prediction
     return total_price, kW_prediction, execution_time
 
-# if __name__ == "__main__":
-#     print(find_price("12th Gen Intel Core i7-12650H", "12th Gen Intel Core i7-12650H", 1000, "London", 2))
-
-
-# if __name__ == "__main__":
-#     find_cpu_score("12th Gen Intel Core i7-12650H")
-#     find_cpu_score("12th Gen Intel Core i7-12650H")
-#     find_cpu_score("12th Gen Intel Core i7-12650H")
-
-#     find_cpu_score("AMD Turion II N550 Dual-Core")
-#     find_cpu_score("AMD Turion II N550 Dual-Core")
-#     find_cpu_score("AMD Turion II N550 Dual-Core")
-
-#     find_cpu_score("Apple M2 Max 12 Core 3680 MHz")
-#     find_cpu_score("Apple M2 Max 12 Core 3680 MHz")
-#     find_cpu_score("Apple M2 Max 12 Core 3680 MHz")

@@ -117,17 +117,15 @@ def monitor_resources(interval=10):
         time.sleep(interval)
 
 
-# def run_workload():
-#     monitor_proc = multiprocessing.Process(target=monitor_resources, daemon=True)
-#     monitor_proc.start()
-#     start = time.time()
-#     solution = solve()
-#     total = time.time() - start
-#     print(f"Solution took {total:.2f} seconds")
-#     monitor_proc.terminate()
+
 
 def run_workload():
-    monitor_proc = multiprocessing.Process(target=monitor_resources, daemon=True)
+    monitor_interval = float(os.getenv("GPU_MONITOR_INTERVAL_SECONDS", "1.0"))
+    monitor_proc = multiprocessing.Process(
+        target=monitor_resources,
+        args=(monitor_interval,),
+        daemon=True,
+    )
     monitor_proc.start()
 
     start = time.time()
@@ -153,7 +151,19 @@ def run_workload():
             "detach": True,
             "remove": True,
             "device_requests": [DeviceRequest(count=-1, capabilities=[["gpu"]])],
+            "environment": {
+                "GPU_WORKLOAD_SECONDS": os.getenv("GPU_WORKLOAD_SECONDS", "30"),
+                "GPU_WORKLOAD_MATRIX_SIZE": os.getenv("GPU_WORKLOAD_MATRIX_SIZE", "6144"),
+                "GPU_WARMUP_ITERS": os.getenv("GPU_WARMUP_ITERS", "4"),
+                "GPU_BLOCK_ITERS": os.getenv("GPU_BLOCK_ITERS", "8"),
+            },
         }
+
+        print(
+            f"[{socket.gethostname()}] Monitor every {monitor_interval:.1f}s | "
+            f"workload env={run_kwargs['environment']}",
+            flush=True,
+        )
 
         # Forward GPU devices to the nested workload container.
         container = client.containers.run(image_name, **run_kwargs)

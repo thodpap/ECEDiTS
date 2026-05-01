@@ -22,6 +22,8 @@ CPU_EXTRACT_SCRIPT = PASSMARK_DIR / "extract_cpu_list.py"
 
 OLLAMA_API_URL = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")
 OLLAMA_MODEL_NAME = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+OLLAMA_READY_TIMEOUT_SECONDS = int(os.getenv("OLLAMA_READY_TIMEOUT_SECONDS", "120"))
+CPU_MODEL_TIMEOUT_SECONDS = int(os.getenv("CPU_MODEL_TIMEOUT_SECONDS", "900"))
 
 
 def _parse_score(raw_value: str) -> float:
@@ -36,8 +38,8 @@ def _parse_score(raw_value: str) -> float:
 
 def _strip_code_fences(text: str) -> str:
     cleaned = (text or "").strip()
-    cleaned = re.sub(r"^```(?:json|text)?\\s*", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\\s*```$", "", cleaned)
+    cleaned = re.sub(r"^```(?:json|text)?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
     return cleaned.strip()
 
 
@@ -62,7 +64,7 @@ def _parse_score_from_program_output(output: str) -> float:
         raise ValueError("cpu_terminal_passmark.py returned empty output")
 
     # The terminal program can print info lines before JSON; parse the last JSON object.
-    candidates = re.findall(r"\\{[\\s\\S]*?\\}", text)
+    candidates = re.findall(r"\{[\s\S]*?\}", text)
     for raw_json in reversed(candidates):
         try:
             return _parse_llm_score(raw_json)
@@ -99,7 +101,7 @@ def _ensure_local_ollama_runtime() -> None:
             stderr=subprocess.DEVNULL,
         )
 
-        for _ in range(60):
+        for _ in range(OLLAMA_READY_TIMEOUT_SECONDS):
             probe = subprocess.run(
                 ["ollama", "list"],
                 env=env,
@@ -152,6 +154,7 @@ def _resolve_with_terminal_program(model_name: str) -> float:
     env = os.environ.copy()
     env["OLLAMA_HOST"] = OLLAMA_API_URL
 
+    start = time.time()
     proc = subprocess.run(
         ["python3", str(CPU_TERMINAL_SCRIPT)],
         input=f"{model_name}\\n",
@@ -160,8 +163,9 @@ def _resolve_with_terminal_program(model_name: str) -> float:
         env=env,
         cwd=str(CPU_TERMINAL_SCRIPT.parent),
         check=False,
-        timeout=300,
+        timeout=CPU_MODEL_TIMEOUT_SECONDS,
     )
+    elapsed = time.time() - start
 
     if proc.returncode != 0:
         raise RuntimeError(
@@ -169,7 +173,13 @@ def _resolve_with_terminal_program(model_name: str) -> float:
             f"(exit={proc.returncode}): {(proc.stderr or proc.stdout or '').strip()[-600:]}"
         )
 
-    return _parse_score_from_program_output(proc.stdout)
+    score = _parse_score_from_program_output(proc.stdout)
+    print(
+        f"[CPU score] model='{model_name}' resolved score={score} "
+        f"in {elapsed:.2f}s (timeout={CPU_MODEL_TIMEOUT_SECONDS}s)",
+        flush=True,
+    )
+    return score
 
 
 def find_cpu_score(cpu_model: str) -> float:

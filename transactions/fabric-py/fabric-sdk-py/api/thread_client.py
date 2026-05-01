@@ -1,7 +1,11 @@
 import grpc
 import time
+import os
 import test_pb2
 import test_pb2_grpc
+
+
+AUCTION_RESULT_TIMEOUT_SECONDS = int(os.getenv("AUCTION_RESULT_TIMEOUT_SECONDS", "3600"))
 
 def returnClientInformation(workload_id : str):
     """
@@ -66,7 +70,7 @@ def submit(workload_id, ip, cpu_model, location, total_price, kW_execution, exec
             }
 
         # Poll until result
-        deadline = time.time() + 90
+        deadline = time.time() + AUCTION_RESULT_TIMEOUT_SECONDS
         while True:
             result = stub.GetAuctionResult(test_pb2.IpAddr(address=ip))
             if result.msg != "Auction still running":

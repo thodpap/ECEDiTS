@@ -3,7 +3,7 @@ BASE_URL="http://localhost:3000"
 
 # 1. Start an auction
 echo "🚀 Starting auction..."
-curl -s -X GET "$BASE_URL/startAuction/workload123?cpu_name=ARM%20Phytium%20D3000%208%20Core%202500%20MHz&time=1000&ip=10.0.0.0"
+curl -s -X GET "$BASE_URL/startAuction/workload123?cpu_name=amd%20ryzen%209&time=1000&ip=10.0.0.0"
 echo -e "\n"
 
 sleep 1

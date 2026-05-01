@@ -1,6 +1,7 @@
 from concurrent import futures
 import grpc
 import logging
+import os
 import test_pb2
 import test_pb2_grpc
 import resources1
@@ -9,6 +10,20 @@ from pymongo import MongoClient
 from datetime import datetime
 import asyncio
 from hfc.fabric import Client
+
+
+AUCTION_DURATION_SECONDS = int(os.getenv("AUCTION_DURATION_SECONDS", "420"))
+CPU_EXPECTED_BIDS = int(os.getenv("CPU_EXPECTED_BIDS", "3"))
+GPU_EXPECTED_BIDS = int(os.getenv("GPU_EXPECTED_BIDS", "2"))
+
+
+def _parse_node_set(env_name: str, default_csv: str) -> set[str]:
+    raw = os.getenv(env_name, default_csv)
+    return {item.strip() for item in raw.split(",") if item.strip()}
+
+
+CPU_FREE_NODES = _parse_node_set("CPU_FREE_NODES", "10.0.0.1,10.0.0.2,10.0.0.3")
+GPU_FREE_NODES = _parse_node_set("GPU_FREE_NODES", "10.0.0.4,10.0.0.5")
 
 
 def decode_resource_tagged_model(raw_model: str):
@@ -182,12 +197,104 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
 
         # Track workload IDs
         self.current_workload_id = None
+        self.auction_timer = None
+
+    def _get_required_nodes_locked(self) -> set[str]:
+        if self.client_workload_type == "gpu":
+            return set(GPU_FREE_NODES)
+        return set(CPU_FREE_NODES)
+
+    def _get_unique_bid_addresses_locked(self) -> set[str]:
+        return {bid.server.address for bid in self.bids}
+
+    def _all_required_bids_received_locked(self) -> bool:
+        required_nodes = self._get_required_nodes_locked()
+        bidder_nodes = self._get_unique_bid_addresses_locked()
+
+        # Preferred mode: exact node coverage from configured free-node sets.
+        if required_nodes:
+            missing_nodes = required_nodes - bidder_nodes
+            if missing_nodes:
+                print(
+                    f"Waiting for remaining {self.client_workload_type.upper()} bids from: "
+                    f"{sorted(missing_nodes)}",
+                    flush=True,
+                )
+                return False
+            return True
+
+        # Fallback mode: count-based if no free-node set configured.
+        expected_bids = GPU_EXPECTED_BIDS if self.client_workload_type == "gpu" else CPU_EXPECTED_BIDS
+        return expected_bids > 0 and len(bidder_nodes) >= expected_bids
+
+    def _finalize_auction_locked(self, ended_early: bool = False) -> None:
+        if not self.auction_active:
+            return
+
+        if self.auction_timer is not None:
+            self.auction_timer.cancel()
+            self.auction_timer = None
+
+        self.auction_active = False
+        self.auction_result = resources1.run_auction(self.bids)
+
+        # Save auction to MongoDB
+        self.bids_collection.insert_one({
+            "workload_id": self.current_workload_id,
+            "created_at": datetime.utcnow(),
+            "initiator_cpu": self.client_cpu,
+            "initiator_resource": self.client_workload_type,
+            "server_ip": self.ip,
+            "initiator_location": self.client_time,
+            "bids": [
+                {
+                    "price": bid.price,
+                    "expected_kW": bid.expected_kW,
+                    "expected_time": bid.expected_time,
+                    "address": bid.server.address,
+                    "timestamp": datetime.utcnow(),
+                    "cpu_model": decode_resource_tagged_model(bid.cpu_model)[1],
+                    "resource_type": decode_resource_tagged_model(bid.cpu_model)[0],
+                    "location": bid.location,
+                }
+                for bid in self.bids
+            ],
+            "auction_result": {
+                "winner": self.auction_result.winner,
+                "bid_price": self.auction_result.bid_price,
+                "final_price": self.auction_result.final_price,
+            },
+        })
+
+        # Insert winner payment to ledger only when a winner exists.
+        if self.auction_result.winner:
+            insert_to_ledger(
+                self.loop,
+                self.cli,
+                self.org1_admin,
+                self.auction_result.winner,
+                self.ip,
+                self.auction_result.final_price,
+            )
+        else:
+            print(f"No winner for {self.current_workload_id}; skipping ledger invoke")
+
+        if ended_early:
+            print(
+                f"Auction ended for {self.current_workload_id} as all free nodes submitted bids.",
+                flush=True,
+            )
+        print(f"Auction ended for {self.current_workload_id} :", self.auction_result)
 
 
     def StartAuction(self, request, context):
         with self.lock:
             if self.auction_active:
                 return test_pb2.Message(contents=f"❌ Auction already running for {self.current_workload_id}")
+
+            if self.auction_timer is not None:
+                self.auction_timer.cancel()
+                self.auction_timer = None
 
             self.current_workload_id = request.workload_id
             self.client_ip = request.ip
@@ -201,6 +308,12 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             print(
                 f"Execution time for client was {self.client_time} on {self.client_workload_type}: {self.client_cpu}"
             )
+            expected_nodes = sorted(self._get_required_nodes_locked())
+            if expected_nodes:
+                print(
+                    f"Expected bidder nodes for {self.current_workload_id}: {expected_nodes}",
+                    flush=True,
+                )
             self.start_auction_timer()
 
             return test_pb2.Message(
@@ -245,56 +358,43 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
         )
 
     def start_auction_timer(self):
-        def end_auction():
+        def schedule_check():
+            self.auction_timer = threading.Timer(AUCTION_DURATION_SECONDS, end_auction_check)
+            self.auction_timer.daemon = True
+            self.auction_timer.start()
+
+        def end_auction_check():
             with self.lock:
-                self.auction_active = False
-                self.auction_result = resources1.run_auction(self.bids)
+                if not self.auction_active:
+                    return
 
-                # Save auction to MongoDB
-                self.bids_collection.insert_one({
-                    "workload_id": self.current_workload_id,
-                    "created_at": datetime.utcnow(),
-                    "initiator_cpu": self.client_cpu,
-                    "initiator_resource": self.client_workload_type,
-                    "server_ip": self.ip,
-                    "initiator_location": self.client_time,
-                    "bids": [
-                        {
-                            "price": bid.price,
-                            "expected_kW": bid.expected_kW,
-                            "expected_time": bid.expected_time,
-                            "address": bid.server.address,
-                            "timestamp": datetime.utcnow(),
-                            "cpu_model": decode_resource_tagged_model(bid.cpu_model)[1],
-                            "resource_type": decode_resource_tagged_model(bid.cpu_model)[0],
-                            "location": bid.location
-                        }
-                        for bid in self.bids
-                    ],
-                    "auction_result": {
-                        "winner": self.auction_result.winner,
-                        "bid_price": self.auction_result.bid_price,
-                        "final_price": self.auction_result.final_price,
-                    }
-                })
-
-                # Insert winner payment to ledger only when a winner exists.
-                if self.auction_result.winner:
-                    insert_to_ledger(
-                        self.loop,
-                        self.cli,
-                        self.org1_admin,
-                        self.auction_result.winner,
-                        self.ip,
-                        self.auction_result.final_price,
+                # Keep waiting until at least one bid exists.
+                if len(self.bids) == 0:
+                    print(
+                        f"No bids yet for {self.current_workload_id}; waiting another {AUCTION_DURATION_SECONDS}s",
+                        flush=True,
                     )
-                else:
-                    print(f"No winner for {self.current_workload_id}; skipping ledger invoke")
+                    schedule_check()
+                    return
 
-                print(f"Auction ended for {self.current_workload_id} :", self.auction_result)
+                # Keep waiting until all free nodes submit bids.
+                if not self._all_required_bids_received_locked():
+                    print(
+                        f"Bids received but not complete for {self.current_workload_id}; "
+                        f"waiting another {AUCTION_DURATION_SECONDS}s",
+                        flush=True,
+                    )
+                    schedule_check()
+                    return
 
-        timer = threading.Timer(30, end_auction)  # 30s for testing
-        timer.start()
+                self._finalize_auction_locked(ended_early=False)
+
+        print(
+            f"Starting auction timer for {self.current_workload_id}: "
+            f"{AUCTION_DURATION_SECONDS}s",
+            flush=True,
+        )
+        schedule_check()
 
     def GetClientCpu(self, request, context):
         tagged_model = f"{self.client_workload_type.upper()}::{self.client_cpu}"
@@ -319,6 +419,10 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
 
             self.bids.append(request)
             print(f"📥 Bid received for {self.current_workload_id}: {request}")
+
+            if self._all_required_bids_received_locked():
+                self._finalize_auction_locked(ended_early=True)
+
             return test_pb2.Message(contents="✅ Bid accepted")
 
 
