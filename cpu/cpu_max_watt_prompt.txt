@@ -1,8 +1,0 @@
-I searched for "{cpu_name}" on Intel ARK.
-The workload we are running will approximately run for {workload_time_estimate} seconds.
-Here are the snippets:
-{results}
-
-Based on this, what is the Base Power (TDP) and Maximum Turbo Power (PL2/MTP)?
-If the workload time is under a a minute consider the MTP, else show the TDP.
-Provide one integer value of the max watt. Do not give any other text or formulation.
