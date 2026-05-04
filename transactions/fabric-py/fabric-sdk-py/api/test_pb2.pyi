@@ -1,9 +1,34 @@
 from google.protobuf.internal import containers as _containers
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import message as _message
-from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Mapping, Optional as _Optional, Union as _Union
+from collections.abc import Iterable as _Iterable, Mapping as _Mapping
+from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
+
+class Empty(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class ClusterList(_message.Message):
+    __slots__ = ("clusters",)
+    CLUSTERS_FIELD_NUMBER: _ClassVar[int]
+    clusters: _containers.RepeatedCompositeFieldContainer[ClusterInfo]
+    def __init__(self, clusters: _Optional[_Iterable[_Union[ClusterInfo, _Mapping]]] = ...) -> None: ...
+
+class ClusterInfo(_message.Message):
+    __slots__ = ("cluster_id", "cluster_type", "orchestrator_ip", "port", "status")
+    CLUSTER_ID_FIELD_NUMBER: _ClassVar[int]
+    CLUSTER_TYPE_FIELD_NUMBER: _ClassVar[int]
+    ORCHESTRATOR_IP_FIELD_NUMBER: _ClassVar[int]
+    PORT_FIELD_NUMBER: _ClassVar[int]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
+    cluster_id: str
+    cluster_type: str
+    orchestrator_ip: str
+    port: int
+    status: str
+    def __init__(self, cluster_id: _Optional[str] = ..., cluster_type: _Optional[str] = ..., orchestrator_ip: _Optional[str] = ..., port: _Optional[int] = ..., status: _Optional[str] = ...) -> None: ...
 
 class AuctionRequest(_message.Message):
     __slots__ = ("workload_id", "cpu_name", "time", "ip")
@@ -18,12 +43,14 @@ class AuctionRequest(_message.Message):
     def __init__(self, workload_id: _Optional[str] = ..., cpu_name: _Optional[str] = ..., time: _Optional[str] = ..., ip: _Optional[str] = ...) -> None: ...
 
 class CpuInfo(_message.Message):
-    __slots__ = ("cpu", "time")
+    __slots__ = ("cpu", "time", "remaining_seconds")
     CPU_FIELD_NUMBER: _ClassVar[int]
     TIME_FIELD_NUMBER: _ClassVar[int]
+    REMAINING_SECONDS_FIELD_NUMBER: _ClassVar[int]
     cpu: str
     time: str
-    def __init__(self, cpu: _Optional[str] = ..., time: _Optional[str] = ...) -> None: ...
+    remaining_seconds: int
+    def __init__(self, cpu: _Optional[str] = ..., time: _Optional[str] = ..., remaining_seconds: _Optional[int] = ...) -> None: ...
 
 class AuctionResult(_message.Message):
     __slots__ = ("winner", "bid_price", "final_price", "msg")

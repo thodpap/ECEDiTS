@@ -1,0 +1,132 @@
+version: '3.8'
+
+services:
+  local_orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile.orchestrator
+    container_name: gpu_local_orchestrator
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    ports:
+      - "8020:8000"
+      - "3308:3306"
+    volumes:
+      - ./gpu_db_data:/var/lib/mysql
+      - ollama_storage:/root/.ollama
+    environment:
+      - CLUSTER_TYPE=GPU
+      - ORCHESTRATOR_URL=http://global_orchestrator:3000
+      - WORKER_HOSTS=http://gpu_worker_1:8002,http://gpu_worker_2:8002,http://gpu_worker_3:8002,http://gpu_worker_4:8002
+      - OLLAMA_HOST=http://127.0.0.1:11434
+      - OLLAMA_MODEL=ministral-3:3b
+    networks:
+      - ecedits_network
+
+  worker_1:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: gpu_worker_1
+    depends_on:
+      - local_orchestrator
+    ports:
+      - "8002:8002"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      - ORCHESTRATOR_URL=http://global_orchestrator:3000
+      - LOCAL_ORCHESTRATOR_URL=http://gpu_local_orchestrator:8000
+      - GPU_MODEL=NVIDIA GeForce RTX 3050 mobile
+      - LOCATION=Athens
+      - WORKER_PORT=8002
+    networks:
+      - ecedits_network
+
+  worker_2:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: gpu_worker_2
+    depends_on:
+      - local_orchestrator
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      - ORCHESTRATOR_URL=http://global_orchestrator:3000
+      - LOCAL_ORCHESTRATOR_URL=http://gpu_local_orchestrator:8000
+      - GPU_MODEL=NVIDIA GeForce RTX 3060
+      - LOCATION=Berlin
+      - WORKER_PORT=8002
+    networks:
+      - ecedits_network
+
+  worker_3:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: gpu_worker_3
+    depends_on:
+      - local_orchestrator
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      - ORCHESTRATOR_URL=http://global_orchestrator:3000
+      - LOCAL_ORCHESTRATOR_URL=http://gpu_local_orchestrator:8000
+      - GPU_MODEL=NVIDIA GeForce RTX 3070
+      - LOCATION=London
+      - WORKER_PORT=8002
+    networks:
+      - ecedits_network
+
+  worker_4:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: gpu_worker_4
+    depends_on:
+      - local_orchestrator
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      - ORCHESTRATOR_URL=http://global_orchestrator:3000
+      - LOCAL_ORCHESTRATOR_URL=http://gpu_local_orchestrator:8000
+      - GPU_MODEL=NVIDIA GeForce RTX 3080
+      - LOCATION=Paris
+      - WORKER_PORT=8002
+    networks:
+      - ecedits_network
+
+networks:
+  ecedits_network:
+    external: true
+
+volumes:
+  ollama_storage:

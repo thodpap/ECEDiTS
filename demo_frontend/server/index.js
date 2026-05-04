@@ -1,0 +1,212 @@
+const express = require('express');
+const axios = require('axios');
+const cors = require('cors');
+const morgan = require('morgan');
+const mysql = require('mysql2/promise');
+
+const app = express();
+const PORT = process.env.PORT || 4000;
+
+const GLOBAL_ORCHESTRATOR_URL = process.env.GLOBAL_ORCHESTRATOR_URL || 'http://localhost:3000';
+
+// Database Configs (Ports exposed via docker-compose)
+const dbConfigs = {
+  global: { host: 'localhost', port: 3306, user: 'root', password: '', database: 'auctionDB' },
+  cpu: { host: 'localhost', port: 3307, user: 'root', password: '', database: 'localOrchestratorDB' },
+  gpu: { host: 'localhost', port: 3308, user: 'root', password: '', database: 'localOrchestratorDB' }
+};
+
+app.use(cors());
+app.use(morgan('dev'));
+app.use(express.json());
+
+// Helper to query DBs safely
+async function queryDB(config, sql, params = []) {
+  try {
+    const connection = await mysql.createConnection(config);
+    const [rows] = await connection.execute(sql, params);
+    await connection.end();
+    return rows;
+  } catch (err) {
+    console.error(`DB Error (${config.port}):`, err.message);
+    return [];
+  }
+}
+
+// 1. System Health & Status
+app.get('/api/system-status', async (req, res) => {
+  const status = {
+    globalOrchestrator: 'DOWN',
+    blockchain: 'UNKNOWN',
+    cpuCluster: 'DOWN',
+    gpuCluster: 'DOWN',
+    timestamp: new Date()
+  };
+
+  try {
+    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/clusters`, { timeout: 2000 });
+    const clusters = response.data;
+    status.globalOrchestrator = 'UP';
+    status.blockchain = 'UP';
+
+    clusters.forEach(c => {
+        if (c.cluster_type === 'cpu' && c.status === 'UP') status.cpuCluster = 'UP';
+        if (c.cluster_type === 'gpu' && c.status === 'UP') status.gpuCluster = 'UP';
+    });
+  } catch (e) {
+    console.error("Status Check Error:", e.message);
+  }
+
+  res.json(status);
+});
+
+// 2. Real Auction Data (Proxy from GO)
+app.get('/api/auctions', async (req, res) => {
+  try {
+    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/auctions`);
+    res.json(response.data);
+  } catch (error) {
+    res.json([]);
+  }
+});
+
+// 3. Real Bids for a Workload (Proxy from GO)
+app.get('/api/bids/:workload_id', async (req, res) => {
+  try {
+    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/bids/${req.params.workload_id}`);
+    res.json(response.data);
+  } catch (error) {
+    res.json([]);
+  }
+});
+
+// 4. Real Telemetry (Aggregated from GO)
+app.get('/api/telemetry', async (req, res) => {
+  try {
+    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/telemetry`);
+    const allTelemetry = response.data;
+    
+    const cpuMetrics = allTelemetry.filter(t => t.cluster_type === 'cpu').slice(0, 20);
+    const gpuMetrics = allTelemetry.filter(t => t.cluster_type === 'gpu').slice(0, 20);
+
+    res.json({
+        cpu: cpuMetrics.reverse(),
+        gpu: gpuMetrics.reverse()
+    });
+  } catch (error) {
+    res.json({ cpu: [], gpu: [] });
+  }
+});
+
+// 5. Blockchain Balances (Direct Proxy)
+app.get('/api/balances', async (req, res) => {
+  try {
+    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/getBalances`);
+    res.json({ raw: response.data });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch balances', details: error.message });
+  }
+});
+
+// 6. Registered Clusters (Dynamic discovery from GO)
+app.get('/api/clusters', async (req, res) => {
+  try {
+    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/clusters`);
+    res.json(response.data);
+  } catch (error) {
+    res.json([]);
+  }
+});
+
+// 6.0 Orchestrator Logs
+app.get('/api/logs', async (req, res) => {
+  try {
+    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/logs`);
+    res.json(response.data);
+  } catch (error) {
+    res.json([]);
+  }
+});
+
+// 6.0.1 Cluster Evaluations (Proxy from GO)
+app.get('/api/evaluations', async (req, res) => {
+  try {
+    const { workload_id } = req.query;
+    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/evaluations`, {
+      params: { workload_id }
+    });
+    res.json(response.data);
+  } catch (error) {
+    res.json([]);
+  }
+});
+
+// 6.0.2 Generic DB Explorer (Direct DB Access)
+app.get('/api/explorer/:db/:table', async (req, res) => {
+  const { db, table } = req.params;
+  const config = dbConfigs[db];
+  if (!config) return res.status(404).json({ error: 'Database source not found' });
+
+  // Whitelist to prevent arbitrary SQL
+  const allowedTables = [
+    'auctions', 'bids', 'orchestrator_logs', 'evaluations', 'registered_clusters', 'global_telemetry',
+    'task_logs', 'workload_averages', 'workload_metrics_history'
+  ];
+  
+  if (!allowedTables.includes(table)) {
+    return res.status(403).json({ error: 'Table access not allowed' });
+  }
+
+  try {
+    const rows = await queryDB(config, `SELECT * FROM ${table} ORDER BY 1 DESC LIMIT 100`);
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: 'DB Query failed', details: err.message });
+  }
+});
+
+// 6.1 Workers for a Cluster (Proxy from GO)
+app.get('/api/clusters/:cluster_id/workers', async (req, res) => {
+  try {
+    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/clusters/${req.params.cluster_id}/workers`);
+    res.json(response.data);
+  } catch (error) {
+    res.json([]);
+  }
+});
+
+// 6.2 Start Auction (Proxy to GO)
+app.get('/api/start-auction', async (req, res) => {
+  try {
+    const { workload_id, cpu_name, time, ip, workload_type } = req.query;
+    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/startAuction/${workload_id}`, {
+      params: { cpu_name, time, ip, workload_type }
+    });
+    res.json(response.data);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to start auction', details: error.response?.data || error.message });
+  }
+});
+
+// 7. Unified "Everything" Dashboard Data
+app.get('/api/dashboard-summary', async (req, res) => {
+  const [auctions, telemetry, status] = await Promise.all([
+    axios.get(`http://localhost:${PORT}/api/auctions?limit=5`).then(r => r.data).catch(() => []),
+    axios.get(`http://localhost:${PORT}/api/telemetry`).then(r => r.data).catch(() => ({ cpu: [], gpu: [] })),
+    axios.get(`http://localhost:${PORT}/api/system-status`).then(r => r.data).catch(() => ({}))
+  ]);
+
+  res.json({
+    latestAuctions: auctions,
+    liveMetrics: {
+        cpu: telemetry.cpu[telemetry.cpu.length - 1] || null,
+        gpu: telemetry.gpu[telemetry.gpu.length - 1] || null
+    },
+    status
+  });
+});
+
+app.listen(PORT, () => {
+  console.log(`🚀 API Gate (Aggregator) running on port ${PORT}`);
+  console.log(`🔗 Connected to Global DB (3306), CPU DB (3307), GPU DB (3308)`);
+});

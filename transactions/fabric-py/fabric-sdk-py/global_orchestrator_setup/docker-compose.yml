@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  orchestrator:
+    build: .
+    container_name: global_orchestrator
+    ports:
+      - "50051:50051"
+      - "3000:3000"
+      - "3306:3306"
+    volumes:
+      - ./global_db_data:/var/lib/mysql
+    environment:
+      - AUCTION_DURATION_SECONDS=45
+      - CLUSTER_IPS=172.22.0.11:cpu,172.22.0.12:cpu,172.22.0.9:gpu,172.22.0.8:gpu
+    networks:
+      - ecedits_network
+
+networks:
+  ecedits_network:
+    external: true

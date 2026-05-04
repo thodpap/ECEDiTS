@@ -1,0 +1,40 @@
+FROM nvidia/cuda:12.4.1-runtime-ubuntu22.04
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    python3 \
+    python3-pip \
+    python3-dev \
+    build-essential \
+    libssl-dev \
+    libffi-dev \
+    mariadb-server \
+    procps \
+    curl \
+    zstd \
+    && curl -fsSL https://ollama.com/install.sh | sh \
+    && rm -rf /var/lib/apt/lists/*
+
+# Pre-install Ollama model during build
+ENV OLLAMA_HOST=0.0.0.0:11434
+RUN (ollama serve > /tmp/ollama.log 2>&1 &) \
+    && sleep 5 \
+    && ollama pull ministral-3:3b \
+    && pkill ollama
+
+# Copy requirements and install
+COPY requirements.txt .
+RUN pip3 install --no-cache-dir -r requirements.txt
+
+# Copy all files (needed for find_price.py, models, benchmarks)
+COPY . .
+
+# Ensure start script is executable
+RUN chmod +x start_orchestrator.sh
+
+# Expose port for local orchestrator API
+EXPOSE 8000
+
+CMD ["./start_orchestrator.sh"]

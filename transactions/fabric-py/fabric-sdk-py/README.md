@@ -71,6 +71,17 @@ Make sure you have `grpcio-tools` installed (`pip install grpcio-tools`)
 $ make proto
 ```
 
+## Decentralized Architecture (ECEDiTS)
+
+The ECEDiTS project has introduced a new modular, decentralized architecture for resource orchestration and workload bidding. The following setups are available:
+
+- [Global Orchestrator](./global_orchestrator_setup/README.md): Central marketplace and blockchain coordinator.
+- [CPU Cluster Setup](./cpu_cluster_setup/README.md): Simulated CPU datacenter with local orchestration and advanced monitoring.
+- [GPU Cluster Setup](./gpu_cluster_setup/README.md): Simulated GPU datacenter with hardware telemetry.
+- [Blockchain Network](./blockchain_network_setup/README.md): Infrastructure layer for Hyperledger Fabric.
+
+Each directory contains a self-contained `docker-compose.yml` for rapid deployment.
+
 ## Change Logs
 See [Change Log](CHANGELOG.md) for the commit logs. Run `make changelog` to update the changelog before new release.
 

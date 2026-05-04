@@ -1,0 +1,9 @@
+gpu_db_data/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.git/
+.gitignore

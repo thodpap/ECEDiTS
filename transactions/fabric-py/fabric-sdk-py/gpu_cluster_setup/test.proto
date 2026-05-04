@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "io.grpc.examples.firstApi";
+option java_outer_classname = "FirstApiProto";
+option objc_class_prefix = "API";
+
+package firstApi;
+
+service firstApi {
+
+    // A simple RPC
+    rpc GetTransaction(WalletAddr) returns (Transaction) {}
+
+    // Response streaming RPC
+    rpc ListTransactions(WalletAddr) returns (stream Transaction) {}
+
+    rpc receiveBid(Bid) returns (Message) {}
+
+    rpc GetAuctionResult(IpAddr) returns (AuctionResult) {}
+
+    rpc GetWorkloadHistory(WorkloadRequest) returns (WorkloadHistory);
+
+    rpc StartAuction (AuctionRequest) returns (Message);
+
+    rpc GetClientCpu(WorkloadRequest) returns (CpuInfo) {}
+
+    rpc RegisterCluster(ClusterInfo) returns (Message) {}
+
+    rpc ListClusters(Empty) returns (ClusterList) {}
+}
+
+message Empty {}
+
+message ClusterList {
+  repeated ClusterInfo clusters = 1;
+}
+
+message ClusterInfo {
+  string cluster_id = 1;
+  string cluster_type = 2; // "cpu" or "gpu"
+  string orchestrator_ip = 3;
+  int32 port = 4;
+  string status = 5; // "UP", "DOWN", "UNKNOWN"
+}
+
+message AuctionRequest {
+  string workload_id = 1;
+  string cpu_name = 2;
+  string time = 3;
+  string ip = 4;
+}
+
+message CpuInfo {
+  string cpu = 1;
+  string time = 2;
+}
+
+message AuctionResult {
+    string winner = 1;
+    float bid_price = 2;
+    float final_price = 3;
+    string msg = 4;
+}
+
+
+message Message {
+    string contents = 1;
+}
+
+// How we will represent wallet addresses
+message WalletAddr {
+    string addr = 1;
+}
+
+// How we will note transactions
+message Transaction {
+    // Will change to double or something similar
+    int32 amount = 1;
+
+    // The sender address
+    WalletAddr senderAddr = 2;
+
+    // The recepient address
+    WalletAddr recepientAddr = 3;
+}
+
+message IpAddr {
+    string address = 1;
+}
+
+message Bid {
+  float price = 1;
+  float expected_kW = 2;
+  float expected_time = 3;
+  IpAddr server = 4;
+  string workload_id = 5;
+  string cpu_model = 6;
+  string location = 7;
+}
+
+
+message WorkloadRequest {
+  string workload_id = 1;
+}
+
+message BidEntry {
+  float price = 1;
+  float expected_kW = 2;
+  float expected_time = 3;
+  string address = 4;
+  string timestamp = 5;
+  string cpu = 6;
+  string location = 7;
+}
+
+message WorkloadHistory {
+  string workload_id = 1;
+  string initiator_cpu = 2;
+  string server_ip = 3;
+  string initiator_location = 4;
+  repeated BidEntry bids = 5;
+  string winner = 6;
+  float bid_price = 7;
+  float final_price = 8;
+}

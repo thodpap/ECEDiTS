@@ -7,10 +7,8 @@ from pathlib import Path
 
 
 SOURCE_PAGES = {
-    "desktop_cpu_nanoreview.html": "https://nanoreview.net/en/cpu-list/desktop-chips-rating",
     "desktop_gpu_nanoreview.html": "https://nanoreview.net/en/gpu-list/desktop-graphics-rating",
-    "laptop_gpu_nanoreview.html": "https://nanoreview.net/en/gpu-list/laptop-graphics-rating",
-    "laptop_processors_nanoreview.html": "https://nanoreview.net/en/cpu-list/laptop-chips-rating",
+    "laptop_gpu_nanoreview.html": "https://nanoreview.net/en/gpu-list/laptop-graphics-rating"
 }
 
 

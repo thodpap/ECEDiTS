@@ -1,0 +1,104 @@
+version: '3.8'
+
+services:
+  local_orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile.orchestrator
+    container_name: cpu_local_orchestrator
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    ports:
+      - "8010:8000"
+      - "3307:3306"
+    volumes:
+      - ./cpu_db_data:/var/lib/mysql
+      - ollama_storage:/root/.ollama
+    environment:
+      - CLUSTER_TYPE=CPU
+      - ORCHESTRATOR_URL=http://global_orchestrator:3000
+      - WORKER_HOSTS=http://cpu_worker_1:8001,http://cpu_worker_2:8001,http://cpu_worker_3:8001,http://cpu_worker_4:8001
+      - OLLAMA_HOST=http://127.0.0.1:11434
+      - OLLAMA_MODEL=ministral-3:3b
+    networks:
+      - ecedits_network
+
+  worker_1:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: cpu_worker_1
+    depends_on:
+      - local_orchestrator
+    ports:
+      - "8001:8001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - ORCHESTRATOR_URL=http://global_orchestrator:3000
+      - LOCAL_ORCHESTRATOR_URL=http://cpu_local_orchestrator:8000
+      - CPU_MODEL=Intel Core i5-12400
+      - LOCATION=Athens
+      - WORKER_PORT=8001
+    networks:
+      - ecedits_network
+
+  worker_2:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: cpu_worker_2
+    depends_on:
+      - local_orchestrator
+    environment:
+      - ORCHESTRATOR_URL=http://global_orchestrator:3000
+      - LOCAL_ORCHESTRATOR_URL=http://cpu_local_orchestrator:8000
+      - CPU_MODEL=AMD Ryzen 7 5800X
+      - LOCATION=Berlin
+      - WORKER_PORT=8001
+    networks:
+      - ecedits_network
+
+  worker_3:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: cpu_worker_3
+    depends_on:
+      - local_orchestrator
+    environment:
+      - ORCHESTRATOR_URL=http://global_orchestrator:3000
+      - LOCAL_ORCHESTRATOR_URL=http://cpu_local_orchestrator:8000
+      - CPU_MODEL=Intel Core i9-12900K
+      - LOCATION=London
+      - WORKER_PORT=8001
+    networks:
+      - ecedits_network
+
+  worker_4:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: cpu_worker_4
+    depends_on:
+      - local_orchestrator
+    environment:
+      - ORCHESTRATOR_URL=http://global_orchestrator:3000
+      - LOCAL_ORCHESTRATOR_URL=http://cpu_local_orchestrator:8000
+      - CPU_MODEL=AMD Ryzen 9 5950X
+      - LOCATION=Paris
+      - WORKER_PORT=8001
+    networks:
+      - ecedits_network
+
+networks:
+  ecedits_network:
+    external: true
+
+volumes:
+  ollama_storage:

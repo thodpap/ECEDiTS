@@ -12,7 +12,7 @@ import asyncio
 from hfc.fabric import Client
 
 
-AUCTION_DURATION_SECONDS = int(os.getenv("AUCTION_DURATION_SECONDS", "420"))
+AUCTION_DURATION_SECONDS = int(os.getenv("AUCTION_DURATION_SECONDS", "45"))
 CPU_EXPECTED_BIDS = int(os.getenv("CPU_EXPECTED_BIDS", "3"))
 GPU_EXPECTED_BIDS = int(os.getenv("GPU_EXPECTED_BIDS", "2"))
 

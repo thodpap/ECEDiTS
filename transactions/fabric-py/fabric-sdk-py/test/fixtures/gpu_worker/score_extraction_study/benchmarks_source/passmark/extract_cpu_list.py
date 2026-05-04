@@ -8,7 +8,7 @@ import requests
 BASE_DIR = Path(__file__).resolve().parent
 HTML_FILE = BASE_DIR / "cpu_list.html"
 CSV_FILE = BASE_DIR / "cpu_benchmark_list.csv"
-SOURCE_URL = "https://www.cpubenchmark.net/cpu_list.php"
+SOURCE_URL = "https://www.cpubenchmark.net/cpu-list/all"
 
 TABLE_RE = re.compile(
     r'<table[^>]*\bid=["\']cputable["\'][^>]*>(.*?)</table>',
