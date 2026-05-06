@@ -31,20 +31,28 @@ def run_auction(bids: list):
             msg="No bids received",
         )
 
-    # Sort bids by price ascending
-    sorted_bids = sorted(bids, key=lambda b: b.price, reverse=False)
+    # 1. Sort bids by price (lowest to highest)
+    # Python's sort is stable, ensuring a deterministic winner in case of ties.
+    sorted_bids = sorted(bids, key=lambda b: b.price)
 
-    # Winner is lowest bidder
+    # 2. Select exactly one winner (the lowest bidder)
     winner = sorted_bids[0]
 
-    # Price to pay = second lowest bid (or their own if only one bidder)
-    final_price = sorted_bids[1].price if len(sorted_bids) > 1 else winner.price
+    # 3. Determine final price
+    # If there is only one bidder, use their own bid price (especially for GPU clusters).
+    if len(sorted_bids) == 1:
+        final_price = winner.price
+        msg = f"Single bidder auction. Winner is {winner.server.address} with bid {winner.price}, pays their own bid {final_price}."
+    else:
+        # Vickrey Auction: Winner pays the price of the second-best (second-lowest) bid.
+        final_price = sorted_bids[1].price
+        msg = f"Competitive auction. Winner is {winner.server.address} with bid {winner.price}, pays second-best price {final_price}."
 
     return test_pb2.AuctionResult(
         winner=winner.server.address,
         bid_price=winner.price,
         final_price=final_price,
-        msg=f"Winner is {winner.server.address} with bid {winner.price}, pays {final_price}")
+        msg=msg)
 
 
 

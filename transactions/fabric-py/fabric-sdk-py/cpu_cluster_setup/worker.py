@@ -78,14 +78,21 @@ def execute_workload(w_id):
 
     start = time.time()
     client = docker.from_env()
-    image_name = "pkrimitsas/knapsack-solver:latest"
+    image_name = os.getenv("WORKLOAD_IMAGE", "pkrimitsas/knapsack-solver:latest")
     
     print(f"[{socket.gethostname()}] Running workload container: {image_name}", flush=True)
     try:
-        client.images.pull(image_name)
+        try:
+            client.images.get(image_name)
+        except Exception:
+            print(f"Local image '{image_name}' not found. Pulling...", flush=True)
+            client.images.pull(image_name)
+
         container = client.containers.run(image_name, detach=True, remove=True)
         for line in container.logs(stream=True):
             print(line.decode().strip(), flush=True)
+        
+        container.wait()
     except Exception as e:
         print(f"Error running container: {e}")
 

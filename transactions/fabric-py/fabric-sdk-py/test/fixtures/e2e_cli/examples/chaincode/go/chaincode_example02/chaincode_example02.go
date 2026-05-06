@@ -16,12 +16,6 @@ limitations under the License.
 
 package main
 
-//WARNING - this chaincode's ID is hard-coded in chaincode_example04 to illustrate one way of
-//calling chaincode from a chaincode. If this example is modified, chaincode_example04.go has
-//to be modified as well with the new ID of chaincode_example02.
-//chaincode_example05 show's how chaincode ID can be passed in as a parameter instead of
-//hard-coding.
-
 import (
 	"fmt"
 	"strconv"
@@ -37,36 +31,22 @@ type SimpleChaincode struct {
 func (t *SimpleChaincode) Init(stub shim.ChaincodeStubInterface) pb.Response {
 	fmt.Println("ex02 Init")
 	_, args := stub.GetFunctionAndParameters()
-	var A, B string    // Entities
-	var Aval, Bval int // Asset holdings
-	var err error
-
-	if len(args) != 4 {
-		return shim.Error("Incorrect number of arguments. Expecting 4")
+	
+	if len(args)%2 != 0 {
+		return shim.Error("Incorrect argument numbers. Expecting pairs of (ID, Value)")
 	}
 
-	// Initialize the chaincode
-	A = args[0]
-	Aval, err = strconv.Atoi(args[1])
-	if err != nil {
-		return shim.Error("Expecting integer value for asset holding")
-	}
-	B = args[2]
-	Bval, err = strconv.Atoi(args[3])
-	if err != nil {
-		return shim.Error("Expecting integer value for asset holding")
-	}
-	fmt.Printf("Aval = %d, Bval = %d\n", Aval, Bval)
-
-	// Write the state to the ledger
-	err = stub.PutState(A, []byte(strconv.Itoa(Aval)))
-	if err != nil {
-		return shim.Error(err.Error())
-	}
-
-	err = stub.PutState(B, []byte(strconv.Itoa(Bval)))
-	if err != nil {
-		return shim.Error(err.Error())
+	for i := 0; i < len(args); i += 2 {
+		id := args[i]
+		val, err := strconv.Atoi(args[i+1])
+		if err != nil {
+			return shim.Error(fmt.Sprintf("Expecting integer value for %s", id))
+		}
+		err = stub.PutState(id, []byte(strconv.Itoa(val)))
+		if err != nil {
+			return shim.Error(err.Error())
+		}
+		fmt.Printf("Initialized %s with %d\n", id, val)
 	}
 
 	return shim.Success(nil)
@@ -84,9 +64,137 @@ func (t *SimpleChaincode) Invoke(stub shim.ChaincodeStubInterface) pb.Response {
 	} else if function == "query" {
 		// the old "Query" is now implemtned in invoke
 		return t.query(stub, args)
+	} else if function == "recordBid" {
+		// Records a bid for a workload
+		return t.recordBid(stub, args)
+	} else if function == "publishWorkload" {
+		// Publishes a workload to the ledger
+		return t.publishWorkload(stub, args)
+	} else if function == "getBids" {
+		// Returns all bids for a workload
+		return t.getBids(stub, args)
+	} else if function == "getWorkload" {
+		// Returns workload details
+		return t.getWorkload(stub, args)
+	} else if function == "createAccount" {
+		// Creates a new account with an initial balance
+		return t.createAccount(stub, args)
 	}
 
-	return shim.Error("Invalid invoke function name. Expecting \"invoke\" \"delete\" \"query\"")
+	return shim.Error("Invalid invoke function name. Expecting \"invoke\" \"delete\" \"query\" \"recordBid\" \"publishWorkload\" \"getBids\" \"getWorkload\" \"createAccount\"")
+}
+
+// createAccount creates a new account: account_id, initial_balance
+func (t *SimpleChaincode) createAccount(stub shim.ChaincodeStubInterface, args []string) pb.Response {
+	if len(args) != 2 {
+		return shim.Error("Incorrect number of arguments. Expecting 2 (account_id, initial_balance)")
+	}
+
+	id := args[0]
+	val, err := strconv.Atoi(args[1])
+	if err != nil {
+		return shim.Error("Expecting integer value for initial balance")
+	}
+
+	err = stub.PutState(id, []byte(strconv.Itoa(val)))
+	if err != nil {
+		return shim.Error(err.Error())
+	}
+
+	fmt.Printf("✅ Created account %s with %d\n", id, val)
+	return shim.Success(nil)
+}
+
+// getWorkload returns workload details: type|cpu_name|time
+func (t *SimpleChaincode) getWorkload(stub shim.ChaincodeStubInterface, args []string) pb.Response {
+	if len(args) != 1 {
+		return shim.Error("Incorrect number of arguments. Expecting 1 (workload_id)")
+	}
+	val, err := stub.GetState("WORKLOAD_" + args[0])
+	if err != nil {
+		return shim.Error("Failed to get workload")
+	}
+	return shim.Success(val)
+}
+
+// getBids returns all bids for a workload as a JSON array string
+// Format: [{"bidder": "...", "price": "..."}, ...]
+func (t *SimpleChaincode) getBids(stub shim.ChaincodeStubInterface, args []string) pb.Response {
+	if len(args) != 1 {
+		return shim.Error("Incorrect number of arguments. Expecting 1 (workload_id)")
+	}
+
+	workloadID := args[0]
+	startKey := fmt.Sprintf("BID_%s_", workloadID)
+	endKey := fmt.Sprintf("BID_%s_~", workloadID)
+
+	resultsIterator, err := stub.GetStateByRange(startKey, endKey)
+	if err != nil {
+		return shim.Error(err.Error())
+	}
+	defer resultsIterator.Close()
+
+	var buffer string
+	buffer = "["
+	bArrayMemberAlreadyWritten := false
+	for resultsIterator.HasNext() {
+		queryResponse, err := resultsIterator.Next()
+		if err != nil {
+			return shim.Error(err.Error())
+		}
+		if bArrayMemberAlreadyWritten == true {
+			buffer += ","
+		}
+		// queryResponse.Key is "BID_workloadID_bidderIP"
+		// Extract bidderIP
+		bidderIP := queryResponse.Key[len(startKey):]
+		buffer += fmt.Sprintf("{\"bidder\": \"%s\", \"price\": \"%s\"}", bidderIP, string(queryResponse.Value))
+		bArrayMemberAlreadyWritten = true
+	}
+	buffer += "]"
+
+	return shim.Success([]byte(buffer))
+}
+
+// publishWorkload stores workload details in the ledger: workload_id, type, cpu_name, time
+func (t *SimpleChaincode) publishWorkload(stub shim.ChaincodeStubInterface, args []string) pb.Response {
+	if len(args) != 4 {
+		return shim.Error("Incorrect number of arguments. Expecting 4 (workload_id, workload_type, cpu_name, time)")
+	}
+
+	workloadID := args[0]
+	// Join details with a separator for easy parsing
+	details := fmt.Sprintf("%s|%s|%s", args[1], args[2], args[3])
+
+	err := stub.PutState("WORKLOAD_"+workloadID, []byte(details))
+	if err != nil {
+		return shim.Error("Failed to publish workload on ledger")
+	}
+
+	fmt.Printf("✅ Published workload: %s (Details: %s)\n", workloadID, details)
+	return shim.Success(nil)
+}
+
+// recordBid stores a bid in the ledger: workload_id, bidder_ip, price
+func (t *SimpleChaincode) recordBid(stub shim.ChaincodeStubInterface, args []string) pb.Response {
+	if len(args) != 3 {
+		return shim.Error("Incorrect number of arguments. Expecting 3 (workload_id, bidder_ip, price)")
+	}
+
+	workloadID := args[0]
+	bidderIP := args[1]
+	price := args[2]
+
+	// Create a unique key for the bid
+	bidKey := fmt.Sprintf("BID_%s_%s", workloadID, bidderIP)
+
+	err := stub.PutState(bidKey, []byte(price))
+	if err != nil {
+		return shim.Error("Failed to record bid on ledger")
+	}
+
+	fmt.Printf("✅ Recorded bid: %s from %s for %s\n", price, bidderIP, workloadID)
+	return shim.Success(nil)
 }
 
 // Transaction makes payment of X units from A to B
@@ -143,7 +251,8 @@ func (t *SimpleChaincode) invoke(stub shim.ChaincodeStubInterface, args []string
 		return shim.Error(err.Error())
 	}
 
-	return shim.Success(nil)
+	payloadAsBytes := []byte(strconv.Itoa(Bval))
+	return shim.Success(payloadAsBytes)
 }
 
 // Deletes an entity from state
@@ -188,6 +297,7 @@ func (t *SimpleChaincode) query(stub shim.ChaincodeStubInterface, args []string)
 
 	jsonResp := "{\"Name\":\"" + A + "\",\"Amount\":\"" + string(Avalbytes) + "\"}"
 	fmt.Printf("Query Response:%s\n", jsonResp)
+
 	return shim.Success(Avalbytes)
 }
 

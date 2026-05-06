@@ -15,9 +15,8 @@ services:
               capabilities: [gpu]
     ports:
       - "8010:8000"
-      - "3307:3306"
     volumes:
-      - ./cpu_db_data:/var/lib/mysql
+      - ./cpu_db_data:/app/db_data
       - ollama_storage:/root/.ollama
     environment:
       - CLUSTER_TYPE=CPU

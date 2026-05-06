@@ -214,7 +214,14 @@ def _resolve_with_terminal_program(model_name: str) -> float:
 
 
 def find_reference_score(model_name: str)  -> float:
-    return _resolve_with_terminal_program(model_name)
+    # Sanitize model name: strip prefixes if present
+    sanitized_name = model_name
+    if sanitized_name.startswith("GPU::"):
+        sanitized_name = sanitized_name.replace("GPU::", "", 1)
+    elif sanitized_name.startswith("CPU::"):
+        sanitized_name = sanitized_name.replace("CPU::", "", 1)
+        
+    return _resolve_with_terminal_program(sanitized_name)
 
 
 def find_kWH(location: str):

@@ -6,7 +6,7 @@ import test_pb2
 import test_pb2_grpc
 import resources1
 import threading
-import mysql.connector
+import csv_db as mysql
 import requests
 import time
 from datetime import datetime
@@ -15,6 +15,9 @@ from hfc.fabric import Client
 
 
 AUCTION_DURATION_SECONDS = int(os.getenv("AUCTION_DURATION_SECONDS", "45"))
+
+# No longer using DB_CONFIG for MySQL
+DB_DIR = os.getenv("DB_DIR", "./db_data")
 
 
 def decode_resource_tagged_model(raw_model: str):
@@ -68,72 +71,36 @@ def initiate_fabric(loop):
                    requestor=org1_admin,
                    peers=['peer0.org1.example.com',
                           'peer1.org1.example.com'],
-                   cc_path='github.com/example_cc',
-                   cc_name='example_cc',
+                   cc_path='github.com/ecerp_audit_cc',
+                   cc_name='ecerp_audit_cc',
                    cc_version='v1.0'
                    ))
-        print("✅ Chaincode 'example_cc' installed.")
+        print("✅ Chaincode 'ecerp_audit_cc' installed.")
     except Exception as e:
         print(f"ℹ️ Chaincode install info: {e}")
     
-    # TODO : remove this in future, is for sample balances
-    args = ['10.0.0.0', '9000', 
-            '10.0.0.1', '9000']
+    # Prepare all initial participant balances (10.0.0.0 to 10.0.0.13)
+    init_args = []
+    for i in range(0, 14):
+        init_args.append(f"10.0.0.{i}")
+        init_args.append("10000")
         
     try:
         response = loop.run_until_complete(cli.chaincode_instantiate(
             requestor=org1_admin,
             channel_name='businesschannel',
             peers=['peer0.org1.example.com'],
-            args=args,
-            cc_name='example_cc',
+            args=init_args,
+            cc_name='ecerp_audit_cc',
             cc_version='v1.0',
-            collections_config=None,  # optional
-            transient_map=None,       # optional
-            wait_for_event=True       # optional
-        ))
-        print("✅ Chaincode 'example_cc' instantiated.")
-    except Exception as e:
-        print(f"ℹ️ Chaincode instantiate info: {e}")
-
-    
-    # Prepare IP/balance pairs
-    all_args = []
-    for i in range(0, 13):
-        all_args.append(f"10.0.0.{i}")
-        all_args.append("9000")  # balance
-
-    version = "v2.0"
-    # Step 1: Install new version
-    try:
-        responses = loop.run_until_complete(cli.chaincode_install(
-            requestor=org1_admin,
-            peers=['peer0.org1.example.com', 'peer1.org1.example.com'],
-            cc_path='github.com/example_cc',
-            cc_name='example_cc',
-            cc_version=version
-        ))
-        print(f"✅ Chaincode {version} installed.")
-    except Exception as e:
-        print(f"ℹ️ Chaincode {version} install info: {e}")
-
-    # Step 2: Upgrade the chaincode on the channel with ALL args at once
-    try:
-        response = loop.run_until_complete(cli.chaincode_upgrade(
-            requestor=org1_admin,
-            channel_name='businesschannel',
-            peers=['peer0.org1.example.com'],
-            args=all_args,
-            cc_name='example_cc',
-            cc_version=version,
             collections_config=None,
             transient_map=None,
             wait_for_event=True
         ))
-        print(f"✅ Chaincode {version} upgraded with all initial balances.")
+        print("✅ Chaincode 'ecerp_audit_cc' instantiated with all participant balances.")
     except Exception as e:
-        print(f"ℹ️ Chaincode {version} upgrade info: {e}")
-    
+        print(f"ℹ️ Chaincode instantiate info: {e}")
+
     return cli, org1_admin, loop
 
 def insert_to_ledger(loop, cli, admin, sender, receiver, amount):
@@ -144,7 +111,7 @@ def insert_to_ledger(loop, cli, admin, sender, receiver, amount):
                     channel_name='businesschannel',
                     peers=['peer0.org1.example.com'],
                     args=args,
-                    cc_name='example_cc',
+                    cc_name='ecerp_audit_cc',
                     transient_map=None, # optional, for private data
                     wait_for_event=True, # for being sure chaincode invocation has been commited in the ledger, default is on tx event
                     ))
@@ -158,7 +125,7 @@ def insert_bid_to_ledger(loop, cli, admin, workload_id, bidder_ip, price):
                         channel_name='businesschannel',
                         peers=['peer0.org1.example.com'],
                         args=args,
-                        cc_name='example_cc',
+                        cc_name='ecerp_audit_cc',
                         fcn='recordBid',
                         wait_for_event=True,
                         ))
@@ -174,7 +141,7 @@ def publish_workload_to_ledger(loop, cli, admin, workload_id, workload_type, cpu
                         channel_name='businesschannel',
                         peers=['peer0.org1.example.com'],
                         args=args,
-                        cc_name='example_cc',
+                        cc_name='ecerp_audit_cc',
                         fcn='publishWorkload',
                         wait_for_event=True,
                         ))
@@ -205,13 +172,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
         self.client_ip = None
         self.client_workload_type = "cpu"
 
-        # MySQL setup
-        self.db_config = {
-            'host': '127.0.0.1',
-            'user': 'root',
-            'password': '',
-            'database': 'auctionDB'
-        }
+        # CsvDb setup is handled globally in csv_db.py
 
         # Track workload IDs
         self.current_workload_id = None
@@ -386,7 +347,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             return test_pb2.ClusterList(clusters=clusters)
 
     def _get_db_connection(self):
-        return mysql.connector.connect(**self.db_config)
+        return mysql.connect()
 
     def _get_required_nodes_locked(self) -> set[str]:
         # Get active clusters of the required type from our dynamic registration map
@@ -434,6 +395,13 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             conn = self._get_db_connection()
             cursor = conn.cursor()
             
+            # Find the winning bid's location
+            winner_location = ""
+            for bid in self.bids:
+                if bid.server.address == self.auction_result.winner:
+                    winner_location = bid.location
+                    break
+
             # Update auction record
             cursor.execute("""
                 UPDATE auctions 
@@ -441,19 +409,19 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                     initiator_cpu = %s, 
                     initiator_resource = %s, 
                     server_ip = %s, 
-                    initiator_location = %s, 
                     winner = %s, 
                     bid_price = %s, 
-                    final_price = %s 
+                    final_price = %s,
+                    winner_location = %s
                 WHERE workload_id = %s
             """, (
                 self.client_cpu, 
                 self.client_workload_type, 
-                self.ip, 
-                self.client_time, 
+                self.client_ip, 
                 self.auction_result.winner, 
                 self.auction_result.bid_price, 
                 self.auction_result.final_price,
+                winner_location,
                 self.current_workload_id
             ))
 
@@ -487,19 +455,25 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                     self.loop,
                     self.cli,
                     self.org1_admin,
+                    self.client_ip,
                     self.auction_result.winner,
-                    self.ip,
                     self.auction_result.final_price,
                 )
             else:
                 print(f"⚠️ Skipping ledger payment for {self.current_workload_id}: Blockchain not ready", flush=True)
             
-            # Detailed logic logging for Vickrey auction
-            logic_msg = (
-                f"⚖️ Vickrey Auction Finalized for {self.current_workload_id}: "
-                f"Lowest bidder {self.auction_result.winner} (Bid: {self.auction_result.bid_price} EC) "
-                f"wins but pays/receives the SECOND BEST price of {self.auction_result.final_price} EC."
-            )
+            # Detailed logic logging for Auction result
+            if len(self.bids) > 1:
+                logic_msg = (
+                    f"⚖️ Vickrey Auction Finalized for {self.current_workload_id}: "
+                    f"Winner {self.auction_result.winner} (Bid: {self.auction_result.bid_price} EC) "
+                    f"pays the SECOND BEST price of {self.auction_result.final_price} EC."
+                )
+            else:
+                logic_msg = (
+                    f"⚖️ Single-Bidder Auction Finalized for {self.current_workload_id}: "
+                    f"Winner {self.auction_result.winner} pays their own bid of {self.auction_result.final_price} EC."
+                )
             self._log_to_db("Global Orchestrator", logic_msg)
         else:
             no_winner_msg = f"❌ No winner for {self.current_workload_id} (No valid bids received)."
@@ -700,8 +674,9 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
 
                 # CASE 1: No bids at all
                 if len(self.bids) == 0:
-                    if elapsed < max_wait:
-                        msg = f"No bids yet for {self.current_workload_id}; waiting another {AUCTION_DURATION_SECONDS}s (Elapsed: {elapsed:.1f}s)"
+                    # Close after the first duration window if no bids are received
+                    if elapsed < AUCTION_DURATION_SECONDS:
+                        msg = f"No bids yet for {self.current_workload_id}; waiting... (Elapsed: {elapsed:.1f}s)"
                         print(msg, flush=True)
                         self._log_to_db("Global Orchestrator", msg)
                         schedule_check()

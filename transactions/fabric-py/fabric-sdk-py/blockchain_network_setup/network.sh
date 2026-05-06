@@ -12,7 +12,7 @@ function networkUp() {
 
 function networkDown() {
   pushd "$FIXTURES_PATH" > /dev/null
-  docker compose -f docker-compose-2orgs-4peers-tls-cli.yaml down --remove-orphans
+  docker compose -f docker-compose-2orgs-4peers-tls-cli.yaml down --volumes --remove-orphans
   popd > /dev/null
 }
 

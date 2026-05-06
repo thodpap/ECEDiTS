@@ -5,21 +5,17 @@ import startAuction_client
 import thread_client
 import verifyPayment
 import listClusters_client
-import mysql.connector
+import csv_db as mysql
 from datetime import datetime
+import os
 
 app = FastAPI()
 
-# DB Config for telemetry fetching
-DB_CONFIG = {
-    'host': '127.0.0.1',
-    'user': 'root',
-    'password': '',
-    'database': 'auctionDB'
-}
+# No longer using DB_CONFIG for MySQL
+DB_DIR = os.getenv("DB_DIR", "./db_data")
 
 def get_db_connection():
-    return mysql.connector.connect(**DB_CONFIG)
+    return mysql.connect()
 
 @app.get("/history/{workload_id}")
 def get_history(workload_id : str):

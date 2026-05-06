@@ -1,4 +1,4 @@
-import mysql.connector
+import csv_db as mysql
 import os
 import time
 import requests
@@ -16,13 +16,11 @@ from hfc.fabric import Client
 
 app = FastAPI()
 
-# MySQL configuration (local within container)
-DB_CONFIG = {
-    'host': 'localhost',
-    'user': 'root',
-    'password': '',
-    'database': 'localOrchestratorDB'
-}
+# No longer using DB_CONFIG for MySQL
+DB_DIR = os.getenv("DB_DIR", "./db_data")
+
+def get_db_connection():
+    return mysql.connect()
 
 FASTAPI_URL = os.getenv("ORCHESTRATOR_URL", "http://localhost:3000")
 GRPC_SERVER_URL = os.getenv("GRPC_SERVER_URL", "global_orchestrator:50051")
@@ -113,9 +111,6 @@ async def startup_event():
     threading.Thread(target=register_with_global, daemon=True).start()
     threading.Thread(target=_init_fabric_async, daemon=True).start()
     threading.Thread(target=discovery_polling_task, daemon=True).start()
-
-def get_db_connection():
-    return mysql.connector.connect(**DB_CONFIG)
 
 @app.get("/")
 def read_root():
@@ -316,15 +311,16 @@ def perform_bidding(workload_id: str):
                 w_resp = requests.get(f"{w_host}/status", timeout=10).json()
                 status = w_resp.get("status", "unknown")
                 if status == "free":
-                    log_to_global(f"🟢 [OLLAMA] Worker {w_host} is FREE. Starting heavy Ollama calculation for {w_resp['cpu_model']}...")
+                    cpu_model = w_resp.get("cpu_model", "Unknown CPU")
+                    log_to_global(f"🟢 [OLLAMA] Worker {w_host} is FREE. Starting heavy Ollama calculation for {cpu_model}...")
                     start_calc = time.time()
-                    total_price, kW_execution, execution_time = find_price(w_resp["cpu_model"], client_cpu_model, client_time, w_resp["location"])
+                    total_price, kW_execution, execution_time = find_price(cpu_model, client_cpu_model, client_time, w_resp["location"])
                     calc_duration = time.time() - start_calc
                     
-                    log_to_global(f"✅ [OLLAMA] Calculation complete in {calc_duration:.1f}s for {w_host}")
+                    log_to_global(f"✅ [OLLAMA] Calculation complete in {calc_duration:.1f}s using {cpu_model} (Worker: {w_host})")
                     
                     eval_msg = (
-                        f"📊 Result for {w_host}: "
+                        f"📊 Result for {w_host} ({cpu_model}): "
                         f"Price: {total_price:.2f} EC, "
                         f"Power: {kW_execution:.2f}kW, "
                         f"Time: {execution_time:.1f}s"

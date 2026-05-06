@@ -10,7 +10,6 @@ RUN apt-get update && apt-get install -y \
     build-essential \
     libssl-dev \
     libffi-dev \
-    mariadb-server \
     procps \
     curl \
     zstd \
@@ -26,7 +25,7 @@ RUN (ollama serve > /tmp/ollama.log 2>&1 &) \
 
 # Copy requirements and install
 COPY requirements.txt .
-RUN pip3 install --no-cache-dir -r requirements.txt
+RUN pip3 install --no-cache-dir --default-timeout=1000 -r requirements.txt
 
 # Copy all files (needed for find_price.py, models, benchmarks)
 COPY . .

@@ -1,51 +1,12 @@
 #!/bin/bash
 set -e
 
-# Initialize MariaDB data directory if not already initialized
-if [ ! -d "/var/lib/mysql/mysql" ]; then
-    echo "Initializing MariaDB data directory..."
-    mysql_install_db --user=mysql --datadir=/var/lib/mysql
-fi
+# ECEDiTS Local Orchestrator Startup
+# Using CSV-based storage to avoid database permission issues.
 
-# Start MariaDB service
-echo "Starting MariaDB..."
-service mariadb start
-
-# Wait for MariaDB to start
-until mysqladmin ping >/dev/null 2>&1; do
-    echo "Waiting for MariaDB..."
-    sleep 2
-done
-
-# Initialize Database and Tables
-echo "Initializing Database..."
-mysql -e "CREATE DATABASE IF NOT EXISTS localOrchestratorDB;"
-mysql -e "USE localOrchestratorDB; CREATE TABLE IF NOT EXISTS task_logs (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    workload_id VARCHAR(255),
-    worker_ip VARCHAR(255),
-    status VARCHAR(50),
-    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-);"
-mysql -e "USE localOrchestratorDB; CREATE TABLE IF NOT EXISTS workload_averages (
-    workload_id VARCHAR(255) PRIMARY KEY,
-    avg_watts DOUBLE,
-    avg_temp DOUBLE,
-    avg_cores DOUBLE,
-    duration DOUBLE,
-    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-);"
-mysql -e "USE localOrchestratorDB; CREATE TABLE IF NOT EXISTS workload_metrics_history (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    workload_id VARCHAR(255),
-    watts DOUBLE,
-    temp DOUBLE,
-    cores_used DOUBLE,
-    cpu_util DOUBLE,
-    mem_util DOUBLE,
-    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX (workload_id)
-);"
+echo "📂 Initializing CSV Storage..."
+mkdir -p db_data
+export DB_DIR=./db_data
 
 # Start Ollama server in background
 echo "Starting Ollama server..."
