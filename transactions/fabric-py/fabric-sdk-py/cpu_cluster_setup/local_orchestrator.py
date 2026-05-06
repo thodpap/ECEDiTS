@@ -383,27 +383,33 @@ def perform_bidding(workload_id: str):
                 log_to_global("✅ Bid successfully recorded on Blockchain")
             except Exception as e:
                 log_to_global(f"❌ Failed to record bid on Blockchain: {e}", "ERROR")
-
-        # 5. Notify Global Orchestrator
-        bid_params = {
-            "ip": my_ip,
-            "cpu_model": f"CPU::{best_worker['cpu_model']}",
-            "location": best_worker["location"],
-            "total_price": best_worker["total_price"],
-            "kW_execution": best_worker["kW_execution"],
-            "execution_time": best_worker["execution_time"]
-        }
-        
-        auction_resp = requests.get(f"{FASTAPI_URL}/submitBids/{workload_id}", params=bid_params).json()
-        processed_workloads.add(workload_id)
-
-        # 6. Handle auction result
-        if auction_resp.get("auction_result", {}).get("winner") == my_ip:
-            final_price = auction_resp.get("auction_result", {}).get("final_price")
-            log_to_global(f"🏆 Cluster WON {workload_id}! Final price: {final_price} EC. Dispatching to {best_worker['url']}")
-            requests.post(f"{best_worker['url']}/run_workload/{workload_id}")
+                processed_workloads.add(workload_id)
+                return
         else:
-            log_to_global(f"📉 Cluster LOST auction for {workload_id}")
+            log_to_global(f"🚫 [REJECTED] Bidding failed: Blockchain not ready. Strict blockchain bidding enforced.", "ERROR")
+            processed_workloads.add(workload_id)
+            return
+
+        # 5. Handle auction result
+        # We now poll the Global Orchestrator for results, but the bidding MUST have happened on ledger
+        log_to_global(f"⌛ Bid submitted to Ledger. Waiting for auction finalization...")
+        
+        # For simplicity in this demo, we'll wait 60s (typical duration) then check result.
+        time.sleep(remaining_seconds + 5)
+        
+        try:
+            with grpc.insecure_channel(GRPC_SERVER_URL) as channel:
+                stub = test_pb2_grpc.firstApiStub(channel)
+                result = stub.GetAuctionResult(test_pb2.IpAddr(address=my_ip))
+                if result.winner == my_ip:
+                    log_to_global(f"🏆 Cluster WON {workload_id}! Final price: {result.final_price} EC. Dispatching to {best_worker['url']}")
+                    requests.post(f"{best_worker['url']}/run_workload/{workload_id}")
+                else:
+                    log_to_global(f"📉 Cluster LOST auction for {workload_id}. Winner: {result.winner}")
+        except Exception as e:
+            log_to_global(f"❌ Error fetching auction result: {e}", "ERROR")
+        
+        processed_workloads.add(workload_id)
 
     except Exception as e:
         log_to_global(f"Critical error in bidding process: {e}", "ERROR")

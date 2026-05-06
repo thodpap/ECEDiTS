@@ -18,7 +18,7 @@ def verify_payment(winner_addr):
             requestor=org1_admin,
             channel_name='businesschannel',
             peers=['peer0.org1.example.com'],
-            cc_name='ecerp_audit_cc',
+            cc_name='example_cc',
             args=[winner_addr]
         ))
         # print(f"✅ Ledger query: {winner_addr} holds {response} units")

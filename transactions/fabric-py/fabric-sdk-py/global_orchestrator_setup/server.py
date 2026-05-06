@@ -71,11 +71,11 @@ def initiate_fabric(loop):
                    requestor=org1_admin,
                    peers=['peer0.org1.example.com',
                           'peer1.org1.example.com'],
-                   cc_path='github.com/ecerp_audit_cc',
-                   cc_name='ecerp_audit_cc',
+                   cc_path='github.com/example_cc',
+                   cc_name='example_cc',
                    cc_version='v1.0'
                    ))
-        print("✅ Chaincode 'ecerp_audit_cc' installed.")
+        print("✅ Chaincode 'example_cc' installed.")
     except Exception as e:
         print(f"ℹ️ Chaincode install info: {e}")
     
@@ -91,13 +91,13 @@ def initiate_fabric(loop):
             channel_name='businesschannel',
             peers=['peer0.org1.example.com'],
             args=init_args,
-            cc_name='ecerp_audit_cc',
+            cc_name='example_cc',
             cc_version='v1.0',
             collections_config=None,
             transient_map=None,
             wait_for_event=True
         ))
-        print("✅ Chaincode 'ecerp_audit_cc' instantiated with all participant balances.")
+        print("✅ Chaincode 'example_cc' instantiated with all participant balances.")
     except Exception as e:
         print(f"ℹ️ Chaincode instantiate info: {e}")
 
@@ -111,7 +111,7 @@ def insert_to_ledger(loop, cli, admin, sender, receiver, amount):
                     channel_name='businesschannel',
                     peers=['peer0.org1.example.com'],
                     args=args,
-                    cc_name='ecerp_audit_cc',
+                    cc_name='example_cc',
                     transient_map=None, # optional, for private data
                     wait_for_event=True, # for being sure chaincode invocation has been commited in the ledger, default is on tx event
                     ))
@@ -125,13 +125,31 @@ def insert_bid_to_ledger(loop, cli, admin, workload_id, bidder_ip, price):
                         channel_name='businesschannel',
                         peers=['peer0.org1.example.com'],
                         args=args,
-                        cc_name='ecerp_audit_cc',
+                        cc_name='example_cc',
                         fcn='recordBid',
                         wait_for_event=True,
                         ))
         print(f"✅ Bid from {bidder_ip} for {workload_id} recorded on ledger")
     except Exception as e:
         print(f"❌ Failed to record bid on ledger: {e}")
+
+def finalize_auction_on_ledger(loop, cli, admin, workload_id, initiator_id):
+    args = [f'{workload_id}', f'{initiator_id}']
+    try:
+        response = loop.run_until_complete(cli.chaincode_invoke(
+                        requestor=admin,
+                        channel_name='businesschannel',
+                        peers=['peer0.org1.example.com'],
+                        args=args,
+                        cc_name='example_cc',
+                        fcn='finalizeAuction',
+                        wait_for_event=True,
+                        ))
+        print(f"✅ Auction {workload_id} finalized on ledger: {response}")
+        return response
+    except Exception as e:
+        print(f"❌ Failed to finalize auction on ledger: {e}")
+        return None
 
 def publish_workload_to_ledger(loop, cli, admin, workload_id, workload_type, cpu_name, time_req):
     args = [f'{workload_id}', f'{workload_type}', f'{cpu_name}', f'{time_req}']
@@ -141,7 +159,7 @@ def publish_workload_to_ledger(loop, cli, admin, workload_id, workload_type, cpu
                         channel_name='businesschannel',
                         peers=['peer0.org1.example.com'],
                         args=args,
-                        cc_name='ecerp_audit_cc',
+                        cc_name='example_cc',
                         fcn='publishWorkload',
                         wait_for_event=True,
                         ))
@@ -449,34 +467,41 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             print(f"❌ Error saving to MySQL: {e}")
 
         # Insert winner payment to ledger only when a winner exists.
-        if self.auction_result.winner:
+        if self.bids:
             if self.fabric_ready:
-                insert_to_ledger(
+                ledger_resp = finalize_auction_on_ledger(
                     self.loop,
                     self.cli,
                     self.org1_admin,
+                    self.current_workload_id,
                     self.client_ip,
-                    self.auction_result.winner,
-                    self.auction_result.final_price,
                 )
+                if ledger_resp:
+                    try:
+                        import json
+                        # ledger_resp might be a dict or a string depending on the SDK version and response
+                        # The hfc library returns the response payload.
+                        resp_data = json.loads(ledger_resp)
+                        self.auction_result.winner = resp_data["winner"]
+                        self.auction_result.final_price = float(resp_data["final_price"])
+                        self.auction_result.msg = f"✅ Verified by Blockchain: Winner {resp_data['winner']} pays {resp_data['final_price']} EC."
+                    except Exception as je:
+                        print(f"⚠️ Error parsing ledger response: {je}")
             else:
-                print(f"⚠️ Skipping ledger payment for {self.current_workload_id}: Blockchain not ready", flush=True)
+                print(f"⚠️ Skipping ledger finalization for {self.current_workload_id}: Blockchain not ready", flush=True)
             
             # Detailed logic logging for Auction result
-            if len(self.bids) > 1:
+            if self.auction_result.winner:
                 logic_msg = (
                     f"⚖️ Vickrey Auction Finalized for {self.current_workload_id}: "
                     f"Winner {self.auction_result.winner} (Bid: {self.auction_result.bid_price} EC) "
                     f"pays the SECOND BEST price of {self.auction_result.final_price} EC."
                 )
             else:
-                logic_msg = (
-                    f"⚖️ Single-Bidder Auction Finalized for {self.current_workload_id}: "
-                    f"Winner {self.auction_result.winner} pays their own bid of {self.auction_result.final_price} EC."
-                )
+                logic_msg = f"❌ No winner for {self.current_workload_id} (No valid bids received)."
             self._log_to_db("Global Orchestrator", logic_msg)
         else:
-            no_winner_msg = f"❌ No winner for {self.current_workload_id} (No valid bids received)."
+            no_winner_msg = f"❌ No winner for {self.current_workload_id} (No bids received)."
             print(no_winner_msg)
             self._log_to_db("Global Orchestrator", no_winner_msg)
 
