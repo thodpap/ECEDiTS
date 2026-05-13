@@ -69,18 +69,18 @@ def find_kWH(location: str):
 
 def get_system_features(num_cores, run_time=3600):
     """Return a dict of model-ready features from the local system."""
-    
+    # Match the NUMERIC_COLS from training exactly:
+    # ["num_cores_req", "num_gpus_req", "num_nodes_req", "mem_req", "num_tasks", "run_time"]
     features = {
-        "cores_per_task": 1,
         "num_cores_req": num_cores,
         "num_gpus_req": 0,
         "num_nodes_req": 1,
-        "mem_req": 1,
-        "num_tasks": num_cores,  # assume one task per core
-        "run_time": run_time,    # user-provided or default
+        "mem_req": 1.0, # Default 1GB
+        "num_tasks": num_cores,
+        "run_time": run_time,
         "shared": 0,
-        "priority": 99175,       # pick from bundle["ohe_columns"]
-        "partition": 1           # pick from bundle["ohe_columns"]
+        "priority": 99175,
+        "partition": 1
     }
 
     return features
@@ -89,17 +89,18 @@ def preprocess_input(job_features: dict, bundle: dict) -> torch.Tensor:
     """
     Converts a raw feature dict into a scaled + encoded tensor for the model.
     """
-
-    numeric_cols = ["cores_per_task", "num_cores_req", "num_gpus_req",
-                    "num_nodes_req", "mem_req", "num_tasks", "run_time"]
-    categorical_cols = ["shared", "priority", "partition"]
+    # IMPORTANT: This list must match the order and content of NUMERIC_COLS in training
+    numeric_cols = ["num_cores_req", "num_gpus_req", "num_nodes_req", "mem_req", "num_tasks", "run_time"]
     ohe_cols = bundle["ohe_columns"]
 
     # 1️⃣ Scale numeric features
     numeric_vals = []
     for col, mean, scale in zip(numeric_cols, bundle["numeric_means"], bundle["numeric_scales"]):
         val = float(job_features.get(col, 0))
-        numeric_vals.append((val - mean) / scale)
+        norm_val = (val - mean) / scale
+        numeric_vals.append(norm_val)
+        print(f"DEBUG: Feature {col}: raw={val}, mean={mean}, scale={scale} -> normalized={norm_val:.4f}")
+
     numeric_array = np.array(numeric_vals, dtype=np.float32)
 
     # 2️⃣ One-hot encode categorical features
@@ -121,16 +122,32 @@ def predict_power(job_features: dict) -> float:
 
     # Undo target scaling (back to Watts)
     pred_power = pred_scaled * bundle["target_scale"] + bundle["target_mean"]
+    print(f"DEBUG: MLP Prediction (raw scaled)={pred_scaled:.4f} -> {pred_power:.2f} Watts")
     return pred_power / 1000
 
 
 
 def find_price(cpu_model : str, client_cpu: str, client_time: str, location: str, num_cores):
+    print(f"DEBUG: Resolving score for client: {client_cpu}")
     score_client = find_cpu_score(client_cpu)
+    print(f"DEBUG: Client score: {score_client}")
+    
+    print(f"DEBUG: Resolving score for self: {cpu_model}")
     my_score = find_cpu_score(cpu_model)
+    print(f"DEBUG: My score: {my_score}")
+    
+    if my_score == 0:
+        my_score = 1.0
+
     execution_time = float(client_time) * score_client / my_score
     job_features = get_system_features(num_cores)
-    kW_prediction = predict_power(job_features)
+    
+    try:
+        kW_prediction = predict_power(job_features)
+    except Exception as e:
+        print(f"ERROR: ML Power prediction failed: {e}")
+        kW_prediction = 1.0 # fallback
+
     total_price = execution_time * find_kWH(location) * kW_prediction
     return total_price, kW_prediction, execution_time
 

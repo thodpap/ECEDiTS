@@ -241,14 +241,16 @@ def find_kWH(location: str):
 
 
 def get_system_features(total_cores=1, total_memory_mb=1024, num_gpus=0, run_time=3600):
+    # Match the NUMERIC_COLS from training exactly:
+    # ["num_cores_req", "num_gpus_req", "num_nodes_req", "mem_req", "num_tasks", "run_time"]
     features = {
-        "cores_per_task": 1,
         "num_cores_req": total_cores,
         "num_gpus_req": num_gpus,
         "num_nodes_req": 1,
         "mem_req": total_memory_mb / 1024.0, # Convert to GB
-        "num_tasks": 1,
+        "num_tasks": total_cores, # Assume 1 task per core for full hardware utilization
         "run_time": run_time,
+        # Categorical fallbacks (if any were used in training)
         "shared": 0,
         "priority": 99175,
         "partition": 1,
@@ -257,14 +259,18 @@ def get_system_features(total_cores=1, total_memory_mb=1024, num_gpus=0, run_tim
 
 
 def preprocess_input(job_features: dict, bundle: dict) -> torch.Tensor:
-    numeric_cols = ["cores_per_task", "num_cores_req", "num_gpus_req",
-                    "num_nodes_req", "mem_req", "num_tasks", "run_time"]
+    # IMPORTANT: This list must match the order and content of NUMERIC_COLS in training
+    numeric_cols = ["num_cores_req", "num_gpus_req", "num_nodes_req", "mem_req", "num_tasks", "run_time"]
     ohe_cols = bundle["ohe_columns"]
 
     numeric_vals = []
+    # Zip will use the means/scales in the order they were saved in the bundle
     for col, mean, scale in zip(numeric_cols, bundle["numeric_means"], bundle["numeric_scales"]):
         val = float(job_features.get(col, 0))
-        numeric_vals.append((val - mean) / scale)
+        norm_val = (val - mean) / scale
+        numeric_vals.append(norm_val)
+        print(f"DEBUG: Feature {col}: raw={val}, mean={mean}, scale={scale} -> normalized={norm_val:.4f}")
+
     numeric_array = np.array(numeric_vals, dtype=np.float32)
 
     ohe_vector = np.zeros(len(ohe_cols), dtype=np.float32)
