@@ -75,6 +75,21 @@ def fetch_history(stub, workload_id):
     return result
 
 
+def submit_bid(workload_id, ip, cpu_model, location, price, expected_kW, expected_time):
+    with grpc.insecure_channel("localhost:50051") as channel:
+        stub = test_pb2_grpc.firstApiStub(channel)
+        bid = test_pb2.Bid(
+            workload_id=workload_id,
+            price=float(price),
+            expected_kW=float(expected_kW),
+            expected_time=float(expected_time),
+            server=test_pb2.IpAddr(address=ip),
+            cpu_model=cpu_model,
+            location=location
+        )
+        response = stub.receiveBid(bid)
+        return response.contents
+
 def get_history(workload_id : str):
     with grpc.insecure_channel("localhost:50051") as channel:
         stub = test_pb2_grpc.firstApiStub(channel)

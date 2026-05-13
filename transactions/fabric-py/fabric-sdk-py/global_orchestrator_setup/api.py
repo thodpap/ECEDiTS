@@ -232,8 +232,13 @@ def getWorkloadInformation(workload_id : str):
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/submitBids/{workload_id}")
-def submit_bids(workload_id : str, ip: str, cpu_model, location, total_price, kW_execution, execution_time):
-    raise HTTPException(status_code=403, detail="REST bidding is disabled. Bidding must occur via the Blockchain Ledger (recordBid).")
+def submit_bids(workload_id : str, ip: str, cpu_model: str, location: str, total_price: float, kW_execution: float, execution_time: float):
+    try:
+        result = client.submit_bid(workload_id, ip, cpu_model, location, total_price, kW_execution, execution_time)
+        return {"status": "ok", "message": result}
+    except Exception as e:
+        print(f"[API] Error in submit_bids: {e}", flush=True)
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/getBalances")
 def checkWinner():

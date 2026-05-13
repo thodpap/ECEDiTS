@@ -73,7 +73,7 @@ def initiate_fabric(loop):
                           'peer1.org1.example.com'],
                    cc_path='github.com/example_cc',
                    cc_name='example_cc',
-                   cc_version='v1.0'
+                   cc_version='v1.5'
                    ))
         print("✅ Chaincode 'example_cc' installed.")
     except Exception as e:
@@ -92,7 +92,7 @@ def initiate_fabric(loop):
             peers=['peer0.org1.example.com'],
             args=init_args,
             cc_name='example_cc',
-            cc_version='v1.0',
+            cc_version='v1.5',
             collections_config=None,
             transient_map=None,
             wait_for_event=True
@@ -171,14 +171,14 @@ def publish_workload_to_ledger(loop, cli, admin, workload_id, workload_type, cpu
 class apiServicer(test_pb2_grpc.firstApiServicer):
 
     def __init__(self):
-        print("[Global Orchestrator] Initializing apiServicer...", flush=True)
+        print("[Global Orchestrator] Initializing apiServicer (Blockchain Disabled)...", flush=True)
         self.cli = None
         self.org1_admin = None
         self.loop = None
         self.fabric_ready = False
 
-        # Start Fabric init in background
-        threading.Thread(target=self._init_fabric_async, daemon=True).start()
+        # Fabric initialization disabled
+        # threading.Thread(target=self._init_fabric_async, daemon=True).start()
 
         self.bids = []
         self.auction_active = False
@@ -260,7 +260,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                         cluster_id=row['cluster_id'],
                         cluster_type=row['cluster_type'],
                         orchestrator_ip=row['orchestrator_ip'],
-                        port=row['port'],
+                        port=int(row['port']),
                         status="UNKNOWN" # Initial status until heartbeat/telemetry
                     )
                     self.active_clusters[row['cluster_id']] = cluster
@@ -468,27 +468,8 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
 
         # Insert winner payment to ledger only when a winner exists.
         if self.bids:
-            if self.fabric_ready:
-                ledger_resp = finalize_auction_on_ledger(
-                    self.loop,
-                    self.cli,
-                    self.org1_admin,
-                    self.current_workload_id,
-                    self.client_ip,
-                )
-                if ledger_resp:
-                    try:
-                        import json
-                        # ledger_resp might be a dict or a string depending on the SDK version and response
-                        # The hfc library returns the response payload.
-                        resp_data = json.loads(ledger_resp)
-                        self.auction_result.winner = resp_data["winner"]
-                        self.auction_result.final_price = float(resp_data["final_price"])
-                        self.auction_result.msg = f"✅ Verified by Blockchain: Winner {resp_data['winner']} pays {resp_data['final_price']} EC."
-                    except Exception as je:
-                        print(f"⚠️ Error parsing ledger response: {je}")
-            else:
-                print(f"⚠️ Skipping ledger finalization for {self.current_workload_id}: Blockchain not ready", flush=True)
+            # Ledger finalization bypassed
+            print(f"ℹ️ Skipping ledger finalization for {self.current_workload_id}: Blockchain Disabled", flush=True)
             
             # Detailed logic logging for Auction result
             if self.auction_result.winner:
@@ -565,16 +546,8 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             print(msg)
             self._log_to_db("Global Orchestrator", msg)
             
-            # Publish to Blockchain
-            if self.fabric_ready:
-                self._log_to_db("Global Orchestrator", f"🔗 Publishing workload {self.current_workload_id} to Blockchain Ledger...")
-                threading.Thread(
-                    target=publish_workload_to_ledger,
-                    args=(self.loop, self.cli, self.org1_admin, self.current_workload_id, self.client_workload_type, self.client_cpu, self.client_time),
-                    daemon=True
-                ).start()
-            else:
-                self._log_to_db("Global Orchestrator", f"⚠️ Blockchain not ready, skipping ledger publication for {self.current_workload_id}", level="WARNING")
+            # Publish to Blockchain (Bypassed)
+            self._log_to_db("Global Orchestrator", f"ℹ️ Blockchain Bypassed: Workload {self.current_workload_id} NOT published to ledger.")
 
             expected_nodes = sorted(self._get_required_nodes_locked())
             if not expected_nodes:
@@ -765,15 +738,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             print(msg)
             self._log_to_db("Global Orchestrator", msg)
 
-            # Record bid on blockchain
-            insert_bid_to_ledger(
-                self.loop,
-                self.cli,
-                self.org1_admin,
-                self.current_workload_id,
-                request.server.address,
-                request.price
-            )
+            # Record bid on blockchain (Bypassed)
 
             if self._all_required_bids_received_locked():
                 self._finalize_auction_locked(ended_early=True)
@@ -820,4 +785,3 @@ def serve():
 if __name__ == "__main__":
     logging.basicConfig()
     serve()
-  serve()

@@ -54,7 +54,7 @@ async function queryDB(config, table) {
 app.get('/api/system-status', async (req, res) => {
   const status = {
     globalOrchestrator: 'DOWN',
-    blockchain: 'UNKNOWN',
+    blockchain: 'DISABLED',
     cpuCluster: 'DOWN',
     gpuCluster: 'DOWN',
     timestamp: new Date()
@@ -64,7 +64,7 @@ app.get('/api/system-status', async (req, res) => {
     const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/clusters`, { timeout: 2000 });
     const clusters = response.data;
     status.globalOrchestrator = 'UP';
-    status.blockchain = 'UP';
+    // Blockchain is intentionally bypassed in this simplified version
 
     clusters.forEach(c => {
         if (c.cluster_type === 'cpu' && c.status === 'UP') status.cpuCluster = 'UP';
