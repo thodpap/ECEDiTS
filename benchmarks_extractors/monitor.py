@@ -1,0 +1,176 @@
+import os
+import sys
+import time
+import subprocess
+import threading
+import json
+import platform
+import psutil
+
+class PowerMonitor:
+    def __init__(self, benchmark_name, interval=10):
+        self.benchmark_name = benchmark_name
+        self.interval = interval
+        self.results = []
+        self.running = False
+        self.start_time = None
+        self.end_time = None
+        self.hardware_info = self._get_hardware_info()
+        self.os_type = platform.system()
+        
+    def _get_hardware_info(self):
+        info = {
+            "cpu": "Unknown CPU",
+            "gpu": "Unknown GPU",
+            "os": platform.system() + " " + platform.release()
+        }
+        
+        # CPU Info
+        try:
+            if platform.system() == "Linux":
+                with open("/proc/cpuinfo", "r") as f:
+                    for line in f:
+                        if "model name" in line:
+                            info["cpu"] = line.split(":")[1].strip()
+                            break
+            elif platform.system() == "Darwin":
+                info["cpu"] = subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"]).decode().strip()
+        except Exception:
+            pass
+            
+        # GPU Info (NVIDIA)
+        try:
+            nvidia_info = subprocess.check_output(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"]).decode().strip()
+            if nvidia_info:
+                info["gpu"] = nvidia_info
+        except Exception:
+            # Apple Silicon GPU or other
+            if platform.system() == "Darwin":
+                try:
+                    # Very basic check for Apple Silicon
+                    is_apple_silicon = subprocess.check_output(["sysctl", "-n", "hw.optional.arm64"]).decode().strip() == "1"
+                    if is_apple_silicon:
+                        info["gpu"] = "Apple Integrated GPU"
+                except Exception:
+                    pass
+        
+        return info
+
+    def _get_power_linux(self):
+        power_data = {"cpu_watts": 0.0, "gpu_watts": 0.0, "other_watts": 0.0}
+        
+        # Try Intel RAPL
+        rapl_path = "/sys/class/powercap/intel-rapl:0/energy_uj"
+        if os.path.exists(rapl_path):
+            try:
+                with open(rapl_path, "r") as f:
+                    energy_start = int(f.read())
+                time.sleep(1) # Sample for 1 second for precision if needed, but we interval 10s
+                # For a 10s interval, we'll just take the delta between intervals
+                return energy_start # We'll handle delta in the loop
+            except Exception:
+                pass
+        
+        # Try NVIDIA GPU
+        try:
+            gpu_pwr = subprocess.check_output(["nvidia-smi", "--query-gpu=power.draw", "--format=csv,noheader,nounits"]).decode().strip()
+            power_data["gpu_watts"] = float(gpu_pwr)
+        except Exception:
+            pass
+            
+        return power_data
+
+    def _get_power_macos(self):
+        # powermetrics requires sudo. We'll try to run it and parse.
+        # This is a bit complex as it returns a lot of info.
+        try:
+            cmd = ["sudo", "powermetrics", "-i", "1000", "-n", "1", "--samplers", "cpu_power,gpu_power"]
+            output = subprocess.check_output(cmd).decode()
+            
+            res = {"cpu_watts": 0.0, "gpu_watts": 0.0}
+            for line in output.split("\n"):
+                if "CPU Power:" in line:
+                    res["cpu_watts"] = float(line.split(":")[1].strip().replace("mW", "")) / 1000.0
+                if "GPU Power:" in line:
+                    res["gpu_watts"] = float(line.split(":")[1].strip().replace("mW", "")) / 1000.0
+            return res
+        except Exception:
+            return {"cpu_watts": 0.0, "gpu_watts": 0.0}
+
+    def _monitor_loop(self):
+        last_rapl_energy = None
+        last_rapl_time = None
+        
+        while self.running:
+            sample = {"timestamp": time.time() - self.start_time, "cpu_watts": 0.0, "gpu_watts": 0.0}
+            
+            if self.os_type == "Linux":
+                # RAPL Delta for CPU
+                rapl_path = "/sys/class/powercap/intel-rapl:0/energy_uj"
+                if os.path.exists(rapl_path):
+                    try:
+                        with open(rapl_path, "r") as f:
+                            current_energy = int(f.read())
+                        current_time = time.time()
+                        if last_rapl_energy is not None:
+                            # Watts = Joules / Seconds
+                            joules = (current_energy - last_rapl_energy) / 1000000.0
+                            seconds = current_time - last_rapl_time
+                            sample["cpu_watts"] = joules / seconds
+                        last_rapl_energy = current_energy
+                        last_rapl_time = current_time
+                    except Exception:
+                        pass
+                
+                # NVIDIA GPU
+                try:
+                    gpu_pwr = subprocess.check_output(["nvidia-smi", "--query-gpu=power.draw", "--format=csv,noheader,nounits"]).decode().strip()
+                    sample["gpu_watts"] = float(gpu_pwr)
+                except Exception:
+                    pass
+                    
+            elif self.os_type == "Darwin":
+                pwr = self._get_power_macos()
+                sample["cpu_watts"] = pwr["cpu_watts"]
+                sample["gpu_watts"] = pwr["gpu_watts"]
+            
+            self.results.append(sample)
+            time.sleep(self.interval)
+
+    def start(self):
+        print(f"\n[Monitor] Starting power monitoring for {self.benchmark_name}...")
+        print(f"[Monitor] Hardware: CPU: {self.hardware_info['cpu']}, GPU: {self.hardware_info['gpu']}")
+        self.running = True
+        self.start_time = time.time()
+        self.thread = threading.Thread(target=self._monitor_loop)
+        self.thread.start()
+
+    def stop(self):
+        self.running = False
+        self.end_time = time.time()
+        self.thread.join()
+        duration = self.end_time - self.start_time
+        
+        avg_cpu = sum(r["cpu_watts"] for r in self.results) / len(self.results) if self.results else 0
+        avg_gpu = sum(r["gpu_watts"] for r in self.results) / len(self.results) if self.results else 0
+        
+        summary = {
+            "benchmark_name": self.benchmark_name,
+            "hardware": self.hardware_info,
+            "duration_seconds": duration,
+            "average_cpu_watts": avg_cpu,
+            "average_gpu_watts": avg_gpu,
+            "total_average_watts": avg_cpu + avg_gpu,
+            "samples": self.results
+        }
+        
+        output_path = os.path.join(os.path.dirname(__file__), "results", f"{self.benchmark_name}_results.json")
+        with open(output_path, "w") as f:
+            json.dump(summary, f, indent=4)
+            
+        print(f"\n[Monitor] Benchmark '{self.benchmark_name}' finished.")
+        print(f"[Monitor] Total Time: {duration:.2f}s")
+        print(f"[Monitor] Avg CPU Power: {avg_cpu:.2f}W")
+        print(f"[Monitor] Avg GPU Power: {avg_gpu:.2f}W")
+        print(f"[Monitor] Results saved to: {output_path}")
+        return summary

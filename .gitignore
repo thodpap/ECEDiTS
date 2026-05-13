@@ -1,4 +1,6 @@
 *.csv
+!benchmarks_extractors/results/*.csv
+!benchmarks_extractors/results/*.json
 *.parquet
 *.pth
 *.pt
