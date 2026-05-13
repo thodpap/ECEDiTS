@@ -9,8 +9,12 @@ import BlockchainAudit from './components/BlockchainAudit';
 import DataExplorer from './components/DataExplorer';
 
 const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState('topology');
+  const [activeTab, setActiveTab] = useState(() => localStorage.getItem('activeTab') || 'topology');
   const [status, setStatus] = useState<SystemStatus | null>(null);
+
+  useEffect(() => {
+    localStorage.setItem('activeTab', activeTab);
+  }, [activeTab]);
 
   useEffect(() => {
     const fetchStatus = async () => {
