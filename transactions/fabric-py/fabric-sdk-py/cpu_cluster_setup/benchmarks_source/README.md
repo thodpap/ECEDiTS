@@ -1,1 +1,0 @@
-These two folders include two crucial py programs that by running them you automatically get all the benchmarks we have used , for cpu and gpu.
