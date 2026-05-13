@@ -24,8 +24,8 @@ def get_db_connection():
 
 FASTAPI_URL = os.getenv("ORCHESTRATOR_URL", "http://localhost:3000")
 GRPC_SERVER_URL = os.getenv("GRPC_SERVER_URL", "global_orchestrator:50051")
-WORKER_HOSTS = os.getenv("WORKER_HOSTS", "http://worker_1:8002").split(",")
-CLUSTER_TYPE = os.getenv("CLUSTER_TYPE", "gpu").lower()
+WORKER_HOSTS = os.getenv("WORKER_HOSTS", "http://worker_1:8001").split(",")
+CLUSTER_TYPE = os.getenv("CLUSTER_TYPE", "cpu").lower()
 CLUSTER_ID = os.getenv("CLUSTER_ID", f"{CLUSTER_TYPE}_cluster_{socket.gethostname()}")
 
 # Blockchain state
@@ -36,6 +36,7 @@ fabric_ready = False
 fabric_lock = threading.Lock() # To prevent concurrent access to the same loop
 
 processed_workloads = set() # Track workloads we've already bid on
+bidding_lock = threading.Lock() # To prevent concurrent bidding for the same workload
 
 def discovery_polling_task():
     """Continuously poll for new auctions if we haven't bid on them yet."""
@@ -48,7 +49,10 @@ def discovery_polling_task():
                 workload_id = auction['workload_id']
                 status = auction['status']
                 
-                if status == 'active' and workload_id not in processed_workloads:
+                with bidding_lock:
+                    is_new = status == 'active' and workload_id not in processed_workloads
+                
+                if is_new:
                     print(f"🔍 [Discovery] Found new active auction: {workload_id}. Triggering bid process...", flush=True)
                     perform_bidding(workload_id)
         except Exception as e:
@@ -124,7 +128,7 @@ async def startup_event():
 
 @app.get("/")
 def read_root():
-    return {"message": "Local Orchestrator is running", "cluster_type": "GPU"}
+    return {"message": "Local Orchestrator is running", "cluster_type": "CPU"}
 
 @app.post("/log_task")
 def log_task(workload_id: str, worker_ip: str, status: str):
@@ -164,7 +168,7 @@ def get_workers():
             workers.append({
                 "url": w_host,
                 "status": w_resp.get("status", "unknown"),
-                "model": w_resp.get("gpu_model", "unknown"),
+                "model": w_resp.get("cpu_model", "unknown"),
                 "location": w_resp.get("location", "unknown")
             })
         except Exception as e:
@@ -219,15 +223,17 @@ def log_to_global(message, level="INFO"):
         print(f"Failed to send log to global: {e}")
 
 def perform_bidding(workload_id: str):
-    if workload_id in processed_workloads:
-        return
+    with bidding_lock:
+        if workload_id in processed_workloads:
+            return
+        processed_workloads.add(workload_id)
     
     log_to_global(f"🎬 Starting bidding process for {workload_id}...")
     print(f"[{CLUSTER_ID}] 🎬 Starting bidding process for {workload_id}...")
     try:
         # 1. Fetch workload info
-        workload_type = "gpu"
-        client_reference_model = ""
+        workload_type = "cpu"
+        client_cpu_model = ""
         client_time = ""
         remaining_seconds = 45 # Default
 
@@ -235,8 +241,8 @@ def perform_bidding(workload_id: str):
         print(f"[{CLUSTER_ID}] ℹ️ Blockchain Bypassed, using REST for {workload_id}...")
         try:
             resp = requests.get(f"{FASTAPI_URL}/workloadInformation/{workload_id}", timeout=5).json()
-            workload_type = resp.get("workload_type", "gpu").lower()
-            client_reference_model = resp["client_cpu"]
+            workload_type = resp.get("workload_type", "cpu").lower()
+            client_cpu_model = resp["client_cpu"]
             client_time = resp["client_time"]
             remaining_seconds = resp.get("remaining_seconds", 45)
         except Exception as e:
@@ -252,35 +258,33 @@ def perform_bidding(workload_id: str):
             return
         
         deadline_time = time.time() + remaining_seconds
-        log_to_global(f"⏳ Auction Deadline in {remaining_seconds}s. Starting GPU evaluations...")
+        log_to_global(f"⏳ Auction Deadline in {remaining_seconds}s. Starting evaluations...")
 
         # 2. Ping workers and evaluate each one
         free_workers = []
-        log_to_global(f"🔍 [Step 1/3] Evaluating local GPU workers for {workload_id}...")
+        log_to_global(f"🔍 [Step 1/3] Evaluating local workers for {workload_id}...")
         
         for w_host in WORKER_HOSTS:
             # CHECK DEADLINE
             time_left = deadline_time - time.time()
             if time_left < 5 and free_workers:
-                log_to_global(f"⚠️ [TIMEOUT PREVENTED] Only {time_left:.1f}s left! Stopping GPU evaluations to submit best bid now.")
+                log_to_global(f"⚠️ [TIMEOUT PREVENTED] Only {time_left:.1f}s left! Stopping worker evaluations to submit best bid now.")
                 break
 
             try:
-                log_to_global(f"📡 Checking status of GPU worker: {w_host}")
+                log_to_global(f"📡 Checking status of worker: {w_host}")
                 w_resp = requests.get(f"{w_host}/status", timeout=10).json()
                 status = w_resp.get("status", "unknown")
                 if status == "free":
                     cpu_model = w_resp.get("cpu_model", "Unknown CPU")
-                    # Use GPU model if available for score resolution, else fallback to CPU
-                    target_model = w_resp.get("gpu_model", cpu_model)
                     total_cores = w_resp.get("total_cores", 1)
                     total_mem = w_resp.get("total_memory_mb", 1024)
-                    num_gpus = 1 # GPU cluster always has at least 1 for prediction purposes
+                    num_gpus = w_resp.get("num_gpus", 1 if CLUSTER_TYPE == "gpu" else 0)
 
-                    log_to_global(f"🟢 [OLLAMA] Worker {w_host} is FREE. Starting heavy Ollama calculation for {target_model}...")
+                    log_to_global(f"🟢 [OLLAMA] Worker {w_host} is FREE. Starting heavy Ollama calculation for {cpu_model}...")
                     start_calc = time.time()
                     total_price, kW_execution, execution_time = find_price(
-                        target_model, 
+                        cpu_model, 
                         client_cpu_model, 
                         client_time, 
                         w_resp["location"],
@@ -288,13 +292,12 @@ def perform_bidding(workload_id: str):
                         total_memory_mb=total_mem,
                         num_gpus=num_gpus
                     )
-
                     calc_duration = time.time() - start_calc
                     
-                    log_to_global(f"✅ [OLLAMA] GPU Calculation complete in {calc_duration:.1f}s using {gpu_model} (Worker: {w_host})")
+                    log_to_global(f"✅ [OLLAMA] Calculation complete in {calc_duration:.1f}s using {cpu_model} (Worker: {w_host})")
                     
                     eval_msg = (
-                        f"📊 Result for {w_host} ({gpu_model}): "
+                        f"📊 Result for {w_host} ({cpu_model}): "
                         f"Price: {total_price:.2f} EC, "
                         f"Power: {kW_execution:.2f}kW, "
                         f"Time: {execution_time:.1f}s"
@@ -307,7 +310,7 @@ def perform_bidding(workload_id: str):
                             "workload_id": workload_id,
                             "cluster_id": CLUSTER_ID,
                             "worker_url": w_host,
-                            "model": w_resp["gpu_model"],
+                            "model": w_resp["cpu_model"],
                             "price": total_price,
                             "expected_kW": kW_execution,
                             "expected_time": execution_time
@@ -317,36 +320,36 @@ def perform_bidding(workload_id: str):
 
                     free_workers.append({
                         "url": w_host,
-                        "gpu_model": w_resp["gpu_model"],
+                        "cpu_model": w_resp["cpu_model"],
                         "location": w_resp["location"],
                         "total_price": total_price,
                         "kW_execution": kW_execution,
                         "execution_time": execution_time
                     })
                 else:
-                    log_to_global(f"⏭️ GPU Worker {w_host} is BUSY, skipping.")
+                    log_to_global(f"⏭️ Worker {w_host} is BUSY, skipping.")
             except Exception as e:
-                log_to_global(f"⚠️ Failed to reach GPU worker {w_host}: {e}", "WARNING")
+                log_to_global(f"⚠️ Failed to reach worker {w_host}: {e}", "WARNING")
                 continue
 
         if not free_workers:
-            log_to_global(f"No free GPU workers available in cluster to handle {workload_id}")
+            log_to_global(f"No free workers available in cluster to handle {workload_id}")
             processed_workloads.add(workload_id)
             return
 
         # 3. Select the best (lowest) bid
         best_worker = min(free_workers, key=lambda x: x["total_price"])
-        log_to_global(f"🎯 [Step 2/3] Selected best GPU worker: {best_worker['url']} (Price: {best_worker['total_price']})")
+        log_to_global(f"🎯 [Step 2/3] Selected best worker: {best_worker['url']} (Price: {best_worker['total_price']})")
 
         # 4. Submit SINGLE bid for the cluster
         my_ip = socket.gethostbyname(socket.gethostname())
         
         # Blockchain Bypassed - Always use REST for bidding
-        log_to_global(f"📝 [Step 3/3] Submitting GPU bid via REST for {workload_id}...")
+        log_to_global(f"📝 [Step 3/3] Submitting bid via REST for {workload_id}...")
         try:
             bid_params = {
                 "ip": my_ip,
-                "cpu_model": best_worker['gpu_model'],
+                "cpu_model": best_worker['cpu_model'],
                 "location": best_worker['location'],
                 "total_price": best_worker['total_price'],
                 "kW_execution": best_worker['kW_execution'],
@@ -354,19 +357,21 @@ def perform_bidding(workload_id: str):
             }
             resp = requests.get(f"{FASTAPI_URL}/submitBids/{workload_id}", params=bid_params, timeout=5)
             if resp.status_code == 200:
-                log_to_global("✅ GPU Bid successfully submitted via REST")
+                log_to_global("✅ Bid successfully submitted via REST")
             else:
-                log_to_global(f"❌ Failed to submit GPU bid via REST: {resp.status_code} - {resp.text}", "ERROR")
+                log_to_global(f"❌ Failed to submit bid via REST: {resp.status_code} - {resp.text}", "ERROR")
                 processed_workloads.add(workload_id)
                 return
         except Exception as e:
-            log_to_global(f"❌ Error submitting GPU bid via REST: {e}", "ERROR")
+            log_to_global(f"❌ Error submitting bid via REST: {e}", "ERROR")
             processed_workloads.add(workload_id)
             return
 
         # 5. Handle auction result
-        log_to_global(f"⌛ GPU Bid submitted to Ledger. Waiting for auction finalization...")
+        # We now poll the Global Orchestrator for results, but the bidding MUST have happened on ledger
+        log_to_global(f"⌛ Bid submitted to Ledger. Waiting for auction finalization...")
         
+        # For simplicity in this demo, we'll wait 60s (typical duration) then check result.
         time.sleep(remaining_seconds + 5)
         
         try:
@@ -374,10 +379,10 @@ def perform_bidding(workload_id: str):
                 stub = test_pb2_grpc.firstApiStub(channel)
                 result = stub.GetAuctionResult(test_pb2.IpAddr(address=my_ip))
                 if result.winner == my_ip:
-                    log_to_global(f"🏆 GPU Cluster WON {workload_id}! Final price: {result.final_price} EC. Dispatching to {best_worker['url']}")
+                    log_to_global(f"🏆 Cluster WON {workload_id}! Final price: {result.final_price} EC. Dispatching to {best_worker['url']}")
                     requests.post(f"{best_worker['url']}/run_workload/{workload_id}")
                 else:
-                    log_to_global(f"📉 GPU Cluster LOST auction for {workload_id}. Winner: {result.winner}")
+                    log_to_global(f"📉 Cluster LOST auction for {workload_id}. Winner: {result.winner}")
         except Exception as e:
             log_to_global(f"❌ Error fetching auction result: {e}", "ERROR")
         
@@ -390,7 +395,7 @@ def perform_bidding(workload_id: str):
 def trigger_bidding(workload_id: str, background_tasks: BackgroundTasks):
     print(f"📡 [HTTP] Received bidding trigger for workload {workload_id}", flush=True)
     background_tasks.add_task(perform_bidding, workload_id)
-    return {"message": f"GPU bidding process for {workload_id} initiated"}
+    return {"message": f"Bidding process for {workload_id} initiated"}
 
 @app.get("/telemetry")
 def get_telemetry(since: str = None):

@@ -36,6 +36,7 @@ fabric_ready = False
 fabric_lock = threading.Lock() # To prevent concurrent access to the same loop
 
 processed_workloads = set() # Track workloads we've already bid on
+bidding_lock = threading.Lock() # To prevent concurrent bidding for the same workload
 
 def discovery_polling_task():
     """Continuously poll for new auctions if we haven't bid on them yet."""
@@ -48,7 +49,10 @@ def discovery_polling_task():
                 workload_id = auction['workload_id']
                 status = auction['status']
                 
-                if status == 'active' and workload_id not in processed_workloads:
+                with bidding_lock:
+                    is_new = status == 'active' and workload_id not in processed_workloads
+                
+                if is_new:
                     print(f"🔍 [Discovery] Found new active auction: {workload_id}. Triggering bid process...", flush=True)
                     perform_bidding(workload_id)
         except Exception as e:
@@ -219,8 +223,10 @@ def log_to_global(message, level="INFO"):
         print(f"Failed to send log to global: {e}")
 
 def perform_bidding(workload_id: str):
-    if workload_id in processed_workloads:
-        return
+    with bidding_lock:
+        if workload_id in processed_workloads:
+            return
+        processed_workloads.add(workload_id)
     
     log_to_global(f"🎬 Starting bidding process for {workload_id}...")
     print(f"[{CLUSTER_ID}] 🎬 Starting bidding process for {workload_id}...")
