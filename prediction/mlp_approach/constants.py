@@ -8,11 +8,11 @@ NUMERIC_COLS = [
     "mem_req", # important 4
     "num_tasks", 
     "run_time",
-    "priority"
+    # "priority"
 ]
 
 CATEGORICAL_COLS = [
-    "user_id",   # Encode as categorical to capture per-user profiles
+    # "user_id",   # Encode as categorical to capture per-user profiles
     # "priority",  # optional priority as categorical
 ]
 
