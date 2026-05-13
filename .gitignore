@@ -4,6 +4,13 @@
 *.parquet
 *.pth
 *.pt
+!prediction/mlp_approach/best_mlp.pt
+!transactions/fabric-py/fabric-sdk-py/cpu_cluster_setup/best_mlp.pt
+!transactions/fabric-py/fabric-sdk-py/gpu_cluster_setup/best_mlp.pt
+!transactions/fabric-py/fabric-sdk-py/api/best_mlp.pt
+!transactions/fabric-py/fabric-sdk-py/global_orchestrator_setup/best_mlp.pt
+!transactions/fabric-py/fabric-sdk-py/test/fixtures/gpu_worker/best_mlp.pt
+!transactions/fabric-py/fabric-sdk-py/test/fixtures/worker/best_mlp.pt
 __pycache__/
 .DS_STORE
 *.env

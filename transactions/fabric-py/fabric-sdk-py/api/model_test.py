@@ -17,7 +17,7 @@ def get_model_bundle():
     # ---------------------------------------------------------------
     # 1. Load the saved inference bundle
     # ---------------------------------------------------------------
-    bundle_path = "../../../prediction/mlp_power_predictor.pth"
+    bundle_path = "best_mlp.pt"
     bundle = torch.load(bundle_path, map_location="cpu")
     # print(f"✅ Loaded model bundle: {bundle_path}")
 
