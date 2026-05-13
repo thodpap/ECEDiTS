@@ -1,22 +1,28 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { Zap, Cpu, Server, Globe, MousePointer2, Move, ZoomIn, ZoomOut, Maximize } from 'lucide-react';
+import { Zap, Cpu, Server, Globe, MousePointer2, ZoomIn, ZoomOut, Maximize, Activity } from 'lucide-react';
 
 const NetworkMap: React.FC = () => {
   const [clusters, setClusters] = useState<any[]>([]);
   const [realWorkers, setRealWorkers] = useState<Record<string, any[]>>({});
+  const [auctions, setAuctions] = useState<any[]>([]);
   const [viewBox, setViewBox] = useState({ x: 0, y: 0, w: 1000, h: 600 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [isDraggingPan, setIsDraggingPan] = useState(false);
+  const [draggingNode, setDraggingNode] = useState<string | null>(null);
+  const [nodePositions, setNodePositions] = useState<Record<string, {x: number, y: number}>>({});
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
-    const fetchClusters = async () => {
+    const fetchData = async () => {
       try {
-        const res = await axios.get('http://localhost:4000/api/clusters');
-        setClusters(res.data);
+        const [clusterRes, auctionRes] = await Promise.all([
+          axios.get('http://localhost:4000/api/clusters').catch(() => ({ data: [] })),
+          axios.get('http://localhost:4000/api/auctions').catch(() => ({ data: [] }))
+        ]);
+        setClusters(clusterRes.data);
+        setAuctions(auctionRes.data);
         
-        res.data.forEach(async (cluster: any) => {
+        clusterRes.data.forEach(async (cluster: any) => {
           try {
             const wRes = await axios.get(`http://localhost:4000/api/clusters/${cluster.cluster_id}/workers`);
             setRealWorkers(prev => ({ ...prev, [cluster.cluster_id]: wRes.data }));
@@ -25,63 +31,106 @@ const NetworkMap: React.FC = () => {
           }
         });
       } catch (e) {
-        console.error('Failed to fetch clusters', e);
+        console.error('Failed to fetch network map data', e);
       }
     };
-    fetchClusters();
-    const interval = setInterval(fetchClusters, 10000);
+    fetchData();
+    const interval = setInterval(fetchData, 3000); // Poll faster for live auction effect
     return () => clearInterval(interval);
   }, []);
 
-  // Node Calculation
-  const nodes: any[] = [
-    { id: 'go', label: 'Global Marketplace', x: 500, y: 80, type: 'go', status: 'UP' },
-  ];
+  // Update Node Positions based on current data
+  useEffect(() => {
+    setNodePositions(prev => {
+      const newPositions = { ...prev };
+      let changed = false;
+
+      if (!newPositions['go']) {
+        newPositions['go'] = { x: 500, y: 80 };
+        changed = true;
+      }
+
+      const activeClusters = clusters.filter(c => c.status === 'UP');
+      activeClusters.forEach((cluster, idx) => {
+        const clusterId = `cluster-${cluster.cluster_id}`;
+        if (!newPositions[clusterId]) {
+          const clusterX = activeClusters.length === 1 ? 500 : 200 + (idx * (600 / (activeClusters.length - 1 || 1)));
+          newPositions[clusterId] = { x: clusterX, y: 250 };
+          changed = true;
+        }
+
+        const workers = (realWorkers[cluster.cluster_id] || []).filter(w => w.status !== 'offline');
+        workers.forEach((worker, wIdx) => {
+          const workerId = `worker-${cluster.cluster_id}-${wIdx}`;
+          if (!newPositions[workerId]) {
+            const clusterX = newPositions[clusterId].x;
+            const workerX = workers.length === 1 ? clusterX : (clusterX - 150) + (wIdx * (300 / (workers.length - 1 || 1)));
+            newPositions[workerId] = { x: workerX, y: 420 };
+            changed = true;
+          }
+        });
+      });
+
+      return changed ? newPositions : prev;
+    });
+  }, [clusters, realWorkers]);
+
+  // Compute Active Nodes and Connections
+  const computedNodes: any[] = [];
   const connections: any[] = [];
 
-  const activeClusters = clusters.filter(c => c.status === 'UP');
-  activeClusters.forEach((cluster, idx) => {
-    const clusterX = activeClusters.length === 1 ? 500 : 200 + (idx * (600 / (activeClusters.length - 1 || 1)));
-    const clusterId = `cluster-${cluster.cluster_id}`;
-    
-    nodes.push({
-      id: clusterId,
-      label: cluster.cluster_id,
-      x: clusterX,
-      y: 250,
-      type: 'cluster',
-      clusterType: cluster.cluster_type,
+  if (nodePositions['go']) {
+    computedNodes.push({
+      id: 'go',
+      label: 'Global Marketplace',
+      x: nodePositions['go'].x,
+      y: nodePositions['go'].y,
+      type: 'go',
       status: 'UP'
     });
-    
-    connections.push({ from: 'go', to: clusterId });
+  }
+
+  const activeClusters = clusters.filter(c => c.status === 'UP');
+  activeClusters.forEach(cluster => {
+    const clusterId = `cluster-${cluster.cluster_id}`;
+    if (nodePositions[clusterId]) {
+      computedNodes.push({
+        id: clusterId,
+        label: cluster.cluster_id,
+        x: nodePositions[clusterId].x,
+        y: nodePositions[clusterId].y,
+        type: 'cluster',
+        clusterType: cluster.cluster_type,
+        status: 'UP'
+      });
+      connections.push({ from: 'go', to: clusterId });
+    }
 
     const workers = (realWorkers[cluster.cluster_id] || []).filter(w => w.status !== 'offline');
     workers.forEach((worker, wIdx) => {
-        const workerId = `worker-${cluster.cluster_id}-${wIdx}`;
-        const workerX = workers.length === 1 ? clusterX : (clusterX - 100) + (wIdx * (200 / (workers.length - 1)));
-        
-        nodes.push({
-            id: workerId,
-            label: worker.model,
-            x: workerX,
-            y: 420,
-            type: 'worker',
-            status: 'UP',
-            realStatus: worker.status
+      const workerId = `worker-${cluster.cluster_id}-${wIdx}`;
+      if (nodePositions[workerId]) {
+        computedNodes.push({
+          id: workerId,
+          label: worker.model,
+          x: nodePositions[workerId].x,
+          y: nodePositions[workerId].y,
+          type: 'worker',
+          status: 'UP',
+          realStatus: worker.status
         });
         connections.push({ from: clusterId, to: workerId });
+      }
     });
   });
 
-  // Zoom / Pan Handlers
+  // Handlers
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
     const zoomFactor = e.deltaY > 0 ? 1.1 : 0.9;
     const newW = viewBox.w * zoomFactor;
     const newH = viewBox.h * zoomFactor;
     
-    // Zoom towards center
     const dx = (viewBox.w - newW) / 2;
     const dy = (viewBox.h - newH) / 2;
 
@@ -94,27 +143,52 @@ const NetworkMap: React.FC = () => {
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    setIsDragging(true);
-    setDragStart({ x: e.clientX, y: e.clientY });
+    if ((e.target as Element).tagName === 'svg' || (e.target as Element).tagName === 'rect') {
+      setIsDraggingPan(true);
+    }
+  };
+
+  const handleNodeMouseDown = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setDraggingNode(id);
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging) return;
-    const dx = (dragStart.x - e.clientX) * (viewBox.w / 1000);
-    const dy = (dragStart.y - e.clientY) * (viewBox.h / 600);
+    const svgRect = svgRef.current?.getBoundingClientRect();
+    if (!svgRect) return;
+
+    const scaleX = viewBox.w / svgRect.width;
+    const scaleY = viewBox.h / svgRect.height;
     
-    setViewBox(prev => ({ ...prev, x: prev.x + dx, y: prev.y + dy }));
-    setDragStart({ x: e.clientX, y: e.clientY });
+    // Fallback if movementX/Y is zero in some synthetic events
+    const dx = (e.movementX || 0) * scaleX;
+    const dy = (e.movementY || 0) * scaleY;
+
+    if (draggingNode) {
+      setNodePositions(prev => {
+        const node = prev[draggingNode];
+        if (!node) return prev;
+        return { ...prev, [draggingNode]: { x: node.x + dx, y: node.y + dy } };
+      });
+    } else if (isDraggingPan) {
+      setViewBox(prev => ({ ...prev, x: prev.x - dx, y: prev.y - dy }));
+    }
   };
 
-  const handleMouseUp = () => setIsDragging(false);
+  const handleMouseUp = () => {
+    setIsDraggingPan(false);
+    setDraggingNode(null);
+  };
 
   const resetView = () => setViewBox({ x: 0, y: 0, w: 1000, h: 600 });
+  const zoomIn = () => handleWheel({ deltaY: -100, preventDefault: () => {} } as any);
+  const zoomOut = () => handleWheel({ deltaY: 100, preventDefault: () => {} } as any);
+
+  const activeAuctionCount = auctions.filter(a => a.status === 'active').length;
 
   return (
     <div className="card" style={{ padding: 0, display: 'flex', flexDirection: 'column', minHeight: '600px', overflow: 'hidden', position: 'relative' }}>
       
-      {/* Top Header */}
       <div style={{ padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(8px)', zIndex: 10, borderBottom: '1px solid var(--border-color)' }}>
         <div>
           <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -122,13 +196,18 @@ const NetworkMap: React.FC = () => {
             Distributed Topology
           </h3>
           <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
-            Real-time visualization of global compute nodes.
+            Real-time visualization of global compute nodes. Drag nodes to organize. Scroll to zoom.
           </p>
         </div>
         
         <div style={{ display: 'flex', gap: '0.5rem' }}>
+          {activeAuctionCount > 0 && (
+            <div style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', borderRadius: '0.375rem', backgroundColor: 'rgba(251, 146, 60, 0.1)', color: 'var(--accent-orange)', display: 'flex', alignItems: 'center', gap: '0.5rem', border: '1px solid var(--accent-orange)', animation: 'pulse 2s infinite' }}>
+              <Activity size={14} /> {activeAuctionCount} Live Auction{activeAuctionCount > 1 ? 's' : ''}
+            </div>
+          )}
           <div className="btn-small" onClick={resetView} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <Maximize size={14} /> Reset
+            <Maximize size={14} /> Reset View
           </div>
           <div style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', borderRadius: '0.375rem', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <div className="status-dot status-up" /> {activeClusters.length} Clusters Online
@@ -136,15 +215,13 @@ const NetworkMap: React.FC = () => {
         </div>
       </div>
 
-      {/* Control Overlay */}
-      <div style={{ position: 'absolute', bottom: '1.5rem', right: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', zIndex: 10 }}>
-        <button onClick={() => handleWheel({ deltaY: -100, preventDefault: () => {} } as any)} className="card" style={{ padding: '0.5rem', border: '1px solid var(--border-color)' }}><ZoomIn size={18} /></button>
-        <button onClick={() => handleWheel({ deltaY: 100, preventDefault: () => {} } as any)} className="card" style={{ padding: '0.5rem', border: '1px solid var(--border-color)' }}><ZoomOut size={18} /></button>
+      <div style={{ position: 'absolute', bottom: '4rem', right: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', zIndex: 10 }}>
+        <button onClick={zoomIn} className="card" style={{ padding: '0.5rem', border: '1px solid var(--border-color)', cursor: 'pointer' }}><ZoomIn size={18} /></button>
+        <button onClick={zoomOut} className="card" style={{ padding: '0.5rem', border: '1px solid var(--border-color)', cursor: 'pointer' }}><ZoomOut size={18} /></button>
       </div>
 
-      {/* SVG Canvas */}
       <div 
-        style={{ flex: 1, backgroundColor: '#020617', cursor: isDragging ? 'grabbing' : 'grab', position: 'relative' }}
+        style={{ flex: 1, backgroundColor: '#020617', cursor: isDraggingPan ? 'grabbing' : draggingNode ? 'grabbing' : 'grab', position: 'relative' }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -157,14 +234,13 @@ const NetworkMap: React.FC = () => {
           height="100%" 
           viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`}
           preserveAspectRatio="xMidYMid meet"
+          style={{ display: 'block' }}
         >
           <defs>
-            {/* Cyber Grid Pattern */}
             <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
               <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(56, 189, 248, 0.05)" strokeWidth="1" />
             </pattern>
             
-            {/* Glow Filters */}
             <filter id="glow">
               <feGaussianBlur stdDeviation="2.5" result="coloredBlur" />
               <feMerge>
@@ -173,31 +249,31 @@ const NetworkMap: React.FC = () => {
               </feMerge>
             </filter>
 
-            <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="rgba(56, 189, 248, 0)" />
-              <stop offset="50%" stopColor="var(--accent-blue)" />
-              <stop offset="100%" stopColor="rgba(56, 189, 248, 0)" />
-            </linearGradient>
+            <filter id="auction-glow">
+              <feGaussianBlur stdDeviation="4" result="coloredBlur" />
+              <feMerge>
+                <feMergeNode in="coloredBlur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
           </defs>
 
           {/* Background Grid */}
-          <rect x={viewBox.x - 1000} y={viewBox.y - 1000} width={viewBox.w + 2000} height={viewBox.h + 2000} fill="url(#grid)" />
+          <rect x={viewBox.x - 2000} y={viewBox.y - 2000} width={viewBox.w + 4000} height={viewBox.h + 4000} fill="url(#grid)" />
 
           {/* Connection Lines */}
           {connections.map((conn, i) => {
-            const from = nodes.find(n => n.id === conn.from);
-            const to = nodes.find(n => n.id === conn.to);
+            const from = computedNodes.find(n => n.id === conn.from);
+            const to = computedNodes.find(n => n.id === conn.to);
             if (!from || !to) return null;
             
             return (
               <g key={i}>
-                {/* Static base line */}
                 <line
                   x1={from.x} y1={from.y} x2={to.x} y2={to.y}
                   stroke="rgba(56, 189, 248, 0.1)"
                   strokeWidth="1.5"
                 />
-                {/* Animated "data flow" line */}
                 <line
                   x1={from.x} y1={from.y} x2={to.x} y2={to.y}
                   stroke="var(--accent-blue)"
@@ -212,11 +288,42 @@ const NetworkMap: React.FC = () => {
             );
           })}
 
+          {/* Live Auction Visualizations */}
+          {auctions.filter(a => a.status === 'active').map((auction, idx) => {
+            const from = computedNodes.find(n => n.id === 'go');
+            if (!from) return null;
+            
+            return activeClusters.map(cluster => {
+              const to = computedNodes.find(n => n.id === `cluster-${cluster.cluster_id}`);
+              if (!to) return null;
+
+              return (
+                <g key={`auction-${auction.workload_id}-${cluster.cluster_id}`}>
+                   {/* Golden ray representing negotiation/broadcasting */}
+                   <line
+                     x1={from.x} y1={from.y} x2={to.x} y2={to.y}
+                     stroke="var(--accent-orange)"
+                     strokeWidth="3"
+                     strokeDasharray="15, 15"
+                     filter="url(#auction-glow)"
+                     opacity="0.8"
+                   >
+                     <animate attributeName="stroke-dashoffset" from="30" to="0" dur="0.8s" repeatCount="indefinite" />
+                   </line>
+                </g>
+              );
+            });
+          })}
+
           {/* Node Elements */}
-          {nodes.map(node => (
-            <g key={node.id} transform={`translate(${node.x}, ${node.y})`}>
+          {computedNodes.map(node => (
+            <g 
+              key={node.id} 
+              transform={`translate(${node.x}, ${node.y})`} 
+              style={{ cursor: draggingNode === node.id ? 'grabbing' : 'grab' }}
+              onMouseDown={(e) => handleNodeMouseDown(e, node.id)}
+            >
               
-              {/* Outer Pulse for active nodes */}
               {node.status === 'UP' && (
                 <circle r={node.type === 'go' ? 50 : 35} fill="none" stroke={node.type === 'go' ? 'var(--accent-blue)' : node.type === 'cluster' ? 'var(--accent-green)' : 'var(--accent-orange)'} strokeWidth="1" opacity="0.3">
                     <animate attributeName="r" from={node.type === 'go' ? 35 : 25} to={node.type === 'go' ? 55 : 45} dur="2s" repeatCount="indefinite" />
@@ -224,7 +331,13 @@ const NetworkMap: React.FC = () => {
                 </circle>
               )}
 
-              {/* Main Node Shape */}
+              {/* Enhanced active auction glow on Marketplace node */}
+              {node.type === 'go' && activeAuctionCount > 0 && (
+                <circle r={45} fill="none" stroke="var(--accent-orange)" strokeWidth="3" filter="url(#auction-glow)">
+                    <animate attributeName="opacity" values="0.2;0.8;0.2" dur="1s" repeatCount="indefinite" />
+                </circle>
+              )}
+
               <circle
                 r={node.type === 'go' ? 32 : node.type === 'cluster' ? 24 : 18}
                 fill="#0f172a"
@@ -237,32 +350,45 @@ const NetworkMap: React.FC = () => {
                 filter="url(#glow)"
               />
 
-              {/* Inner Icon */}
               <g transform={`translate(-10, -10)`} style={{ pointerEvents: 'none' }}>
                 {node.type === 'go' ? <Globe size={20} color="var(--accent-blue)" /> :
                  node.type === 'cluster' ? <Cpu size={20} color="var(--accent-green)" /> :
                  <Server size={18} color="var(--accent-orange)" />}
               </g>
 
-              {/* Labels */}
+              {/* Background pill for text to ensure visibility */}
+              <rect 
+                x={-60} 
+                y={node.type === 'go' ? 42 : 32} 
+                width={120} 
+                height={20} 
+                rx={10} 
+                fill="#0f172a" 
+                opacity={0.8}
+                style={{ pointerEvents: 'none' }}
+              />
+
+              {/* Full Name Display */}
               <text
-                y={node.type === 'go' ? 55 : 45}
+                y={node.type === 'go' ? 56 : 46}
                 textAnchor="middle"
                 fill="var(--text-primary)"
-                fontSize={node.type === 'worker' ? "10" : "12"}
+                fontSize={node.type === 'worker' ? "11" : "13"}
                 fontWeight="700"
                 fontFamily="monospace"
+                style={{ pointerEvents: 'none', userSelect: 'none' }}
               >
-                {node.label.toUpperCase()}
+                {node.label}
               </text>
               
               {node.clusterType && (
                 <text
-                  y={60}
+                  y={65}
                   textAnchor="middle"
                   fill="var(--text-secondary)"
-                  fontSize="9"
+                  fontSize="10"
                   fontFamily="monospace"
+                  style={{ pointerEvents: 'none', userSelect: 'none' }}
                 >
                   TYPE: {node.clusterType.toUpperCase()}
                 </text>
@@ -271,17 +397,15 @@ const NetworkMap: React.FC = () => {
           ))}
         </svg>
 
-        {/* Empty State Overlay */}
         {clusters.length === 0 && (
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'rgba(56, 189, 248, 0.4)', gap: '1rem', backgroundColor: 'rgba(2, 6, 23, 0.6)', backdropFilter: 'blur(4px)' }}>
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'rgba(56, 189, 248, 0.4)', gap: '1rem', backgroundColor: 'rgba(2, 6, 23, 0.6)', backdropFilter: 'blur(4px)', pointerEvents: 'none' }}>
             <Zap size={48} className="animate-pulse" />
             <p style={{ fontFamily: 'monospace', letterSpacing: '0.1em' }}>INITIALIZING SCAN...</p>
           </div>
         )}
       </div>
 
-      {/* Legend Bottom Bar */}
-      <div style={{ padding: '1rem', display: 'flex', justifyContent: 'center', gap: '2rem', fontSize: '0.75rem', borderTop: '1px solid var(--border-color)', background: 'var(--bg-secondary)', fontFamily: 'monospace' }}>
+      <div style={{ padding: '1rem', display: 'flex', justifyContent: 'center', gap: '2rem', fontSize: '0.75rem', borderTop: '1px solid var(--border-color)', background: 'var(--bg-secondary)', fontFamily: 'monospace', zIndex: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--accent-blue)', boxShadow: '0 0 8px var(--accent-blue)' }} />
           <span>MARKETPLACE</span>
@@ -294,8 +418,14 @@ const NetworkMap: React.FC = () => {
           <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--accent-orange)', boxShadow: '0 0 8px var(--accent-orange)' }} />
           <span>WORKER NODE</span>
         </div>
+        {activeAuctionCount > 0 && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-orange)' }}>
+            <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--accent-orange)', animation: 'pulse 1.5s infinite' }} />
+            <span>LIVE AUCTION</span>
+          </div>
+        )}
         <div style={{ marginLeft: 'auto', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <MousePointer2 size={12} /> DRAG TO PAN / SCROLL TO ZOOM
+          <MousePointer2 size={12} /> DRAG NODES OR PAN / SCROLL TO ZOOM
         </div>
       </div>
     </div>
