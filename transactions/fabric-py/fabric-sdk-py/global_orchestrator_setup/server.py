@@ -6,7 +6,7 @@ import test_pb2
 import test_pb2_grpc
 import resources1
 import threading
-import csv_db as mysql
+import csv_db as db
 import requests
 import time
 from datetime import datetime
@@ -16,7 +16,7 @@ from hfc.fabric import Client
 
 AUCTION_DURATION_SECONDS = int(os.getenv("AUCTION_DURATION_SECONDS", "45"))
 
-# No longer using DB_CONFIG for MySQL
+# No longer using DB_CONFIG for CSV database
 DB_DIR = os.getenv("DB_DIR", "./db_data")
 
 
@@ -338,7 +338,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             self.active_clusters[request.cluster_id] = request
             print(f"📡 Cluster Registered: {request.cluster_id} ({request.cluster_type.upper()}) at {request.orchestrator_ip}:{request.port}")
             
-            # Persist to MySQL
+            # Persist to CSV database
             try:
                 conn = self._get_db_connection()
                 cursor = conn.cursor()
@@ -355,7 +355,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                 cursor.close()
                 conn.close()
             except Exception as e:
-                print(f"❌ Error persisting cluster to MySQL: {e}")
+                print(f"❌ Error persisting cluster to CSV database: {e}")
 
         return test_pb2.Message(contents="✅ Cluster registration successful")
 
@@ -365,7 +365,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             return test_pb2.ClusterList(clusters=clusters)
 
     def _get_db_connection(self):
-        return mysql.connect()
+        return db.connect()
 
     def _get_required_nodes_locked(self) -> set[str]:
         # Get active clusters of the required type from our dynamic registration map
@@ -408,7 +408,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
         self.auction_active = False
         self.auction_result = resources1.run_auction(self.bids)
 
-        # Save auction and bids to MySQL
+        # Save auction and bids to CSV database
         try:
             conn = self._get_db_connection()
             cursor = conn.cursor()
@@ -464,7 +464,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             cursor.close()
             conn.close()
         except Exception as e:
-            print(f"❌ Error saving to MySQL: {e}")
+            print(f"❌ Error saving to CSV database: {e}")
 
         # Insert winner payment to ledger only when a winner exists.
         if self.bids:
@@ -550,7 +550,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             self.auction_result = None
             self.auction_start_time = time.time()
 
-            # Create auction entry in MySQL
+            # Create auction entry in CSV database
             try:
                 conn = self._get_db_connection()
                 cursor = conn.cursor()
@@ -559,7 +559,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                 cursor.close()
                 conn.close()
             except Exception as e:
-                print(f"❌ Error creating auction in MySQL: {e}")
+                print(f"❌ Error creating auction in CSV database: {e}")
 
             msg = f"✅ Auction started for workload {self.current_workload_id} from {self.client_ip}"
             print(msg)
@@ -680,7 +680,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                 final_price=auction.get("final_price") or 0,
             )
         except Exception as e:
-            print(f"❌ Error querying MySQL: {e}")
+            print(f"❌ Error querying CSV database: {e}")
             return test_pb2.WorkloadHistory(workload_id=request.workload_id)
 
     def start_auction_timer(self):
@@ -820,3 +820,4 @@ def serve():
 if __name__ == "__main__":
     logging.basicConfig()
     serve()
+  serve()

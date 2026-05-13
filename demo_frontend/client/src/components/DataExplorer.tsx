@@ -213,7 +213,7 @@ const DataExplorer: React.FC = () => {
                 <div className="animate-spin" style={{ display: 'inline-block', marginBottom: '1rem' }}>
                     <RefreshCw size={32} />
                 </div>
-                <p>Querying {activeSource.toUpperCase()} database...</p>
+                <p>Querying {activeSource.toUpperCase()} source...</p>
             </div>
         ) : renderTable()}
       </div>

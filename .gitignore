@@ -5,3 +5,6 @@
 __pycache__/
 .DS_STORE
 *.env
+
+# Database data directories
+*_db_data/

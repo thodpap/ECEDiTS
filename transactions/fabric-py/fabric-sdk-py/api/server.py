@@ -6,7 +6,6 @@ import test_pb2
 import test_pb2_grpc
 import resources1
 import threading
-from pymongo import MongoClient
 from datetime import datetime
 import asyncio
 from hfc.fabric import Client
@@ -178,7 +177,6 @@ def insert_to_ledger(loop, cli, admin, sender, receiver, amount):
 class apiServicer(test_pb2_grpc.firstApiServicer):
 
     def __init__(self):
-        # self.db = resources1.read_route_guide_database()
         self.cli, self.org1_admin, self.loop = initiate_fabric()
         self.bids = []
         self.auction_active = False
@@ -190,10 +188,8 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
         self.client_ip = None
         self.client_workload_type = "cpu"
 
-        # MongoDB setup
-        client = MongoClient("mongodb://localhost:27017/")
-        self.mongo_db = client["auctionDB"]
-        self.bids_collection = self.mongo_db["bids"]
+        # CSV setup
+        self.bids_csv_path = "bids_collection.csv"
 
         # Track workload IDs
         self.current_workload_id = None
@@ -237,34 +233,6 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
 
         self.auction_active = False
         self.auction_result = resources1.run_auction(self.bids)
-
-        # Save auction to MongoDB
-        self.bids_collection.insert_one({
-            "workload_id": self.current_workload_id,
-            "created_at": datetime.utcnow(),
-            "initiator_cpu": self.client_cpu,
-            "initiator_resource": self.client_workload_type,
-            "server_ip": self.ip,
-            "initiator_location": self.client_time,
-            "bids": [
-                {
-                    "price": bid.price,
-                    "expected_kW": bid.expected_kW,
-                    "expected_time": bid.expected_time,
-                    "address": bid.server.address,
-                    "timestamp": datetime.utcnow(),
-                    "cpu_model": decode_resource_tagged_model(bid.cpu_model)[1],
-                    "resource_type": decode_resource_tagged_model(bid.cpu_model)[0],
-                    "location": bid.location,
-                }
-                for bid in self.bids
-            ],
-            "auction_result": {
-                "winner": self.auction_result.winner,
-                "bid_price": self.auction_result.bid_price,
-                "final_price": self.auction_result.final_price,
-            },
-        })
 
         # Insert winner payment to ledger only when a winner exists.
         if self.auction_result.winner:
@@ -327,12 +295,20 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
 
     def GetWorkloadHistory(self, request, context):
         # Return the most recent auction record for this workload_id.
-        doc = self.bids_collection.find_one(
-            {"workload_id": request.workload_id},
-            sort=[("_id", -1)],
-        )
+        import csv
+        import json
+        doc = None
+        if os.path.isfile(self.bids_csv_path):
+            with open(self.bids_csv_path, "r", newline="") as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    if row["workload_id"] == request.workload_id:
+                        doc = row
+        
         if not doc:
             return test_pb2.WorkloadHistory(workload_id=request.workload_id)
+        
+        bids_data = json.loads(doc.get("bids", "[]"))
         
         # Convert DB document into protobuf
         return test_pb2.WorkloadHistory(
@@ -346,15 +322,15 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                     expected_kW=bid["expected_kW"],
                     expected_time=bid["expected_time"],
                     address=bid["address"],
-                    timestamp=bid["timestamp"].isoformat() if bid.get("timestamp") else "",
+                    timestamp=bid["timestamp"],
                     cpu=bid["cpu_model"],
                     location=bid["location"]
                 )
-                for bid in doc.get("bids", [])
+                for bid in bids_data
             ],
-            winner=doc["auction_result"]["winner"],
-            bid_price=doc["auction_result"]["bid_price"],
-            final_price=doc["auction_result"]["final_price"],
+            winner=doc.get("winner", ""),
+            bid_price=float(doc.get("bid_price", 0)),
+            final_price=float(doc.get("final_price", 0)),
         )
 
     def start_auction_timer(self):
@@ -461,6 +437,23 @@ def serve():
     server.add_insecure_port("[::]:50051")
     server.start()
     server.wait_for_termination()
+
+if __name__ == "__main__":
+    logging.basicConfig()
+    serve()rmination()
+
+if __name__ == "__main__":
+    logging.basicConfig()
+    serve()_pb2_grpc.add_firstApiServicer_to_server(
+        apiServicer(), server
+    )
+    server.add_insecure_port("[::]:50051")
+    server.start()
+    server.wait_for_termination()
+
+if __name__ == "__main__":
+    logging.basicConfig()
+    serve()rmination()
 
 if __name__ == "__main__":
     logging.basicConfig()

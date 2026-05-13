@@ -7,10 +7,10 @@ The Global Orchestrator serves as the authoritative coordinator and primary entr
 ### Consolidated Service Model
 Unlike traditional microservices that separate gRPC and REST, the Orchestrator runs both in a single process container. This decision minimizes internal networking latency and simplifies state sharing between the auction logic (gRPC) and the external client interface (FastAPI).
 
-### Transition to Relational Persistence (MySQL)
-The shift from MongoDB to MariaDB/MySQL was driven by the need for strict relational integrity in the auction process. 
-- **ACID Compliance:** Ensures that bid increments and winner selection are atomic and consistent.
-- **Relational Schema:** Allows for complex auditing of workload lifecycles by linking `auctions` directly to `bids` via foreign keys, providing a clear trail from request to settlement.
+### Transition to CSV-based Persistence (`csv_db.py`)
+The system utilizes a custom CSV-based persistence layer (`csv_db.py`) to manage auction records and telemetry. This provides a lightweight, zero-dependency storage solution that maintains the necessary state for the auction process.
+- **Simplicity:** No external database server required.
+- **Transparency:** Data is stored in human-readable CSV format, facilitating easy auditing and debugging.
 
 ## System Components
 
@@ -40,4 +40,4 @@ The Orchestrator acts as the "Chaincode Manager." It doesn't just record data; i
 
 ## Deployment & Persistence
 
-The setup is designed for zero-configuration persistence. By mapping `./global_db_data` to `/var/lib/mysql`, the container can be destroyed and recreated without losing the historical record of the marketplace.
+The setup is designed for zero-configuration persistence. By using the `./db_data` directory for CSV storage, the container can be destroyed and recreated while maintaining the historical record of the marketplace.

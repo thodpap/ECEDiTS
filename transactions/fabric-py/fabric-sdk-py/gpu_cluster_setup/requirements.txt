@@ -42,7 +42,6 @@ psutil>=7.1.0
 pyarrow>=21.0.0
 pycparser>=2.23
 pycryptodomex>=3.23.0
-pymongo>=4.15.1
 pyparsing>=3.2.5
 python-dateutil>=2.9.0.post0
 python-dotenv>=1.1.1
@@ -64,5 +63,5 @@ typing-inspection>=0.4.1
 tzdata>=2025.2
 uvicorn>=0.37.0
 yarl>=1.22.0
-# mysql-connector-python removed (using csv_db)
+# Database driver removed (using csv_db)
 ollama

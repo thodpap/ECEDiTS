@@ -10,7 +10,7 @@ Instead of each worker acting independently, the `local_orchestrator.py` acts as
 - **Resource Abstraction:** The Global Orchestrator sees the cluster as a single bidding entity, while the Local Orchestrator handles the internal scheduling and logging.
 
 ### Telemetry Strategy: High-Resolution vs. Aggregate
-The dual-table MySQL strategy addresses two distinct analytical needs:
+The dual-table CSV database strategy addresses two distinct analytical needs:
 1. **`workload_metrics_history` (The "Black Box"):** By capturing metrics every 10 seconds, the system provides a forensic level of detail. This allows for identifying thermal throttling points, power spikes, or core under-utilization during a job.
 2. **`workload_averages` (The "Benchmark"):** This table provides the high-level KPIs needed for long-term capacity planning and cost estimation.
 
@@ -31,10 +31,10 @@ The monitoring logic is decoupled from the workload execution via Python's `mult
 1. **Bidding:** The worker queries the Global Orchestrator for workload requirements.
 2. **Execution:** Upon winning, the worker launches the requested Docker container.
 3. **Observation:** A parallel process samples CPU temperature, core usage, and power every 10 seconds.
-4. **Reporting:** Each sample is POSTed to the Local Orchestrator's MySQL database.
+4. **Reporting:** Each sample is POSTed to the Local Orchestrator's CSV database.
 5. **Finalization:** Post-execution, the worker calculates total averages and updates the Local Orchestrator.
 
 ## Configuration & Deployment
 
-- **Containerization:** The `Dockerfile.orchestrator` manages the MariaDB lifecycle, while `Dockerfile.worker` focuses on execution.
+- **Containerization:** The `Dockerfile.orchestrator` manages the CSV database lifecycle, while `Dockerfile.worker` focuses on execution.
 - **Persistence:** Volume mapping to `./cpu_db_data` ensures that the cluster's internal "memory" is preserved across reboots.

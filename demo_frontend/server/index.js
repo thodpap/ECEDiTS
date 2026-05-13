@@ -2,33 +2,50 @@ const express = require('express');
 const axios = require('axios');
 const cors = require('cors');
 const morgan = require('morgan');
-const mysql = require('mysql2/promise');
+const fs = require('fs');
+const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
 const GLOBAL_ORCHESTRATOR_URL = process.env.GLOBAL_ORCHESTRATOR_URL || 'http://localhost:3000';
 
-// Database Configs (Ports exposed via docker-compose)
-const dbConfigs = {
-  global: { host: 'localhost', port: 3306, user: 'root', password: '', database: 'auctionDB' },
-  cpu: { host: 'localhost', port: 3307, user: 'root', password: '', database: 'localOrchestratorDB' },
-  gpu: { host: 'localhost', port: 3308, user: 'root', password: '', database: 'localOrchestratorDB' }
+const dbDirs = {
+  global: path.join(__dirname, '../../transactions/fabric-py/fabric-sdk-py/global_orchestrator_setup/global_db_data'),
+  cpu: path.join(__dirname, '../../transactions/fabric-py/fabric-sdk-py/cpu_cluster_setup/cpu_db_data'),
+  gpu: path.join(__dirname, '../../transactions/fabric-py/fabric-sdk-py/gpu_cluster_setup/gpu_db_data')
 };
 
 app.use(cors());
 app.use(morgan('dev'));
 app.use(express.json());
 
-// Helper to query DBs safely
-async function queryDB(config, sql, params = []) {
+// Helper to query CSVs safely, acting as a mock DB
+async function queryDB(config, table) {
+  const dir = dbDirs[config];
+  if (!dir) return [];
+  const file = path.join(dir, `${table}.csv`);
+  if (!fs.existsSync(file)) return [];
+  
   try {
-    const connection = await mysql.createConnection(config);
-    const [rows] = await connection.execute(sql, params);
-    await connection.end();
-    return rows;
+    const content = fs.readFileSync(file, 'utf8');
+    const lines = content.split('\n').filter(l => l.trim() !== '');
+    if (lines.length === 0) return [];
+    
+    const headers = lines[0].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(h => h.replace(/^"|"$/g, '').trim());
+    
+    let rows = [];
+    for (let i = 1; i < lines.length; i++) {
+        const values = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(v => v ? v.replace(/^"|"$/g, '').trim() : '');
+        let row = {};
+        for(let j=0; j<headers.length; j++) {
+            row[headers[j]] = values[j] || '';
+        }
+        rows.push(row);
+    }
+    return rows.reverse().slice(0, 100);
   } catch (err) {
-    console.error(`DB Error (${config.port}):`, err.message);
+    console.error(`CSV Error for ${file}:`, err.message);
     return [];
   }
 }

@@ -1,4 +1,4 @@
-import csv_db as mysql
+import csv_db as db
 import os
 import time
 import requests
@@ -16,11 +16,11 @@ from hfc.fabric import Client
 
 app = FastAPI()
 
-# No longer using DB_CONFIG for MySQL
+# No longer using DB_CONFIG for CSV database
 DB_DIR = os.getenv("DB_DIR", "./db_data")
 
 def get_db_connection():
-    return mysql.connect()
+    return db.connect()
 
 FASTAPI_URL = os.getenv("ORCHESTRATOR_URL", "http://localhost:3000")
 GRPC_SERVER_URL = os.getenv("GRPC_SERVER_URL", "global_orchestrator:50051")
@@ -72,12 +72,21 @@ def _init_fabric_async():
     print(f"[{CLUSTER_ID}] Starting background Blockchain Fabric initialization...", flush=True)
     try:
         fabric_loop = asyncio.new_event_loop()
-        # No need to set_event_loop here as we'll use fabric_loop directly
+        asyncio.set_event_loop(fabric_loop)
+        
         fabric_cli, fabric_admin, _ = initiate_fabric(fabric_loop)
         fabric_ready = True
         print(f"✅ [{CLUSTER_ID}] Blockchain Fabric initialized", flush=True)
+        try:
+            log_to_global(f"✅ Blockchain Fabric initialized and ready on {CLUSTER_ID}")
+        except:
+            pass
     except Exception as e:
         print(f"⚠️ [{CLUSTER_ID}] Blockchain Fabric init failed: {e}", flush=True)
+        try:
+            log_to_global(f"⚠️ Blockchain Fabric init failed on {CLUSTER_ID}: {e}", "WARNING")
+        except:
+            pass
 
 def register_with_global():
     while True:

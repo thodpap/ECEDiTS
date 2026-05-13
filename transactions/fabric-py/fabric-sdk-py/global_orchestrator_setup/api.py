@@ -5,17 +5,17 @@ import startAuction_client
 import thread_client
 import verifyPayment
 import listClusters_client
-import csv_db as mysql
+import csv_db as db
 from datetime import datetime
 import os
 
 app = FastAPI()
 
-# No longer using DB_CONFIG for MySQL
+# No longer using DB_CONFIG for CSV database
 DB_DIR = os.getenv("DB_DIR", "./db_data")
 
 def get_db_connection():
-    return mysql.connect()
+    return db.connect()
 
 @app.get("/history/{workload_id}")
 def get_history(workload_id : str):
@@ -180,7 +180,7 @@ def get_telemetry():
 def get_active_auction():
     try:
         import requests
-        # We query the gRPC server indirectly or look at MySQL for 'active'
+        # We query the gRPC server indirectly or look at CSV database for 'active'
         conn = get_db_connection()
         cursor = conn.cursor(dictionary=True)
         cursor.execute("SELECT * FROM auctions WHERE status = 'active' LIMIT 1")
