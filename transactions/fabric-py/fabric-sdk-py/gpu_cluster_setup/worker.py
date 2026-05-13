@@ -162,12 +162,15 @@ def execute_workload(w_id):
         print(f"Workload finished in {duration:.2f} seconds", flush=True)
         status = "free"
 
+CPU_MODEL = os.getenv("CPU_MODEL", "Unknown-CPU")
+
 @app.get("/status")
 def get_status():
     mem = psutil.virtual_memory()
     gpu = get_gpu_metrics()
     return {
         "status": status,
+        "cpu_model": CPU_MODEL,
         "gpu_model": get_gpu_name(),
         "location": LOCATION,
         "hostname": socket.gethostname(),

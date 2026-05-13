@@ -12,7 +12,7 @@ from datetime import datetime
 from find_price import find_price
 import asyncio
 import threading
-from hfc.fabric import Client
+# from hfc.fabric import Client
 
 app = FastAPI()
 
@@ -28,13 +28,7 @@ WORKER_HOSTS = os.getenv("WORKER_HOSTS", "http://worker_1:8001").split(",")
 CLUSTER_TYPE = os.getenv("CLUSTER_TYPE", "cpu").lower()
 CLUSTER_ID = os.getenv("CLUSTER_ID", f"{CLUSTER_TYPE}_cluster_{socket.gethostname()}")
 
-# Blockchain state
-fabric_cli = None
-fabric_admin = None
-fabric_loop = None
-fabric_ready = False
-fabric_lock = threading.Lock() # To prevent concurrent access to the same loop
-
+# Blockchain state removed
 processed_workloads = set() # Track workloads we've already bid on
 bidding_lock = threading.Lock() # To prevent concurrent bidding for the same workload
 
@@ -59,38 +53,6 @@ def discovery_polling_task():
             # Silent fail for polling to avoid log spam
             pass
         time.sleep(10)
-
-def initiate_fabric(loop):
-    # Note: Using the copied fixtures path
-    cli = Client(net_profile="test/fixtures/network.json")
-    org1_admin = cli.get_user('org1.example.com', 'Admin')
-    
-    # We don't need to create channel or join here if Global already did it,
-    # but we need the channel object in the client.
-    cli.new_channel('businesschannel')
-    
-    return cli, org1_admin, loop
-
-def _init_fabric_async():
-    global fabric_cli, fabric_admin, fabric_loop, fabric_ready
-    print(f"[{CLUSTER_ID}] Starting background Blockchain Fabric initialization...", flush=True)
-    try:
-        fabric_loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(fabric_loop)
-        
-        fabric_cli, fabric_admin, _ = initiate_fabric(fabric_loop)
-        fabric_ready = True
-        print(f"✅ [{CLUSTER_ID}] Blockchain Fabric initialized", flush=True)
-        try:
-            log_to_global(f"✅ Blockchain Fabric initialized and ready on {CLUSTER_ID}")
-        except:
-            pass
-    except Exception as e:
-        print(f"⚠️ [{CLUSTER_ID}] Blockchain Fabric init failed: {e}", flush=True)
-        try:
-            log_to_global(f"⚠️ Blockchain Fabric init failed on {CLUSTER_ID}: {e}", "WARNING")
-        except:
-            pass
 
 def register_with_global():
     while True:
@@ -277,14 +239,18 @@ def perform_bidding(workload_id: str):
                 status = w_resp.get("status", "unknown")
                 if status == "free":
                     cpu_model = w_resp.get("cpu_model", "Unknown CPU")
+                    gpu_model = w_resp.get("gpu_model", "Unknown GPU")
+                    # Use GPU model if available for score resolution, else fallback to CPU
+                    target_model = gpu_model if gpu_model != "Unknown GPU" else cpu_model
+                    
                     total_cores = w_resp.get("total_cores", 1)
                     total_mem = w_resp.get("total_memory_mb", 1024)
-                    num_gpus = w_resp.get("num_gpus", 1 if CLUSTER_TYPE == "gpu" else 0)
+                    num_gpus = 1 # GPU cluster always has 1 for prediction purposes
 
-                    log_to_global(f"🟢 [OLLAMA] Worker {w_host} is FREE. Starting heavy Ollama calculation for {cpu_model}...")
+                    log_to_global(f"🟢 [OLLAMA] Worker {w_host} is FREE. Starting heavy Ollama calculation for {target_model}...")
                     start_calc = time.time()
                     total_price, kW_execution, execution_time = find_price(
-                        cpu_model, 
+                        target_model, 
                         client_cpu_model, 
                         client_time, 
                         w_resp["location"],
@@ -294,10 +260,10 @@ def perform_bidding(workload_id: str):
                     )
                     calc_duration = time.time() - start_calc
                     
-                    log_to_global(f"✅ [OLLAMA] Calculation complete in {calc_duration:.1f}s using {cpu_model} (Worker: {w_host})")
+                    log_to_global(f"✅ [OLLAMA] GPU Calculation complete in {calc_duration:.1f}s using {target_model} (Worker: {w_host})")
                     
                     eval_msg = (
-                        f"📊 Result for {w_host} ({cpu_model}): "
+                        f"📊 Result for {w_host} ({target_model}): "
                         f"Price: {total_price:.2f} EC, "
                         f"Power: {kW_execution:.2f}kW, "
                         f"Time: {execution_time:.1f}s"
@@ -310,7 +276,7 @@ def perform_bidding(workload_id: str):
                             "workload_id": workload_id,
                             "cluster_id": CLUSTER_ID,
                             "worker_url": w_host,
-                            "model": w_resp["cpu_model"],
+                            "model": target_model,
                             "price": total_price,
                             "expected_kW": kW_execution,
                             "expected_time": execution_time
@@ -320,7 +286,8 @@ def perform_bidding(workload_id: str):
 
                     free_workers.append({
                         "url": w_host,
-                        "cpu_model": w_resp["cpu_model"],
+                        "cpu_model": w_resp.get("cpu_model", "Unknown CPU"),
+                        "gpu_model": w_resp.get("gpu_model", "Unknown GPU"),
                         "location": w_resp["location"],
                         "total_price": total_price,
                         "kW_execution": kW_execution,
@@ -344,12 +311,15 @@ def perform_bidding(workload_id: str):
         # 4. Submit SINGLE bid for the cluster
         my_ip = socket.gethostbyname(socket.gethostname())
         
+        # Determine the model name to show in the bid (prefer GPU)
+        bid_model = best_worker['gpu_model'] if CLUSTER_TYPE == "gpu" else best_worker['cpu_model']
+
         # Blockchain Bypassed - Always use REST for bidding
         log_to_global(f"📝 [Step 3/3] Submitting bid via REST for {workload_id}...")
         try:
             bid_params = {
                 "ip": my_ip,
-                "cpu_model": best_worker['cpu_model'],
+                "cpu_model": bid_model,
                 "location": best_worker['location'],
                 "total_price": best_worker['total_price'],
                 "kW_execution": best_worker['kW_execution'],
