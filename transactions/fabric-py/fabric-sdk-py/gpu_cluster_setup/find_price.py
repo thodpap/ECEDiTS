@@ -308,48 +308,83 @@ def preprocess_input(job_features: dict, bundle: dict) -> torch.Tensor:
 
 
 def predict_power(job_features: dict) -> float:
+    print(f"DEBUG: [PREDICT] Starting prediction for features: {job_features}")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model, bundle = get_model_bundle()
+    print(f"DEBUG: [PREDICT] Using device: {device}")
+    
+    try:
+        model, bundle = get_model_bundle()
+        print("DEBUG: [PREDICT] Model and bundle loaded successfully.")
+    except Exception as e:
+        print(f"ERROR: [PREDICT] Failed to load model bundle: {e}")
+        raise
+
     model.to(device)
     
-    x = preprocess_input(job_features, bundle).to(device)
-    with torch.no_grad():
-        pred_scaled = model(x).item()
+    try:
+        x = preprocess_input(job_features, bundle).to(device)
+        print(f"DEBUG: [PREDICT] Input tensor shape: {x.shape}")
+        print(f"DEBUG: [PREDICT] Input tensor values: {x}")
+    except Exception as e:
+        print(f"ERROR: [PREDICT] Preprocessing failed: {e}")
+        raise
 
-    pred_power = pred_scaled * bundle["target_scale"] + bundle["target_mean"]
-    return pred_power / 1000
+    try:
+        with torch.no_grad():
+            pred_scaled = model(x).item()
+        print(f"DEBUG: [PREDICT] Model forward pass successful. Scaled output: {pred_scaled:.6f}")
+    except Exception as e:
+        print(f"ERROR: [PREDICT] Model forward pass failed: {e}")
+        raise
+
+    # Undo target scaling (back to Watts)
+    try:
+        t_mean = bundle["target_mean"]
+        t_scale = bundle["target_scale"]
+        pred_power = pred_scaled * t_scale + t_mean
+        print(f"DEBUG: [PREDICT] Final Power: ({pred_scaled:.4f} * {t_scale:.2f}) + {t_mean:.2f} = {pred_power:.2f} Watts")
+        return pred_power / 1000
+    except Exception as e:
+        print(f"ERROR: [PREDICT] Target de-scaling failed: {e}")
+        raise
 
 
 def find_price(model_name: str, client_model: str, client_time: str, location: str, total_cores: int = 1, total_memory_mb: int = 1024, num_gpus: int = 0):
-    print(f"DEBUG: Resolving score for client model: {client_model}")
+    # Verify file exists before starting
+    pt_path = BASE_DIR / "best_mlp.pt"
+    print(f"DEBUG: [FIND_PRICE] Checking for model at: {pt_path} (Exists: {pt_path.exists()})")
+    if pt_path.exists():
+        print(f"DEBUG: [FIND_PRICE] Model file size: {pt_path.stat().st_size} bytes")
+
+    print(f"DEBUG: [FIND_PRICE] Resolving score for client model: {client_model}")
     score_client = find_reference_score(client_model)
-    print(f"DEBUG: Client score: {score_client}")
+    print(f"DEBUG: [FIND_PRICE] Client score: {score_client}")
     
-    print(f"DEBUG: Resolving score for my model: {model_name}")
+    print(f"DEBUG: [FIND_PRICE] Resolving score for my model: {model_name}")
     my_score = find_reference_score(model_name)
-    print(f"DEBUG: My score: {my_score}")
+    print(f"DEBUG: [FIND_PRICE] My score: {my_score}")
     
     if my_score == 0:
-        print("WARNING: My score is 0, using 1.0 to avoid division by zero")
+        print("WARNING: [FIND_PRICE] My score is 0, using 1.0 to avoid division by zero")
         my_score = 1.0
 
     execution_time = float(client_time) * score_client / my_score
-    print(f"DEBUG: Calculated execution time: {execution_time:.2f}s")
+    print(f"DEBUG: [FIND_PRICE] Calculated execution time: {execution_time:.2f}s")
     
     job_features = get_system_features(total_cores, total_memory_mb, num_gpus)
-    print(f"DEBUG: Input features for MLP: {job_features}")
     
     # Try to use actual ML model for power prediction
     try:
         kW_prediction = predict_power(job_features)
-        print(f"DEBUG: MLP Power Prediction: {kW_prediction:.4f} kW")
+        print(f"DEBUG: [FIND_PRICE] Final kW Result: {kW_prediction:.4f} kW")
     except Exception as e:
-        print(f"ERROR: ML Power prediction failed: {e}")
+        print(f"CRITICAL: [FIND_PRICE] ML Power prediction pipeline failed entirely.")
+        print(f"EXCEPTION: {type(e).__name__}: {e}")
         import traceback
         traceback.print_exc()
-        kW_prediction = 1.0 # fallback to 1kW instead of 1000kW
+        kW_prediction = 1.0 # last resort fallback
 
     total_price = execution_time * find_kWH(location) * kW_prediction
-    print(f"DEBUG: Final Price Calculation: {execution_time:.2f} * {find_kWH(location)} * {kW_prediction:.4f} = {total_price:.4f}")
+    print(f"DEBUG: [FIND_PRICE] Price Calculation: {execution_time:.2f} * {find_kWH(location)} * {kW_prediction:.4f} = {total_price:.4f}")
     
     return total_price, kW_prediction, execution_time
