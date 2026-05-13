@@ -293,20 +293,35 @@ def predict_power(job_features: dict) -> float:
 
 
 def find_price(model_name: str, client_model: str, client_time: str, location: str, total_cores: int = 1, total_memory_mb: int = 1024, num_gpus: int = 0):
+    print(f"DEBUG: Resolving score for client model: {client_model}")
     score_client = find_reference_score(client_model)
+    print(f"DEBUG: Client score: {score_client}")
+    
+    print(f"DEBUG: Resolving score for my model: {model_name}")
     my_score = find_reference_score(model_name)
+    print(f"DEBUG: My score: {my_score}")
+    
     if my_score == 0:
+        print("WARNING: My score is 0, using 1.0 to avoid division by zero")
         my_score = 1.0
 
     execution_time = float(client_time) * score_client / my_score
+    print(f"DEBUG: Calculated execution time: {execution_time:.2f}s")
+    
     job_features = get_system_features(total_cores, total_memory_mb, num_gpus)
+    print(f"DEBUG: Input features for MLP: {job_features}")
     
     # Try to use actual ML model for power prediction
     try:
         kW_prediction = predict_power(job_features)
+        print(f"DEBUG: MLP Power Prediction: {kW_prediction:.4f} kW")
     except Exception as e:
-        print(f"ML Power prediction failed: {e}, using fallback demo value")
-        kW_prediction = 1.0 # fallback
+        print(f"ERROR: ML Power prediction failed: {e}")
+        import traceback
+        traceback.print_exc()
+        kW_prediction = 1.0 # fallback to 1kW instead of 1000kW
 
     total_price = execution_time * find_kWH(location) * kW_prediction
+    print(f"DEBUG: Final Price Calculation: {execution_time:.2f} * {find_kWH(location)} * {kW_prediction:.4f} = {total_price:.4f}")
+    
     return total_price, kW_prediction, execution_time
