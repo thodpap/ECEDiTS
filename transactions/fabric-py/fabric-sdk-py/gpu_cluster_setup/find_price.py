@@ -240,13 +240,13 @@ def find_kWH(location: str):
     return electricity_prices.get(location, 0.20)
 
 
-def get_system_features(run_time=3600):
+def get_system_features(total_cores=1, total_memory_mb=1024, num_gpus=0, run_time=3600):
     features = {
         "cores_per_task": 1,
-        "num_cores_req": 1,
-        "num_gpus_req": 1 if MODE == "gpu" else 0,
+        "num_cores_req": total_cores,
+        "num_gpus_req": num_gpus,
         "num_nodes_req": 1,
-        "mem_req": 1,
+        "mem_req": total_memory_mb / 1024.0, # Convert to GB
         "num_tasks": 1,
         "run_time": run_time,
         "shared": 0,
@@ -270,7 +270,9 @@ def preprocess_input(job_features: dict, bundle: dict) -> torch.Tensor:
     ohe_vector = np.zeros(len(ohe_cols), dtype=np.float32)
     for i, ohe_col in enumerate(ohe_cols):
         cat, val = ohe_col.split("_", 1)
-        if str(job_features.get(cat)) == val:
+        # Handle cases like partition=1, priority=99175
+        current_val = str(job_features.get(cat))
+        if current_val == val:
             ohe_vector[i] = 1.0
 
     x = np.concatenate([numeric_array, ohe_vector])
@@ -290,21 +292,21 @@ def predict_power(job_features: dict) -> float:
     return pred_power / 1000
 
 
-def find_price(model_name: str, client_model: str, client_time: str, location: str):
+def find_price(model_name: str, client_model: str, client_time: str, location: str, total_cores: int = 1, total_memory_mb: int = 1024, num_gpus: int = 0):
     score_client = find_reference_score(client_model)
     my_score = find_reference_score(model_name)
     if my_score == 0:
         my_score = 1.0
 
     execution_time = float(client_time) * score_client / my_score
-    job_features = get_system_features()
+    job_features = get_system_features(total_cores, total_memory_mb, num_gpus)
     
     # Try to use actual ML model for power prediction
     try:
         kW_prediction = predict_power(job_features)
     except Exception as e:
         print(f"ML Power prediction failed: {e}, using fallback demo value")
-        kW_prediction = 1000.0 # DEMO FALLBACK
+        kW_prediction = 1.0 # fallback
 
     total_price = execution_time * find_kWH(location) * kW_prediction
     return total_price, kW_prediction, execution_time

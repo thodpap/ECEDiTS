@@ -164,11 +164,16 @@ def execute_workload(w_id):
 
 @app.get("/status")
 def get_status():
+    mem = psutil.virtual_memory()
+    gpu = get_gpu_metrics()
     return {
         "status": status,
         "gpu_model": get_gpu_name(),
         "location": LOCATION,
-        "hostname": socket.gethostname()
+        "hostname": socket.gethostname(),
+        "total_cores": multiprocessing.cpu_count(),
+        "total_memory_mb": mem.total // (1024 * 1024),
+        "gpu_total_memory_mb": gpu.get("mem_total", 0) if gpu.get("available") else 0
     }
 
 @app.post("/run_workload/{workload_id}")

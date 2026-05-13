@@ -120,11 +120,14 @@ def execute_workload(w_id):
 
 @app.get("/status")
 def get_status():
+    mem = psutil.virtual_memory()
     return {
         "status": status,
         "cpu_model": CPU_MODEL,
         "location": LOCATION,
-        "hostname": socket.gethostname()
+        "hostname": socket.gethostname(),
+        "total_cores": multiprocessing.cpu_count(),
+        "total_memory_mb": mem.total // (1024 * 1024)
     }
 
 @app.post("/run_workload/{workload_id}")

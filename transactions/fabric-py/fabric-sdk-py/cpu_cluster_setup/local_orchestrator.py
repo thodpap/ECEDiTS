@@ -118,7 +118,8 @@ async def startup_event():
     # Start registration and Fabric init in separate threads
     import threading
     threading.Thread(target=register_with_global, daemon=True).start()
-    threading.Thread(target=_init_fabric_async, daemon=True).start()
+    # Blockchain Fabric initialization disabled
+    # threading.Thread(target=_init_fabric_async, daemon=True).start()
     threading.Thread(target=discovery_polling_task, daemon=True).start()
 
 @app.get("/")
@@ -230,69 +231,18 @@ def perform_bidding(workload_id: str):
         client_time = ""
         remaining_seconds = 45 # Default
 
-        if fabric_ready:
-            try:
-                log_to_global(f"🔗 Fetching workload {workload_id} details from Blockchain...")
-                print(f"[{CLUSTER_ID}] 🔗 Querying Blockchain for {workload_id}...")
-                with fabric_lock:
-                    # Add a timeout to the blockchain query to prevent hanging
-                    coro = fabric_cli.chaincode_query(
-                        requestor=fabric_admin,
-                        channel_name='businesschannel',
-                        peers=['peer0.org1.example.com'],
-                        fcn='getWorkload',
-                        args=[workload_id],
-                        cc_name='example_cc'
-                    )
-                    response = fabric_loop.run_until_complete(asyncio.wait_for(coro, timeout=10))
-                
-                if response:
-                    details = response.decode('utf-8').split('|')
-                    workload_type = details[0].lower()
-                    client_cpu_model = details[1]
-                    client_time = details[2]
-                    log_to_global(f"✅ Data fetched from Blockchain: {workload_type.upper()}, Model: {client_cpu_model}")
-                    print(f"[{CLUSTER_ID}] ✅ Blockchain Data: {workload_type}, {client_cpu_model}")
-                    
-                    # Also fetch remaining time from Global via REST (since blockchain doesn't store timers)
-                    try:
-                        resp = requests.get(f"{FASTAPI_URL}/workloadInformation/{workload_id}", timeout=5).json()
-                        remaining_seconds = resp.get("remaining_seconds", 45)
-                    except:
-                        pass
-                else:
-                    log_to_global(f"⚠️ Workload {workload_id} not found on Blockchain, falling back to REST", "WARNING")
-                    print(f"[{CLUSTER_ID}] ⚠️ Workload not on Blockchain, falling back to REST...")
-                    resp = requests.get(f"{FASTAPI_URL}/workloadInformation/{workload_id}", timeout=5).json()
-                    workload_type = resp.get("workload_type", "cpu").lower()
-                    client_cpu_model = resp["client_cpu"]
-                    client_time = resp["client_time"]
-                    remaining_seconds = resp.get("remaining_seconds", 45)
-            except Exception as e:
-                log_to_global(f"❌ Blockchain query failed: {e}, falling back to REST", "ERROR")
-                print(f"[{CLUSTER_ID}] ❌ Blockchain query failed: {e}. Falling back to REST...")
-                try:
-                    resp = requests.get(f"{FASTAPI_URL}/workloadInformation/{workload_id}", timeout=5).json()
-                    workload_type = resp.get("workload_type", "cpu").lower()
-                    client_cpu_model = resp["client_cpu"]
-                    client_time = resp["client_time"]
-                    remaining_seconds = resp.get("remaining_seconds", 45)
-                except Exception as rest_e:
-                    log_to_global(f"❌ REST fallback also failed: {rest_e}", "ERROR")
-                    processed_workloads.add(workload_id)
-                    return
-        else:
-            print(f"[{CLUSTER_ID}] ⚠️ Blockchain not ready, using REST for {workload_id}...")
-            try:
-                resp = requests.get(f"{FASTAPI_URL}/workloadInformation/{workload_id}", timeout=5).json()
-                workload_type = resp.get("workload_type", "cpu").lower()
-                client_cpu_model = resp["client_cpu"]
-                client_time = resp["client_time"]
-                remaining_seconds = resp.get("remaining_seconds", 45)
-            except Exception as e:
-                log_to_global(f"❌ Failed to fetch workload info via REST: {e}", "ERROR")
-                processed_workloads.add(workload_id)
-                return
+        # Blockchain Bypassed - Always use REST
+        print(f"[{CLUSTER_ID}] ℹ️ Blockchain Bypassed, using REST for {workload_id}...")
+        try:
+            resp = requests.get(f"{FASTAPI_URL}/workloadInformation/{workload_id}", timeout=5).json()
+            workload_type = resp.get("workload_type", "cpu").lower()
+            client_cpu_model = resp["client_cpu"]
+            client_time = resp["client_time"]
+            remaining_seconds = resp.get("remaining_seconds", 45)
+        except Exception as e:
+            log_to_global(f"❌ Failed to fetch workload info via REST: {e}", "ERROR")
+            processed_workloads.add(workload_id)
+            return
 
         # STRICT TYPE CHECK
         if workload_type != CLUSTER_TYPE:
@@ -321,9 +271,21 @@ def perform_bidding(workload_id: str):
                 status = w_resp.get("status", "unknown")
                 if status == "free":
                     cpu_model = w_resp.get("cpu_model", "Unknown CPU")
+                    total_cores = w_resp.get("total_cores", 1)
+                    total_mem = w_resp.get("total_memory_mb", 1024)
+                    num_gpus = w_resp.get("num_gpus", 1 if CLUSTER_TYPE == "gpu" else 0)
+
                     log_to_global(f"🟢 [OLLAMA] Worker {w_host} is FREE. Starting heavy Ollama calculation for {cpu_model}...")
                     start_calc = time.time()
-                    total_price, kW_execution, execution_time = find_price(cpu_model, client_cpu_model, client_time, w_resp["location"])
+                    total_price, kW_execution, execution_time = find_price(
+                        cpu_model, 
+                        client_cpu_model, 
+                        client_time, 
+                        w_resp["location"],
+                        total_cores=total_cores,
+                        total_memory_mb=total_mem,
+                        num_gpus=num_gpus
+                    )
                     calc_duration = time.time() - start_calc
                     
                     log_to_global(f"✅ [OLLAMA] Calculation complete in {calc_duration:.1f}s using {cpu_model} (Worker: {w_host})")
@@ -376,26 +338,26 @@ def perform_bidding(workload_id: str):
         # 4. Submit SINGLE bid for the cluster
         my_ip = socket.gethostbyname(socket.gethostname())
         
-        if fabric_ready:
-            log_to_global(f"📝 [Step 3/3] Recording cluster bid on Blockchain for {workload_id}...")
-            try:
-                with fabric_lock:
-                    fabric_loop.run_until_complete(fabric_cli.chaincode_invoke(
-                        requestor=fabric_admin,
-                        channel_name='businesschannel',
-                        peers=['peer0.org1.example.com'],
-                        fcn='recordBid',
-                        args=[workload_id, my_ip, str(best_worker['total_price'])],
-                        cc_name='example_cc',
-                        wait_for_event=True
-                    ))
-                log_to_global("✅ Bid successfully recorded on Blockchain")
-            except Exception as e:
-                log_to_global(f"❌ Failed to record bid on Blockchain: {e}", "ERROR")
+        # Blockchain Bypassed - Always use REST for bidding
+        log_to_global(f"📝 [Step 3/3] Submitting bid via REST for {workload_id}...")
+        try:
+            bid_params = {
+                "ip": my_ip,
+                "cpu_model": best_worker['cpu_model'],
+                "location": best_worker['location'],
+                "total_price": best_worker['total_price'],
+                "kW_execution": best_worker['kW_execution'],
+                "execution_time": best_worker['execution_time']
+            }
+            resp = requests.get(f"{FASTAPI_URL}/submitBids/{workload_id}", params=bid_params, timeout=5)
+            if resp.status_code == 200:
+                log_to_global("✅ Bid successfully submitted via REST")
+            else:
+                log_to_global(f"❌ Failed to submit bid via REST: {resp.status_code} - {resp.text}", "ERROR")
                 processed_workloads.add(workload_id)
                 return
-        else:
-            log_to_global(f"🚫 [REJECTED] Bidding failed: Blockchain not ready. Strict blockchain bidding enforced.", "ERROR")
+        except Exception as e:
+            log_to_global(f"❌ Error submitting bid via REST: {e}", "ERROR")
             processed_workloads.add(workload_id)
             return
 
