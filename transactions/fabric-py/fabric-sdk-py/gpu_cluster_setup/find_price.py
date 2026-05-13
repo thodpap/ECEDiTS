@@ -171,19 +171,33 @@ def _ensure_score_tables() -> None:
         raise FileNotFoundError(f"Benchmark CSV was not generated: {CSV_FILES}")
 
 
-def _resolve_with_terminal_program(model_name: str) -> float:
-    if not TERMINAL_SCRIPT.exists():
-        raise RuntimeError(f"{TERMINAL_SCRIPT.name} not found")
+def _resolve_with_terminal_program(model_name: str, target_mode: str = None) -> float:
+    # 1. Determine target mode and script
+    actual_mode = target_mode if target_mode else MODE
+    if actual_mode == "gpu":
+        script = BASE_DIR / "implementation" / "gpu_terminal_nanoreview.py"
+    else:
+        script = BASE_DIR / "implementation" / "cpu_terminal_passmark.py"
+
+    if not script.exists():
+        # Fallback for when running in subfolders
+        script = BASE_DIR / "implementation" / (f"{actual_mode}_terminal_{'nanoreview' if actual_mode=='gpu' else 'passmark'}.py")
+
+    if not script.exists():
+         raise RuntimeError(f"Terminal script not found for {actual_mode}")
 
     _ensure_local_ollama_runtime()
-    _ensure_score_tables()
+    
+    # ensure tables for the ACTUAL mode we are checking
+    if actual_mode == MODE:
+        _ensure_score_tables()
 
     env = os.environ.copy()
     env["OLLAMA_HOST"] = OLLAMA_API_URL
 
     start = time.time()
-    args = ["python3", str(TERMINAL_SCRIPT)]
-    if MODE == "gpu":
+    args = ["python3", str(script)]
+    if actual_mode == "gpu":
         args.append("both")
         
     proc = subprocess.run(
@@ -192,7 +206,7 @@ def _resolve_with_terminal_program(model_name: str) -> float:
         text=True,
         capture_output=True,
         env=env,
-        cwd=str(BASE_DIR) if MODE == "gpu" else str(TERMINAL_SCRIPT.parent),
+        cwd=str(script.parent),
         check=False,
         timeout=MODEL_TIMEOUT_SECONDS,
     )
@@ -200,28 +214,32 @@ def _resolve_with_terminal_program(model_name: str) -> float:
 
     if proc.returncode != 0:
         raise RuntimeError(
-            f"{TERMINAL_SCRIPT.name} failed "
+            f"{script.name} failed "
             f"(exit={proc.returncode}): {(proc.stderr or proc.stdout or '').strip()[-600:]}"
         )
 
     score = _parse_score_from_program_output(proc.stdout)
     print(
-        f"[{MODE.upper()} score] model='{model_name}' resolved score={score} "
-        f"in {elapsed:.2f}s (timeout={MODEL_TIMEOUT_SECONDS}s)",
+        f"[{actual_mode.upper()} score] model='{model_name}' resolved score={score} "
+        f"in {elapsed:.2f}s",
         flush=True,
     )
     return score
 
 
 def find_reference_score(model_name: str)  -> float:
-    # Sanitize model name: strip prefixes if present
+    # Sanitize model name and detect mode from tags
     sanitized_name = model_name
+    target_mode = MODE
+    
     if sanitized_name.startswith("GPU::"):
+        target_mode = "gpu"
         sanitized_name = sanitized_name.replace("GPU::", "", 1)
     elif sanitized_name.startswith("CPU::"):
+        target_mode = "cpu"
         sanitized_name = sanitized_name.replace("CPU::", "", 1)
         
-    return _resolve_with_terminal_program(sanitized_name)
+    return _resolve_with_terminal_program(sanitized_name, target_mode)
 
 
 def find_kWH(location: str):
@@ -234,8 +252,9 @@ def find_kWH(location: str):
         "London": 0.30,
         "Sydney": 0.25,
         "Toronto": 0.18,
-        "Cape Town,": 0.14,
+        "Cape Town": 0.14,
         "Paris": 0.32,
+        "Athens": 0.22,
     }
     return electricity_prices.get(location, 0.20)
 
@@ -243,14 +262,17 @@ def find_kWH(location: str):
 def get_system_features(total_cores=1, total_memory_mb=1024, num_gpus=0, run_time=3600):
     # Match the NUMERIC_COLS from training exactly:
     # ["num_cores_req", "num_gpus_req", "num_nodes_req", "mem_req", "num_tasks", "run_time"]
+    
+    # For GPU workloads, ensure num_tasks is at least 1 or core count
+    tasks = total_cores if total_cores > 0 else 1
+    
     features = {
         "num_cores_req": total_cores,
         "num_gpus_req": num_gpus,
         "num_nodes_req": 1,
         "mem_req": total_memory_mb / 1024.0, # Convert to GB
-        "num_tasks": total_cores, # Assume 1 task per core for full hardware utilization
+        "num_tasks": tasks,
         "run_time": run_time,
-        # Categorical fallbacks (if any were used in training)
         "shared": 0,
         "priority": 99175,
         "partition": 1,
