@@ -15,7 +15,7 @@ class PowerMLP(nn.Module):
             nn.BatchNorm1d(hidden) if use_batchnorm else nn.Identity(),
             nn.ReLU(),
             nn.Dropout(dropout) if dropout > 0 else nn.Identity(),
-            nn.Linear(hidden,1)
+            nn.Linear(hidden, 1)
         ]
         self.net = nn.Sequential(*layers)
 

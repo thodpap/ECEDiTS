@@ -100,10 +100,19 @@ class PowerMonitor:
     def _monitor_loop(self):
         last_rapl_energy = None
         last_rapl_time = None
+        process = psutil.Process(os.getpid())
         
         while self.running:
             sample = {"timestamp": time.time() - self.start_time, "cpu_watts": 0.0, "gpu_watts": 0.0}
             
+            # Track Process Memory in MB
+            try:
+                mem_mb = process.memory_info().rss / (1024 * 1024)
+                if mem_mb > self.peak_ram_mb:
+                    self.peak_ram_mb = mem_mb
+            except Exception:
+                pass
+
             if self.os_type == "Linux":
                 # RAPL Delta for CPU
                 rapl_path = "/sys/class/powercap/intel-rapl:0/energy_uj"
@@ -168,9 +177,39 @@ class PowerMonitor:
         with open(output_path, "w") as f:
             json.dump(summary, f, indent=4)
             
+        # Also save to a cumulative CSV
+        csv_path = os.path.join(os.path.dirname(__file__), "results", "all_benchmarks.csv")
+        file_exists = os.path.isfile(csv_path)
+        
+        import csv
+        with open(csv_path, mode='a', newline='') as f:
+            writer = csv.writer(f)
+            if not file_exists:
+                writer.writerow(["benchmark_name", "cpu_model", "gpu_model", "time_taken_s", "average_watts", "watts_history"])
+            
+            # watts_history is a semicolon-separated list of total watts per 10s sample
+            watts_history = [round(r["cpu_watts"] + r["gpu_watts"], 2) for r in self.results]
+            history_str = ";".join(map(str, watts_history))
+            
+            writer.writerow([
+                self.benchmark_name,
+                self.hardware_info["cpu"],
+                self.hardware_info["gpu"],
+                f"{duration:.2f}",
+                f"{avg_cpu + avg_gpu:.2f}",
+                history_str
+            ])
+
         print(f"\n[Monitor] Benchmark '{self.benchmark_name}' finished.")
         print(f"[Monitor] Total Time: {duration:.2f}s")
         print(f"[Monitor] Avg CPU Power: {avg_cpu:.2f}W")
         print(f"[Monitor] Avg GPU Power: {avg_gpu:.2f}W")
-        print(f"[Monitor] Results saved to: {output_path}")
+        print(f"[Monitor] Peak RAM Used: {self.peak_ram_mb:.2f} MB")
+        print(f"[Monitor] Results saved to: {output_path} and {csv_path}")
+        return summary
+sv_path}")
+        return summary
+print(f"[Monitor] Avg CPU Power: {avg_cpu:.2f}W")
+        print(f"[Monitor] Avg GPU Power: {avg_gpu:.2f}W")
+        print(f"[Monitor] Results saved to: {output_path} and {csv_path}")
         return summary

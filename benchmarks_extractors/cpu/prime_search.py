@@ -31,12 +31,14 @@ def run_benchmark(duration_minutes=20):
         
         if current_num % 1000 == 0:
             elapsed = time.time() - start_time
-            print(f"Progress: {elapsed/60:.2f}m / {duration_minutes}m | Primes: {primes_found}", end='\r')
+            print(f"Progress: {elapsed:.0f}s / {duration_minutes*60}s | Primes: {primes_found}", end='\r')
 
 def main():
     print("=== CPU Prime Search Benchmark ===")
     print("This benchmark stresses the integer pipeline and branch predictor.")
-    input("Press Enter to start...")
+    
+    if os.environ.get("BENCHMARK_NON_INTERACTIVE") != "1":
+        input("Press Enter to start...")
     
     monitor = PowerMonitor("cpu_prime_search")
     monitor.start()

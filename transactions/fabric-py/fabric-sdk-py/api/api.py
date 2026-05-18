@@ -31,8 +31,10 @@ def getWorkloadInformation(workload_id : str):
     return result
 
 @app.get("/submitBids/{workload_id}")
-def submit_bids(workload_id : str, ip: str, cpu_model, location, total_price, kW_execution, execution_time):
-    result = thread_client.submit(workload_id, ip, cpu_model, location, total_price, kW_execution, execution_time)
+def submit_bids(workload_id : str, ip: str, cpu_model, location, total_price, watts_execution, execution_time):
+    result = thread_client.submit(workload_id, ip, cpu_model, location, total_price, watts_execution, execution_time)
+    if isinstance(result, str) and result.startswith("❌"):
+         raise HTTPException(status_code=400, detail=result)
     return result
 
 @app.get("/getBalances")

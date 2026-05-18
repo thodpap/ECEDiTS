@@ -114,14 +114,14 @@ def get_bids(workload_id: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/evaluations")
-def report_evaluation(workload_id: str, cluster_id: str, worker_url: str, model: str, price: float, expected_kW: float, expected_time: float):
+def report_evaluation(workload_id: str, cluster_id: str, worker_url: str, model: str, price: float, expected_watts: float, expected_time: float):
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute("""
-            INSERT INTO evaluations (workload_id, cluster_id, worker_url, model, price, expected_kW, expected_time)
+            INSERT INTO evaluations (workload_id, cluster_id, worker_url, model, price, expected_watts, expected_time)
             VALUES (%s, %s, %s, %s, %s, %s, %s)
-        """, (workload_id, cluster_id, worker_url, model, price, expected_kW, expected_time))
+        """, (workload_id, cluster_id, worker_url, model, round(price, 2), expected_watts, expected_time))
         conn.commit()
         cursor.close()
         conn.close()
@@ -232,10 +232,14 @@ def getWorkloadInformation(workload_id : str):
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/submitBids/{workload_id}")
-def submit_bids(workload_id : str, ip: str, cpu_model: str, location: str, total_price: float, kW_execution: float, execution_time: float):
+def submit_bids(workload_id : str, ip: str, cpu_model: str, location: str, total_price: float, watts_execution: float, execution_time: float):
     try:
-        result = client.submit_bid(workload_id, ip, cpu_model, location, total_price, kW_execution, execution_time)
+        result = client.submit_bid(workload_id, ip, cpu_model, location, total_price, watts_execution, execution_time)
+        if result.startswith("❌"):
+            raise HTTPException(status_code=400, detail=result)
         return {"status": "ok", "message": result}
+    except HTTPException as he:
+        raise he
     except Exception as e:
         print(f"[API] Error in submit_bids: {e}", flush=True)
         raise HTTPException(status_code=500, detail=str(e))

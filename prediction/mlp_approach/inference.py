@@ -17,7 +17,7 @@ select which ``.pth`` file to load.
 """
 
 # --------------------- CONFIG ---------------------
-BUNDLE_PATH = "best_mlp.pt"  # default; can be overridden via CLI
+BUNDLE_PATH = "mlp_power_predictor.pth"  # default; can be overridden via CLI
 PRED_CSV_OUT = "future_predictions_with_errors.csv"
 
 # bins for true-power categories in Watts

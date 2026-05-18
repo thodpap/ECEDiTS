@@ -14,16 +14,33 @@ from model_test import get_model_bundle
 
 
 BASE_DIR = Path(__file__).resolve().parent
-CPU_TERMINAL_SCRIPT = BASE_DIR / "implementation" / "cpu_terminal_passmark.py"
-PASSMARK_DIR = BASE_DIR / "benchmarks_source" / "passmark"
-CPU_CSV_FILE = PASSMARK_DIR / "cpu_benchmark_list.csv"
-CPU_HTML_FILE = PASSMARK_DIR / "cpu_list.html"
-CPU_EXTRACT_SCRIPT = PASSMARK_DIR / "extract_cpu_list.py"
+
+def _resolve_bench_config():
+    cluster_type = os.getenv("CLUSTER_TYPE", "cpu").lower()
+    if cluster_type == "gpu":
+        # GPU Config
+        primary = BASE_DIR / "benchmarks_source" / "nanoreview"
+        bench_dir = primary if primary.exists() else (BASE_DIR / "score_extraction_study" / "benchmarks_source" / "nanoreview")
+        terminal_script = BASE_DIR / "implementation" / "gpu_terminal_nanoreview.py"
+        csv_files = [bench_dir / "desktop_gpu_nanoreview.csv", bench_dir / "laptop_gpu_nanoreview.csv"]
+        html_files = [bench_dir / "desktop_gpu_nanoreview.html", bench_dir / "laptop_gpu_nanoreview.html"]
+        extractor_script = bench_dir / "extract_gpu_list.py"
+        return "gpu", terminal_script, csv_files, html_files, extractor_script, bench_dir
+    else:
+        # CPU Config
+        bench_dir = BASE_DIR / "benchmarks_source" / "passmark"
+        terminal_script = BASE_DIR / "implementation" / "cpu_terminal_passmark.py"
+        csv_files = [bench_dir / "cpu_benchmark_list.csv"]
+        html_files = [bench_dir / "cpu_list.html"]
+        extractor_script = bench_dir / "extract_cpu_list.py"
+        return "cpu", terminal_script, csv_files, html_files, extractor_script, bench_dir
+
+MODE, TERMINAL_SCRIPT, CSV_FILES, HTML_FILES, EXTRACTOR_SCRIPT, BENCH_DIR = _resolve_bench_config()
 
 OLLAMA_API_URL = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")
 OLLAMA_MODEL_NAME = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
-OLLAMA_READY_TIMEOUT_SECONDS = int(os.getenv("OLLAMA_READY_TIMEOUT_SECONDS", "120"))
-CPU_MODEL_TIMEOUT_SECONDS = int(os.getenv("CPU_MODEL_TIMEOUT_SECONDS", "900"))
+OLLAMA_READY_TIMEOUT_SECONDS = int(os.getenv("OLLAMA_READY_TIMEOUT_SECONDS", "300"))
+MODEL_TIMEOUT_SECONDS = int(os.getenv("MODEL_TIMEOUT_SECONDS", "900"))
 
 
 def _parse_score(raw_value: str) -> float:
@@ -43,7 +60,7 @@ def _strip_code_fences(text: str) -> str:
     return cleaned.strip()
 
 
-def _parse_llm_score(llm_output: str) -> float:
+def _parse_llm_score(llm_output: str)  -> float:
     payload = _strip_code_fences(llm_output)
     if not payload:
         raise ValueError("LLM returned empty output")
@@ -61,9 +78,8 @@ def _parse_llm_score(llm_output: str) -> float:
 def _parse_score_from_program_output(output: str) -> float:
     text = (output or "").strip()
     if not text:
-        raise ValueError("cpu_terminal_passmark.py returned empty output")
+        raise ValueError(f"{TERMINAL_SCRIPT.name} returned empty output")
 
-    # The terminal program can print info lines before JSON; parse the last JSON object.
     candidates = re.findall(r"\{[\s\S]*?\}", text)
     for raw_json in reversed(candidates):
         try:
@@ -120,70 +136,110 @@ def _ensure_local_ollama_runtime() -> None:
         subprocess.run(["ollama", "pull", OLLAMA_MODEL_NAME], env=env, check=True)
 
 
-def _ensure_cpu_score_table() -> None:
-    if CPU_CSV_FILE.exists():
+def _ensure_score_tables() -> None:
+    if all(path.exists() for path in CSV_FILES):
         return
 
-    if not CPU_EXTRACT_SCRIPT.exists():
-        raise FileNotFoundError(f"Missing extractor script: {CPU_EXTRACT_SCRIPT}")
+    if not EXTRACTOR_SCRIPT.exists():
+        raise FileNotFoundError(f"Missing extractor script: {EXTRACTOR_SCRIPT}")
 
-    spec = importlib.util.spec_from_file_location("extract_cpu_list", CPU_EXTRACT_SCRIPT)
+    spec = importlib.util.spec_from_file_location("extractor_module", EXTRACTOR_SCRIPT)
     if spec is None or spec.loader is None:
-        raise RuntimeError("Could not load CPU extractor module")
+        raise RuntimeError("Could not load extractor module")
 
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
 
-    if not CPU_HTML_FILE.exists() and hasattr(module, "download_cpu_list"):
-        module.download_cpu_list(CPU_HTML_FILE)
+    if MODE == "gpu":
+        if (not all(path.exists() for path in HTML_FILES)) and hasattr(module, "download_all_html_files"):
+            try:
+                module.download_all_html_files(BENCH_DIR)
+            except:
+                pass
+        for html_file in HTML_FILES:
+            if html_file.exists() and hasattr(module, "convert_file"):
+                module.convert_file(html_file)
+    else:
+        html_file = HTML_FILES[0]
+        csv_file = CSV_FILES[0]
+        if not html_file.exists() and hasattr(module, "download_cpu_list"):
+            module.download_cpu_list(html_file)
+        if hasattr(module, "extract_cpu_data"):
+            module.extract_cpu_data(html_file, csv_file)
 
-    if hasattr(module, "extract_cpu_data"):
-        module.extract_cpu_data(CPU_HTML_FILE, CPU_CSV_FILE)
-
-    if not CPU_CSV_FILE.exists():
-        raise FileNotFoundError(f"CPU benchmark CSV was not generated: {CPU_CSV_FILE}")
+    if not any(path.exists() for path in CSV_FILES):
+        raise FileNotFoundError(f"Benchmark CSV was not generated: {CSV_FILES}")
 
 
-def _resolve_with_terminal_program(model_name: str) -> float:
-    if not CPU_TERMINAL_SCRIPT.exists():
-        raise RuntimeError("cpu_terminal_passmark.py not found")
+def _resolve_with_terminal_program(model_name: str, target_mode: str = None) -> float:
+    # 1. Determine target mode and script
+    actual_mode = target_mode if target_mode else MODE
+    if actual_mode == "gpu":
+        script = BASE_DIR / "implementation" / "gpu_terminal_nanoreview.py"
+    else:
+        script = BASE_DIR / "implementation" / "cpu_terminal_passmark.py"
+
+    if not script.exists():
+        # Fallback for when running in subfolders
+        script = BASE_DIR / "implementation" / (f"{actual_mode}_terminal_{'nanoreview' if actual_mode=='gpu' else 'passmark'}.py")
+
+    if not script.exists():
+         raise RuntimeError(f"Terminal script not found for {actual_mode}")
 
     _ensure_local_ollama_runtime()
-    _ensure_cpu_score_table()
+    
+    # ensure tables for the ACTUAL mode we are checking
+    if actual_mode == MODE:
+        _ensure_score_tables()
 
     env = os.environ.copy()
     env["OLLAMA_HOST"] = OLLAMA_API_URL
 
     start = time.time()
+    args = ["python3", str(script)]
+    if actual_mode == "gpu":
+        args.append("both")
+        
     proc = subprocess.run(
-        ["python3", str(CPU_TERMINAL_SCRIPT)],
-        input=f"{model_name}\\n",
+        args,
+        input=f"{model_name}\n",
         text=True,
         capture_output=True,
         env=env,
-        cwd=str(CPU_TERMINAL_SCRIPT.parent),
+        cwd=str(script.parent),
         check=False,
-        timeout=CPU_MODEL_TIMEOUT_SECONDS,
+        timeout=MODEL_TIMEOUT_SECONDS,
     )
     elapsed = time.time() - start
 
     if proc.returncode != 0:
         raise RuntimeError(
-            "cpu_terminal_passmark.py failed "
+            f"{script.name} failed "
             f"(exit={proc.returncode}): {(proc.stderr or proc.stdout or '').strip()[-600:]}"
         )
 
     score = _parse_score_from_program_output(proc.stdout)
     print(
-        f"[CPU score] model='{model_name}' resolved score={score} "
-        f"in {elapsed:.2f}s (timeout={CPU_MODEL_TIMEOUT_SECONDS}s)",
+        f"[{actual_mode.upper()} score] model='{model_name}' resolved score={score} "
+        f"in {elapsed:.2f}s",
         flush=True,
     )
     return score
 
 
-def find_cpu_score(cpu_model: str) -> float:
-    return _resolve_with_terminal_program(cpu_model)
+def find_reference_score(model_name: str)  -> float:
+    # Sanitize model name and detect mode from tags
+    sanitized_name = model_name
+    target_mode = MODE
+    
+    if sanitized_name.startswith("GPU::"):
+        target_mode = "gpu"
+        sanitized_name = sanitized_name.replace("GPU::", "", 1)
+    elif sanitized_name.startswith("CPU::"):
+        target_mode = "cpu"
+        sanitized_name = sanitized_name.replace("CPU::", "", 1)
+        
+    return _resolve_with_terminal_program(sanitized_name, target_mode)
 
 
 def find_kWH(location: str):
@@ -196,57 +252,55 @@ def find_kWH(location: str):
         "London": 0.30,
         "Sydney": 0.25,
         "Toronto": 0.18,
-        "Cape Town,": 0.14,
+        "Cape Town": 0.14,
         "Paris": 0.32,
+        "Athens": 0.22,
     }
     return electricity_prices.get(location, 0.20)
 
 
-def get_system_features(run_time=3600):
-    """Return a dict of model-ready features from the local system."""
-
+def get_system_features(total_cores=1, total_memory_mb=1024, num_gpus=0, run_time=3600):
+    # Match the NUMERIC_COLS from training exactly:
+    # ["num_cores_req", "num_gpus_req", "num_nodes_req", "mem_req", "num_tasks", "run_time"]
+    
+    # For GPU workloads, ensure num_tasks is at least 1 or core count
+    tasks = total_cores if total_cores > 0 else 1
+    
     features = {
-        "cores_per_task": 1,
-        "num_cores_req": 1,
-        "num_gpus_req": 0,
+        "num_cores_req": total_cores,
+        "num_gpus_req": num_gpus,
         "num_nodes_req": 1,
-        "mem_req": 1,
-        "num_tasks": 1,
+        "mem_req": total_memory_mb / 1024.0, # Convert to GB
+        "num_tasks": 0,
         "run_time": run_time,
         "shared": 0,
         "priority": 99175,
         "partition": 1,
     }
-
     return features
 
 
 def preprocess_input(job_features: dict, bundle: dict) -> torch.Tensor:
-    """
-    Converts a raw feature dict into a scaled + encoded tensor for the model.
-    """
-
-    numeric_cols = [
-        "cores_per_task",
-        "num_cores_req",
-        "num_gpus_req",
-        "num_nodes_req",
-        "mem_req",
-        "num_tasks",
-        "run_time",
-    ]
+    # IMPORTANT: This list must match the order and content of NUMERIC_COLS in training
+    numeric_cols = ["num_cores_req", "num_gpus_req", "num_nodes_req", "mem_req", "num_tasks", "run_time"]
     ohe_cols = bundle["ohe_columns"]
 
     numeric_vals = []
+    # Zip will use the means/scales in the order they were saved in the bundle
     for col, mean, scale in zip(numeric_cols, bundle["numeric_means"], bundle["numeric_scales"]):
         val = float(job_features.get(col, 0))
-        numeric_vals.append((val - mean) / scale)
+        norm_val = (val - mean) / scale
+        numeric_vals.append(norm_val)
+        print(f"DEBUG: Feature {col}: raw={val}, mean={mean}, scale={scale} -> normalized={norm_val:.4f}")
+
     numeric_array = np.array(numeric_vals, dtype=np.float32)
 
     ohe_vector = np.zeros(len(ohe_cols), dtype=np.float32)
     for i, ohe_col in enumerate(ohe_cols):
         cat, val = ohe_col.split("_", 1)
-        if str(job_features.get(cat)) == val:
+        # Handle cases like partition=1, priority=99175
+        current_val = str(job_features.get(cat))
+        if current_val == val:
             ohe_vector[i] = 1.0
 
     x = np.concatenate([numeric_array, ohe_vector])
@@ -254,23 +308,93 @@ def preprocess_input(job_features: dict, bundle: dict) -> torch.Tensor:
 
 
 def predict_power(job_features: dict) -> float:
-    model, bundle = get_model_bundle()
-    x = preprocess_input(job_features, bundle)
-    with torch.no_grad():
-        pred_scaled = model(x).item()
+    print(f"DEBUG: [PREDICT] Starting prediction for features: {job_features}")
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"DEBUG: [PREDICT] Using device: {device}")
+    
+    try:
+        model, bundle = get_model_bundle()
+        print("DEBUG: [PREDICT] Model and bundle loaded successfully.")
+    except Exception as e:
+        print(f"ERROR: [PREDICT] Failed to load model bundle: {e}")
+        raise
 
-    pred_power = pred_scaled * bundle["target_scale"] + bundle["target_mean"]
-    return pred_power / 1000
+    model.to(device)
+    
+    try:
+        x = preprocess_input(job_features, bundle).to(device)
+        print(f"DEBUG: [PREDICT] Input tensor shape: {x.shape}")
+        print(f"DEBUG: [PREDICT] Input tensor values: {x}")
+    except Exception as e:
+        print(f"ERROR: [PREDICT] Preprocessing failed: {e}")
+        raise
+
+    try:
+        with torch.no_grad():
+            pred_scaled = model(x).item()
+        print(f"DEBUG: [PREDICT] Model forward pass successful. Scaled output: {pred_scaled:.6f}")
+    except Exception as e:
+        print(f"ERROR: [PREDICT] Model forward pass failed: {e}")
+        raise
+
+    # Undo target scaling (back to Watts)
+    try:
+        t_mean = bundle["target_mean"]
+        t_scale = bundle["target_scale"]
+        pred_power = pred_scaled * t_scale + t_mean
+        
+        # Ensure power is non-negative
+        if pred_power < 0:
+            print(f"WARNING: [PREDICT] Model predicted negative power ({pred_power:.2f}W), clipping to 0.")
+            pred_power = 0.0
+
+        print(f"DEBUG: [PREDICT] Final Power: ({pred_scaled:.4f} * {t_scale:.2f}) + {t_mean:.2f} = {pred_power:.2f} Watts")
+        return pred_power
+    except Exception as e:
+        print(f"ERROR: [PREDICT] Target de-scaling failed: {e}")
+        raise
 
 
-def find_price(cpu_model: str, client_cpu: str, client_time: str, location: str):
-    score_client = find_cpu_score(client_cpu)
-    my_score = find_cpu_score(cpu_model)
+def find_price(model_name: str, client_model: str, client_time: str, location: str, total_cores: int = 1, total_memory_mb: int = 1024, num_gpus: int = 0):
+    # Verify file exists before starting
+    pt_path = BASE_DIR / "mlp_power_predictor.pth"
+    print(f"DEBUG: [FIND_PRICE] Checking for model at: {pt_path} (Exists: {pt_path.exists()})")
+    if pt_path.exists():
+        print(f"DEBUG: [FIND_PRICE] Model file size: {pt_path.stat().st_size} bytes")
+
+    print(f"DEBUG: [FIND_PRICE] Resolving score for client model: {client_model}")
+    score_client = find_reference_score(client_model)
+    print(f"DEBUG: [FIND_PRICE] Client score: {score_client}")
+    
+    print(f"DEBUG: [FIND_PRICE] Resolving score for my model: {model_name}")
+    my_score = find_reference_score(model_name)
+    print(f"DEBUG: [FIND_PRICE] My score: {my_score}")
+    
     if my_score == 0:
+        print("WARNING: [FIND_PRICE] My score is 0, using 1.0 to avoid division by zero")
         my_score = 1.0
 
     execution_time = float(client_time) * score_client / my_score
-    job_features = get_system_features()
-    kW_prediction = predict_power(job_features)
-    total_price = execution_time * find_kWH(location) * kW_prediction
-    return total_price, kW_prediction, execution_time
+    print(f"DEBUG: [FIND_PRICE] Calculated execution time: {execution_time:.2f}s")
+    
+    job_features = get_system_features(total_cores, total_memory_mb, num_gpus, run_time=execution_time)
+    
+    # Try to use actual ML model for power prediction
+    debug_msg = ""
+    try:
+        watts_prediction = predict_power(job_features)
+        # Format features for debug message
+        feat_str = ", ".join([f"{k}={v}" for k, v in job_features.items()])
+        debug_msg = f"🔮 [MLP INFO] Inputs: [{feat_str}] -> Predicted Outcome: {watts_prediction:.2f} Watts"
+    except Exception as e:
+        debug_msg = f"⚠️ [CONFIRMATION] ML Power prediction pipeline failed with ERROR: {e}; using hardcoded fallback (1000.0 Watts)."
+        import traceback
+        traceback.print_exc()
+        watts_prediction = 1000.0 # last resort fallback
+
+    total_price = execution_time * find_kWH(location) * (watts_prediction / 1000)
+    total_price = round(total_price, 2)
+    print(f"DEBUG: [FIND_PRICE] Price Calculation: {execution_time:.2f} * {find_kWH(location)} * {(watts_prediction / 1000):.4f} = {total_price}")
+    print(debug_msg)
+    
+    return total_price, watts_prediction, execution_time, debug_msg

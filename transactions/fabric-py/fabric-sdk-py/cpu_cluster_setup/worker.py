@@ -40,6 +40,11 @@ def get_cpu_watts(cpu_util):
 
 def monitor_wrapper(w_id, interval, data_list):
     psutil.cpu_percent(interval=None)
+    hostname = socket.gethostname()
+    mem_info = psutil.virtual_memory()
+    total_mem = mem_info.total // (1024 * 1024)
+    cores = len(os.sched_getaffinity(0))
+
     while True:
         cpu_total = psutil.cpu_percent(interval=0)
         cpu_per_core = psutil.cpu_percent(interval=0, percpu=True)
@@ -54,7 +59,13 @@ def monitor_wrapper(w_id, interval, data_list):
             "temp": temp,
             "cores_used": cores_used,
             "cpu_util": cpu_total,
-            "mem_util": mem_sys.percent
+            "mem_util": mem_sys.percent,
+            # Static Detail Expansion
+            "worker_hostname": hostname,
+            "cpu_model": CPU_MODEL,
+            "location": LOCATION,
+            "total_cores": cores,
+            "total_memory_mb": total_mem
         }
         data_list.append(payload)
         
@@ -126,7 +137,7 @@ def get_status():
         "cpu_model": CPU_MODEL,
         "location": LOCATION,
         "hostname": socket.gethostname(),
-        "total_cores": multiprocessing.cpu_count(),
+        "total_cores": len(os.sched_getaffinity(0)),
         "total_memory_mb": mem.total // (1024 * 1024)
     }
 

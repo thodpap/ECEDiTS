@@ -45,12 +45,14 @@ def run_benchmark(duration_minutes=20):
         iterations += 1
         if iterations % 5 == 0:
             elapsed = time.time() - start_time
-            print(f"Progress: {elapsed/60:.2f}m / {duration_minutes}m | Iterations: {iterations}", end='\r')
+            print(f"Progress: {elapsed:.0f}s / {duration_minutes*60}s | Iterations: {iterations}", end='\r')
 
 def main():
     print("=== GPU Memory Stress Benchmark ===")
     print("This benchmark stresses GPU VRAM bandwidth and CPU-GPU transfer (Bus).")
-    input("Press Enter to start...")
+    
+    if os.environ.get("BENCHMARK_NON_INTERACTIVE") != "1":
+        input("Press Enter to start...")
     
     monitor = PowerMonitor("gpu_memory_stress")
     monitor.start()

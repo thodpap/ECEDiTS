@@ -6,15 +6,16 @@ import socket
 import grpc
 import test_pb2
 import test_pb2_grpc
-from fastapi import FastAPI, HTTPException, BackgroundTasks
+from fastapi import FastAPI, HTTPException, BackgroundTasks, Request
 import uvicorn
 from datetime import datetime
 from find_price import find_price
 import asyncio
 import threading
-# from hfc.fabric import Client
+from hfc.fabric import Client
 
 app = FastAPI()
+
 
 # No longer using DB_CONFIG for CSV database
 DB_DIR = os.getenv("DB_DIR", "./db_data")
@@ -142,19 +143,28 @@ def get_workers():
     return workers
 
 @app.post("/log_metrics_history")
-def log_metrics_history(workload_id: str, watts: float, temp: float, cores_used: float, cpu_util: float, mem_util: float):
+def log_metrics_history(request: Request):
     try:
+        # Extract all query parameters dynamically
+        payload = dict(request.query_params)
+        if not payload:
+            return {"message": "Empty payload"}
+
         conn = get_db_connection()
         cursor = conn.cursor()
-        cursor.execute("""
-            INSERT INTO workload_metrics_history (workload_id, watts, temp, cores_used, cpu_util, mem_util)
-            VALUES (%s, %s, %s, %s, %s, %s)
-        """, (workload_id, watts, temp, cores_used, cpu_util, mem_util))
+        
+        # Dynamic insertion: Capture every single detail provided by the worker
+        cols = ", ".join(payload.keys())
+        placeholders = ", ".join(["%s"] * len(payload))
+        sql = f"INSERT INTO workload_metrics_history ({cols}) VALUES ({placeholders})"
+        
+        cursor.execute(sql, tuple(payload.values()))
         conn.commit()
         cursor.close()
         conn.close()
-        return {"message": "History metrics logged successfully"}
+        return {"message": "History metrics logged successfully (Full Details)"}
     except Exception as e:
+        print(f"Error logging telemetry: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/log_averages")
@@ -249,7 +259,7 @@ def perform_bidding(workload_id: str):
 
                     log_to_global(f"🟢 [OLLAMA] Worker {w_host} is FREE. Starting heavy Ollama calculation for {target_model}...")
                     start_calc = time.time()
-                    total_price, kW_execution, execution_time = find_price(
+                    total_price, watts_execution, execution_time, debug_msg = find_price(
                         target_model, 
                         client_cpu_model, 
                         client_time, 
@@ -260,12 +270,13 @@ def perform_bidding(workload_id: str):
                     )
                     calc_duration = time.time() - start_calc
                     
+                    log_to_global(debug_msg)
                     log_to_global(f"✅ [OLLAMA] GPU Calculation complete in {calc_duration:.1f}s using {target_model} (Worker: {w_host})")
                     
                     eval_msg = (
                         f"📊 Result for {w_host} ({target_model}): "
                         f"Price: {total_price:.2f} EC, "
-                        f"Power: {kW_execution:.2f}kW, "
+                        f"Power: {watts_execution:.2f}W, "
                         f"Time: {execution_time:.1f}s"
                     )
                     log_to_global(eval_msg)
@@ -278,7 +289,7 @@ def perform_bidding(workload_id: str):
                             "worker_url": w_host,
                             "model": target_model,
                             "price": total_price,
-                            "expected_kW": kW_execution,
+                            "expected_watts": watts_execution,
                             "expected_time": execution_time
                         }, timeout=5)
                     except Exception as e:
@@ -290,7 +301,7 @@ def perform_bidding(workload_id: str):
                         "gpu_model": w_resp.get("gpu_model", "Unknown GPU"),
                         "location": w_resp["location"],
                         "total_price": total_price,
-                        "kW_execution": kW_execution,
+                        "watts_execution": watts_execution,
                         "execution_time": execution_time
                     })
                 else:
@@ -312,7 +323,9 @@ def perform_bidding(workload_id: str):
         my_ip = socket.gethostbyname(socket.gethostname())
         
         # Determine the model name to show in the bid (prefer GPU)
-        bid_model = best_worker['gpu_model'] if CLUSTER_TYPE == "gpu" else best_worker['cpu_model']
+        raw_model = best_worker['gpu_model'] if CLUSTER_TYPE == "gpu" else best_worker['cpu_model']
+        prefix = "GPU::" if CLUSTER_TYPE == "gpu" else "CPU::"
+        bid_model = f"{prefix}{raw_model}"
 
         # Blockchain Bypassed - Always use REST for bidding
         log_to_global(f"📝 [Step 3/3] Submitting bid via REST for {workload_id}...")
@@ -322,12 +335,18 @@ def perform_bidding(workload_id: str):
                 "cpu_model": bid_model,
                 "location": best_worker['location'],
                 "total_price": best_worker['total_price'],
-                "kW_execution": best_worker['kW_execution'],
+                "watts_execution": best_worker['watts_execution'],
                 "execution_time": best_worker['execution_time']
             }
             resp = requests.get(f"{FASTAPI_URL}/submitBids/{workload_id}", params=bid_params, timeout=5)
             if resp.status_code == 200:
-                log_to_global("✅ Bid successfully submitted via REST")
+                result_data = resp.json()
+                msg = result_data.get("message", "")
+                if msg.startswith("❌"):
+                    log_to_global(f"❌ Bid REJECTED by Global Orchestrator: {msg}", "ERROR")
+                    processed_workloads.add(workload_id)
+                    return
+                log_to_global(f"✅ Bid successfully submitted via REST: {msg}")
             else:
                 log_to_global(f"❌ Failed to submit bid via REST: {resp.status_code} - {resp.text}", "ERROR")
                 processed_workloads.add(workload_id)

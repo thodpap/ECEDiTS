@@ -64,6 +64,12 @@ def get_gpu_metrics() -> dict:
 
 def monitor_wrapper(w_id, interval, data_list):
     psutil.cpu_percent(interval=None)
+    hostname = socket.gethostname()
+    mem_info = psutil.virtual_memory()
+    total_mem = mem_info.total // (1024 * 1024)
+    cores = len(os.sched_getaffinity(0))
+    gpu_name = get_gpu_name()
+
     while True:
         cpu_total = psutil.cpu_percent(interval=0)
         cpu_per_core = psutil.cpu_percent(interval=0, percpu=True)
@@ -73,6 +79,7 @@ def monitor_wrapper(w_id, interval, data_list):
         gpu = get_gpu_metrics()
         temp = gpu['temp'] if gpu['available'] else 0.0
         watts = gpu['power'] if gpu['available'] else 0.0
+        gpu_mem_total = gpu.get('mem_total', 0) if gpu['available'] else 0
         
         payload = {
             "workload_id": w_id,
@@ -80,7 +87,15 @@ def monitor_wrapper(w_id, interval, data_list):
             "temp": temp,
             "cores_used": cores_used,
             "cpu_util": cpu_total,
-            "mem_util": mem_sys.percent
+            "mem_util": mem_sys.percent,
+            # Static Detail Expansion
+            "worker_hostname": hostname,
+            "cpu_model": CPU_MODEL,
+            "gpu_model": gpu_name,
+            "location": LOCATION,
+            "total_cores": cores,
+            "total_memory_mb": total_mem,
+            "gpu_total_memory_mb": gpu_mem_total
         }
         data_list.append(payload)
         
@@ -174,7 +189,7 @@ def get_status():
         "gpu_model": get_gpu_name(),
         "location": LOCATION,
         "hostname": socket.gethostname(),
-        "total_cores": multiprocessing.cpu_count(),
+        "total_cores": len(os.sched_getaffinity(0)),
         "total_memory_mb": mem.total // (1024 * 1024),
         "gpu_total_memory_mb": gpu.get("mem_total", 0) if gpu.get("available") else 0
     }

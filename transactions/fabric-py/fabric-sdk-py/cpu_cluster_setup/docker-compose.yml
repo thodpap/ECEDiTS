@@ -54,6 +54,8 @@ services:
     container_name: cpu_worker_2
     depends_on:
       - local_orchestrator
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - ORCHESTRATOR_URL=http://global_orchestrator:3000
       - LOCAL_ORCHESTRATOR_URL=http://cpu_local_orchestrator:8000
@@ -70,6 +72,8 @@ services:
     container_name: cpu_worker_3
     depends_on:
       - local_orchestrator
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - ORCHESTRATOR_URL=http://global_orchestrator:3000
       - LOCAL_ORCHESTRATOR_URL=http://cpu_local_orchestrator:8000
@@ -86,6 +90,8 @@ services:
     container_name: cpu_worker_4
     depends_on:
       - local_orchestrator
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - ORCHESTRATOR_URL=http://global_orchestrator:3000
       - LOCAL_ORCHESTRATOR_URL=http://cpu_local_orchestrator:8000

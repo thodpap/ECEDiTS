@@ -93,22 +93,22 @@ class IpAddr(_message.Message):
     def __init__(self, address: _Optional[str] = ...) -> None: ...
 
 class Bid(_message.Message):
-    __slots__ = ("price", "expected_kW", "expected_time", "server", "workload_id", "cpu_model", "location")
+    __slots__ = ("price", "expected_watts", "expected_time", "server", "workload_id", "cpu_model", "location")
     PRICE_FIELD_NUMBER: _ClassVar[int]
-    EXPECTED_KW_FIELD_NUMBER: _ClassVar[int]
+    EXPECTED_WATTS_FIELD_NUMBER: _ClassVar[int]
     EXPECTED_TIME_FIELD_NUMBER: _ClassVar[int]
     SERVER_FIELD_NUMBER: _ClassVar[int]
     WORKLOAD_ID_FIELD_NUMBER: _ClassVar[int]
     CPU_MODEL_FIELD_NUMBER: _ClassVar[int]
     LOCATION_FIELD_NUMBER: _ClassVar[int]
     price: float
-    expected_kW: float
+    expected_watts: float
     expected_time: float
     server: IpAddr
     workload_id: str
     cpu_model: str
     location: str
-    def __init__(self, price: _Optional[float] = ..., expected_kW: _Optional[float] = ..., expected_time: _Optional[float] = ..., server: _Optional[_Union[IpAddr, _Mapping]] = ..., workload_id: _Optional[str] = ..., cpu_model: _Optional[str] = ..., location: _Optional[str] = ...) -> None: ...
+    def __init__(self, price: _Optional[float] = ..., expected_watts: _Optional[float] = ..., expected_time: _Optional[float] = ..., server: _Optional[_Union[IpAddr, _Mapping]] = ..., workload_id: _Optional[str] = ..., cpu_model: _Optional[str] = ..., location: _Optional[str] = ...) -> None: ...
 
 class WorkloadRequest(_message.Message):
     __slots__ = ("workload_id",)
@@ -117,22 +117,22 @@ class WorkloadRequest(_message.Message):
     def __init__(self, workload_id: _Optional[str] = ...) -> None: ...
 
 class BidEntry(_message.Message):
-    __slots__ = ("price", "expected_kW", "expected_time", "address", "timestamp", "cpu", "location")
+    __slots__ = ("price", "expected_watts", "expected_time", "address", "timestamp", "cpu", "location")
     PRICE_FIELD_NUMBER: _ClassVar[int]
-    EXPECTED_KW_FIELD_NUMBER: _ClassVar[int]
+    EXPECTED_WATTS_FIELD_NUMBER: _ClassVar[int]
     EXPECTED_TIME_FIELD_NUMBER: _ClassVar[int]
     ADDRESS_FIELD_NUMBER: _ClassVar[int]
     TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
     CPU_FIELD_NUMBER: _ClassVar[int]
     LOCATION_FIELD_NUMBER: _ClassVar[int]
     price: float
-    expected_kW: float
+    expected_watts: float
     expected_time: float
     address: str
     timestamp: str
     cpu: str
     location: str
-    def __init__(self, price: _Optional[float] = ..., expected_kW: _Optional[float] = ..., expected_time: _Optional[float] = ..., address: _Optional[str] = ..., timestamp: _Optional[str] = ..., cpu: _Optional[str] = ..., location: _Optional[str] = ...) -> None: ...
+    def __init__(self, price: _Optional[float] = ..., expected_watts: _Optional[float] = ..., expected_time: _Optional[float] = ..., address: _Optional[str] = ..., timestamp: _Optional[str] = ..., cpu: _Optional[str] = ..., location: _Optional[str] = ...) -> None: ...
 
 class WorkloadHistory(_message.Message):
     __slots__ = ("workload_id", "initiator_cpu", "server_ip", "initiator_location", "bids", "winner", "bid_price", "final_price")

@@ -42,7 +42,7 @@ def client_list_transaction(stub):
 #     ret += f"Initiator is {response.server_ip}\n"
 #     for bid in response.bids:
 #         ret += f"Bid {bid.price} from {bid.address} at {bid.timestamp} on cpu {bid.cpu} at location {bid.location}\n"
-#         ret += f"\t Expected time is {bid.expected_time} and expected kW are {bid.expected_kW}"
+#         ret += f"\t Expected time is {bid.expected_time} and expected Watts are {bid.expected_watts}"
 #     ret += f"Winner: {response.winner}, Paid: {response.final_price}\n"
 #     return response
 
@@ -61,7 +61,7 @@ def fetch_history(stub, workload_id):
                 "cpu": bid.cpu,
                 "location": bid.location,
                 "expected_time": bid.expected_time,
-                "expected_kW": bid.expected_kW
+                "expected_watts": bid.expected_watts
             }
             for bid in response.bids
         ],

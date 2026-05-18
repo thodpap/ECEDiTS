@@ -10,6 +10,7 @@ const NetworkMap: React.FC = () => {
   const [isDraggingPan, setIsDraggingPan] = useState(false);
   const [draggingNode, setDraggingNode] = useState<string | null>(null);
   const [nodePositions, setNodePositions] = useState<Record<string, {x: number, y: number}>>({});
+  const [selectedNode, setSelectedNode] = useState<any>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
@@ -117,7 +118,8 @@ const NetworkMap: React.FC = () => {
           y: nodePositions[workerId].y,
           type: 'worker',
           status: 'UP',
-          realStatus: worker.status
+          realStatus: worker.status,
+          rawData: worker
         });
         connections.push({ from: clusterId, to: workerId });
       }
@@ -125,6 +127,11 @@ const NetworkMap: React.FC = () => {
   });
 
   // Handlers
+  const handleNodeClick = (node: any) => {
+    if (!isDraggingPan && !draggingNode) {
+      setSelectedNode(node);
+    }
+  };
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
     const zoomFactor = e.deltaY > 0 ? 1.1 : 0.9;
@@ -320,8 +327,9 @@ const NetworkMap: React.FC = () => {
             <g 
               key={node.id} 
               transform={`translate(${node.x}, ${node.y})`} 
-              style={{ cursor: draggingNode === node.id ? 'grabbing' : 'grab' }}
+              style={{ cursor: draggingNode === node.id ? 'grabbing' : 'pointer' }}
               onMouseDown={(e) => handleNodeMouseDown(e, node.id)}
+              onClick={() => handleNodeClick(node)}
             >
               
               {node.status === 'UP' && (
@@ -428,6 +436,77 @@ const NetworkMap: React.FC = () => {
           <MousePointer2 size={12} /> DRAG NODES OR PAN / SCROLL TO ZOOM
         </div>
       </div>
+
+      {/* Node Details Overlay */}
+      {selectedNode && (
+        <div 
+          className="animate-fade-in card" 
+          style={{ 
+            position: 'absolute', 
+            bottom: '5rem', 
+            left: '1.5rem', 
+            width: '320px', 
+            zIndex: 100, 
+            backgroundColor: 'rgba(15, 23, 42, 0.95)', 
+            backdropFilter: 'blur(12px)',
+            border: '1px solid var(--accent-blue)',
+            padding: '1.25rem'
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+               {selectedNode.type === 'go' ? <Globe size={16} color="var(--accent-blue)" /> :
+                selectedNode.type === 'cluster' ? <Cpu size={16} color="var(--accent-green)" /> :
+                <Server size={16} color="var(--accent-orange)" />}
+               <h4 style={{ margin: 0, fontSize: '0.9rem' }}>{selectedNode.type.toUpperCase()} INFO</h4>
+            </div>
+            <button onClick={() => setSelectedNode(null)} style={{ color: 'var(--text-secondary)' }}>✕</button>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.2rem' }}>Identity</div>
+              <div style={{ fontWeight: 600 }}>{selectedNode.label}</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{selectedNode.id}</div>
+            </div>
+
+            {selectedNode.rawData && (
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                  <div>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.2rem' }}>Location</div>
+                    <div style={{ fontSize: '0.85rem' }}>{selectedNode.rawData.location || 'Unknown'}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.2rem' }}>Status</div>
+                    <div style={{ fontSize: '0.85rem', color: 'var(--accent-green)' }}>{selectedNode.rawData.status.toUpperCase()}</div>
+                  </div>
+                </div>
+
+                <div>
+                   <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.2rem' }}>Hardware Details</div>
+                   <div style={{ fontSize: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>Cores:</span>
+                        <span>{selectedNode.rawData.total_cores || 'N/A'}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>Memory:</span>
+                        <span>{selectedNode.rawData.total_memory_mb ? `${(selectedNode.rawData.total_memory_mb / 1024).toFixed(1)} GB` : 'N/A'}</span>
+                      </div>
+                   </div>
+                </div>
+              </>
+            )}
+
+            {selectedNode.type === 'cluster' && (
+              <div style={{ fontSize: '0.8rem', color: 'var(--accent-blue)', backgroundColor: 'rgba(56, 189, 248, 0.1)', padding: '0.5rem', borderRadius: '0.4rem', textAlign: 'center' }}>
+                Click "Live Telemetry" tab for detailed performance charts.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

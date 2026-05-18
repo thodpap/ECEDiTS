@@ -42,7 +42,7 @@ def client_list_transaction(stub):
 #     ret += f"Initiator is {response.server_ip}\n"
 #     for bid in response.bids:
 #         ret += f"Bid {bid.price} from {bid.address} at {bid.timestamp} on cpu {bid.cpu} at location {bid.location}\n"
-#         ret += f"\t Expected time is {bid.expected_time} and expected kW are {bid.expected_kW}"
+#         ret += f"\t Expected time is {bid.expected_time} and expected Watts are {bid.expected_watts}"
 #     ret += f"Winner: {response.winner}, Paid: {response.final_price}\n"
 #     return response
 
@@ -61,7 +61,7 @@ def fetch_history(stub, workload_id):
                 "cpu": bid.cpu,
                 "location": bid.location,
                 "expected_time": bid.expected_time,
-                "expected_kW": bid.expected_kW
+                "expected_watts": bid.expected_watts
             }
             for bid in response.bids
         ],
@@ -75,13 +75,13 @@ def fetch_history(stub, workload_id):
     return result
 
 
-def submit_bid(workload_id, ip, cpu_model, location, price, expected_kW, expected_time):
+def submit_bid(workload_id, ip, cpu_model, location, price, expected_watts, expected_time):
     with grpc.insecure_channel("localhost:50051") as channel:
         stub = test_pb2_grpc.firstApiStub(channel)
         bid = test_pb2.Bid(
             workload_id=workload_id,
-            price=float(price),
-            expected_kW=float(expected_kW),
+            price=round(float(price), 2),
+            expected_watts=float(expected_watts),
             expected_time=float(expected_time),
             server=test_pb2.IpAddr(address=ip),
             cpu_model=cpu_model,

@@ -159,7 +159,7 @@ def initiate_fabric():
     return cli, org1_admin, loop
 
 def insert_to_ledger(loop, cli, admin, sender, receiver, amount):
-    rounded_amount = round(amount)
+    rounded_amount = round(amount, 2)
     args = [f'{sender}', f'{receiver}', f'{rounded_amount}']
     response = loop.run_until_complete(cli.chaincode_invoke(
                     requestor=admin,
@@ -318,8 +318,8 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             initiator_location=doc.get("initiator_location", ""),
             bids=[
                 test_pb2.BidEntry(
-                    price=bid["price"],
-                    expected_kW=bid["expected_kW"],
+                    price=round(float(bid["price"]), 2),
+                    expected_watts=bid["expected_watts"],
                     expected_time=bid["expected_time"],
                     address=bid["address"],
                     timestamp=bid["timestamp"],
@@ -329,8 +329,8 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                 for bid in bids_data
             ],
             winner=doc.get("winner", ""),
-            bid_price=float(doc.get("bid_price", 0)),
-            final_price=float(doc.get("final_price", 0)),
+            bid_price=round(float(doc.get("bid_price", 0)), 2),
+            final_price=round(float(doc.get("final_price", 0)), 2),
         )
 
     def start_auction_timer(self):
@@ -410,22 +410,25 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                     winner="", bid_price=0, final_price=0, msg="Auction still running"
                 )
             
+            bp = round(self.auction_result.bid_price, 2)
+            fp = round(self.auction_result.final_price, 2)
+
             if request.address == self.auction_result.winner:
                 return test_pb2.AuctionResult(
                     winner=self.auction_result.winner,
-                    bid_price=self.auction_result.bid_price,
-                    final_price=self.auction_result.final_price,
+                    bid_price=bp,
+                    final_price=fp,
                     msg=f"🎉 You won the auction for {self.current_workload_id}! "
-                        f"Your bid was {self.auction_result.bid_price}, "
-                        f"but you pay {self.auction_result.final_price}"
+                        f"Your bid was {bp}, "
+                        f"but you pay {fp}"
                 )
             else:
                 return test_pb2.AuctionResult(
                     winner=self.auction_result.winner,
-                    bid_price=self.auction_result.bid_price,
-                    final_price=self.auction_result.final_price,
+                    bid_price=bp,
+                    final_price=fp,
                     msg=f"You lost {self.current_workload_id}. Winner is {self.auction_result.winner} "
-                        f"with bid {self.auction_result.bid_price}, pays {self.auction_result.final_price}"
+                        f"with bid {bp}, pays {fp}"
                 )
     
 
@@ -437,23 +440,6 @@ def serve():
     server.add_insecure_port("[::]:50051")
     server.start()
     server.wait_for_termination()
-
-if __name__ == "__main__":
-    logging.basicConfig()
-    serve()rmination()
-
-if __name__ == "__main__":
-    logging.basicConfig()
-    serve()_pb2_grpc.add_firstApiServicer_to_server(
-        apiServicer(), server
-    )
-    server.add_insecure_port("[::]:50051")
-    server.start()
-    server.wait_for_termination()
-
-if __name__ == "__main__":
-    logging.basicConfig()
-    serve()rmination()
 
 if __name__ == "__main__":
     logging.basicConfig()

@@ -321,7 +321,7 @@ for epoch in range(1, args.epochs + 1):
     if metric_val < best_val:
         best_val = metric_val
         patience_ctr = 0
-        torch.save(model.state_dict(), "best_mlp.pt")
+        torch.save(model.state_dict(), "best_mlp_state.pt")
     else:
         patience_ctr += 1
         if patience_ctr > args.patience:
@@ -379,7 +379,7 @@ plt.close()
 print("∅ Saving artefact bundle …")
 
 bundle = {
-    "model_state_dict": torch.load("best_mlp.pt", map_location="cpu"),
+    "model_state_dict": torch.load("best_mlp_state.pt", map_location="cpu"),
     "feature_cols": feature_cols,
     "numeric_means": num_scaler.mean_.tolist(),
     "numeric_scales": num_scaler.scale_.tolist(),
@@ -397,7 +397,8 @@ bundle = {
 }
 
 torch.save(bundle, "mlp_power_predictor.pth")
-print("✅ Bundle saved → mlp_power_predictor.pth")
+torch.save(bundle, "best_mlp.pt")
+print("✅ Bundle saved → mlp_power_predictor.pth and best_mlp.pt")
 # ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠
 # 7 – Evaluate on future test set + generate results
 # ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠

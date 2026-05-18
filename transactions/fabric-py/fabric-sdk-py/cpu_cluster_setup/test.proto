@@ -91,7 +91,7 @@ message IpAddr {
 
 message Bid {
   float price = 1;
-  float expected_kW = 2;
+  float expected_watts = 2;
   float expected_time = 3;
   IpAddr server = 4;
   string workload_id = 5;
@@ -106,7 +106,7 @@ message WorkloadRequest {
 
 message BidEntry {
   float price = 1;
-  float expected_kW = 2;
+  float expected_watts = 2;
   float expected_time = 3;
   string address = 4;
   string timestamp = 5;

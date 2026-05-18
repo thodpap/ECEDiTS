@@ -104,7 +104,7 @@ def initiate_fabric(loop):
     return cli, org1_admin, loop
 
 def insert_to_ledger(loop, cli, admin, sender, receiver, amount):
-    rounded_amount = round(amount)
+    rounded_amount = round(amount, 2)
     args = [f'{sender}', f'{receiver}', f'{rounded_amount}']
     response = loop.run_until_complete(cli.chaincode_invoke(
                     requestor=admin,
@@ -295,24 +295,20 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                             conn = self._get_db_connection()
                             cursor = conn.cursor()
                             for row in resp:
-                                cursor.execute("""
-                                    INSERT IGNORE INTO global_telemetry (cluster_ip, cluster_type, workload_id, watts, temp, cores_used, cpu_util, mem_util, timestamp)
-                                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                                """, (
-                                    cluster.orchestrator_ip,
-                                    cluster.cluster_type,
-                                    row['workload_id'],
-                                    row['watts'],
-                                    row['temp'],
-                                    row['cores_used'],
-                                    row['cpu_util'],
-                                    row['mem_util'],
-                                    row['timestamp']
-                                ))
+                                # Add cluster context to the row
+                                row['cluster_ip'] = cluster.orchestrator_ip
+                                row['cluster_type'] = cluster.cluster_type
+                                
+                                # Dynamic insertion: Capture every single detail from the row
+                                cols = ", ".join(row.keys())
+                                placeholders = ", ".join(["%s"] * len(row))
+                                sql = f"INSERT IGNORE INTO global_telemetry ({cols}) VALUES ({placeholders})"
+                                cursor.execute(sql, tuple(row.values()))
+                                
                             conn.commit()
                             cursor.close()
                             conn.close()
-                            print(f"✅ Fetched {len(resp)} telemetry rows from {cluster.cluster_id} ({orchestrator_host})")
+                            print(f"✅ Fetched {len(resp)} telemetry rows (Full Details) from {cluster.cluster_id} ({orchestrator_host})")
                 except Exception as e:
                     print(f"⚠️ Telemetry fetch failed for {cluster.cluster_id} ({orchestrator_host}): {e}")
                     # Mark as DOWN
@@ -447,13 +443,13 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             for bid in self.bids:
                 bid_resource_type, bid_cpu_model = decode_resource_tagged_model(bid.cpu_model)
                 cursor.execute("""
-                    INSERT INTO bids (workload_id, bidder_ip, price, expected_kW, expected_time, cpu_model, resource_type, location)
+                    INSERT INTO bids (workload_id, bidder_ip, price, expected_watts, expected_time, cpu_model, resource_type, location)
                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                 """, (
                     self.current_workload_id,
                     bid.server.address,
                     bid.price,
-                    bid.expected_kW,
+                    bid.expected_watts,
                     bid.expected_time,
                     bid_cpu_model,
                     bid_resource_type,
@@ -638,8 +634,8 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                 initiator_location=auction.get("initiator_location") or "",
                 bids=[
                     test_pb2.BidEntry(
-                        price=bid["price"],
-                        expected_kW=bid["expected_kW"],
+                        price=round(float(bid["price"]), 2),
+                        expected_watts=bid["expected_watts"],
                         expected_time=bid["expected_time"],
                         address=bid["bidder_ip"],
                         timestamp=bid["timestamp"].isoformat() if bid.get("timestamp") else "",
@@ -649,8 +645,8 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                     for bid in bids_rows
                 ],
                 winner=auction.get("winner") or "",
-                bid_price=auction.get("bid_price") or 0,
-                final_price=auction.get("final_price") or 0,
+                bid_price=round(float(auction.get("bid_price") or 0), 2),
+                final_price=round(float(auction.get("final_price") or 0), 2),
             )
         except Exception as e:
             print(f"❌ Error querying CSV database: {e}")
@@ -754,22 +750,25 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                     winner="", bid_price=0, final_price=0, msg="Auction still running"
                 )
             
+            bp = round(self.auction_result.bid_price, 2)
+            fp = round(self.auction_result.final_price, 2)
+
             if request.address == self.auction_result.winner:
                 return test_pb2.AuctionResult(
                     winner=self.auction_result.winner,
-                    bid_price=self.auction_result.bid_price,
-                    final_price=self.auction_result.final_price,
+                    bid_price=bp,
+                    final_price=fp,
                     msg=f"🎉 You won the auction for {self.current_workload_id}! "
-                        f"Your bid was {self.auction_result.bid_price}, "
-                        f"but you pay {self.auction_result.final_price}"
+                        f"Your bid was {bp}, "
+                        f"but you pay {fp}"
                 )
             else:
                 return test_pb2.AuctionResult(
                     winner=self.auction_result.winner,
-                    bid_price=self.auction_result.bid_price,
-                    final_price=self.auction_result.final_price,
+                    bid_price=bp,
+                    final_price=fp,
                     msg=f"You lost {self.current_workload_id}. Winner is {self.auction_result.winner} "
-                        f"with bid {self.auction_result.bid_price}, pays {self.auction_result.final_price}"
+                        f"with bid {bp}, pays {fp}"
                 )
     
 

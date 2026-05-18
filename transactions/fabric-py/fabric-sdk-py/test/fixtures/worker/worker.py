@@ -129,7 +129,7 @@ def main():
     client_cpu_model = resp["client_cpu"]
     client_time = resp["client_time"]
 
-    total_price, kW_execution, execution_time = find_price(cpu_model, client_cpu_model, client_time, location)
+    total_price, watts_execution, execution_time = find_price(cpu_model, client_cpu_model, client_time, location)
 
 
     # Submit bid
@@ -140,7 +140,7 @@ def main():
                             "cpu_model": tagged_cpu_model,
                             "location": location,
                             "total_price": total_price,
-                            "kW_execution": kW_execution,
+                            "watts_execution": watts_execution,
                             "execution_time": execution_time
                         }).json()
 

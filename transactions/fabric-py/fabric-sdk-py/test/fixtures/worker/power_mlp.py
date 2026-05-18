@@ -1,6 +1,5 @@
 import torch
 import torch.nn as nn
-from torch_geometric.data import Data
 
 class PowerMLP(nn.Module):
     def __init__(self, in_feats: int, hidden: int = 128, dropout: float = 0.3,
@@ -11,11 +10,11 @@ class PowerMLP(nn.Module):
             nn.BatchNorm1d(hidden) if use_batchnorm else nn.Identity(),
             nn.ReLU(),
             nn.Dropout(dropout) if dropout > 0 else nn.Identity(),
-            nn.Linear(hidden, hidden // 2),
-            nn.BatchNorm1d(hidden // 2) if use_batchnorm else nn.Identity(),
+            nn.Linear(hidden, hidden),
+            nn.BatchNorm1d(hidden) if use_batchnorm else nn.Identity(),
             nn.ReLU(),
             nn.Dropout(dropout) if dropout > 0 else nn.Identity(),
-            nn.Linear(hidden // 2, 1)
+            nn.Linear(hidden, 1)
         ]
         self.net = nn.Sequential(*layers)
 

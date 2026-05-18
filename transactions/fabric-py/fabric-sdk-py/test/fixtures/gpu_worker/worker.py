@@ -211,7 +211,7 @@ def main():
     client_time = resp["client_time"]
 
     try:
-        total_price, kW_execution, execution_time = find_price(
+        total_price, watts_execution, execution_time = find_price(
             gpu_model,
             client_reference_model,
             client_time,
@@ -220,8 +220,8 @@ def main():
     except Exception as exc:
         # Fallback so bidding still happens if score extraction/model pipeline fails.
         execution_time = float(client_time)
-        kW_execution = 0.25
-        total_price = execution_time * kW_execution * 0.30
+        watts_execution = 0.25
+        total_price = execution_time * watts_execution * 0.30
         print(
             f"[Client {ip}] Price extraction failed ({exc}). "
             f"Using fallback price={total_price:.4f}",
@@ -230,7 +230,7 @@ def main():
 
     print(
         f"[Client {ip}] Bid details: model={gpu_model}, location={location}, "
-        f"kW={kW_execution:.4f}, exec_time={execution_time:.2f}, total={total_price:.4f}",
+        f"Watts={watts_execution:.4f}, exec_time={execution_time:.2f}, total={total_price:.4f}",
         flush=True,
     )
 
@@ -244,7 +244,7 @@ def main():
                             "cpu_model": tagged_gpu_model,
                             "location": location,
                             "total_price": total_price,
-                            "kW_execution": kW_execution,
+                            "watts_execution": watts_execution,
                             "execution_time": execution_time
                         }).json()
 

@@ -1,0 +1,22 @@
+import torch
+import torch.nn as nn
+
+class PowerMLP(nn.Module):
+    def __init__(self, in_feats: int, hidden: int = 128, dropout: float = 0.3,
+                 use_batchnorm: bool = False):
+        super().__init__()
+        layers = [
+            nn.Linear(in_feats, hidden),
+            nn.BatchNorm1d(hidden) if use_batchnorm else nn.Identity(),
+            nn.ReLU(),
+            nn.Dropout(dropout) if dropout > 0 else nn.Identity(),
+            nn.Linear(hidden, hidden),
+            nn.BatchNorm1d(hidden) if use_batchnorm else nn.Identity(),
+            nn.ReLU(),
+            nn.Dropout(dropout) if dropout > 0 else nn.Identity(),
+            nn.Linear(hidden, 1)
+        ]
+        self.net = nn.Sequential(*layers)
+
+    def forward(self, data):
+        return self.net(data)

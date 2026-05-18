@@ -12,12 +12,13 @@ def get_model_bundle():
     import torch
     import numpy as np
     import pandas as pd
-    from prediction.models.power_mlp import PowerMLP
+    from power_mlp import PowerMLP
 
     # ---------------------------------------------------------------
     # 1. Load the saved inference bundle
     # ---------------------------------------------------------------
-    bundle_path = "best_mlp.pt"
+    base_dir = os.path.dirname(os.path.realpath(__file__))
+    bundle_path = os.path.join(base_dir, "mlp_power_predictor.pth")
     bundle = torch.load(bundle_path, map_location="cpu")
     # print(f"✅ Loaded model bundle: {bundle_path}")
 

@@ -154,7 +154,7 @@ const AuctionView: React.FC = () => {
                         {a.final_price ? (
                           <span style={{ color: 'var(--accent-green)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                              <span style={{ fontSize: '1.1rem' }}>€</span>
-                             {a.final_price}
+                             {Number(a.final_price).toFixed(2)}
                           </span>
                         ) : '--'}
                       </td>
@@ -238,7 +238,7 @@ const AuctionView: React.FC = () => {
                             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Provider Node</div>
                           </div>
                           <div style={{ color: 'var(--accent-green)', fontWeight: 700, fontSize: '1.125rem', display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
-                            <span style={{ fontSize: '0.9rem' }}>€</span>{b.price}
+                            <span style={{ fontSize: '0.9rem' }}>€</span>{Number(b.price).toFixed(2)}
                           </div>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
@@ -248,7 +248,7 @@ const AuctionView: React.FC = () => {
                           </div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '0.25rem' }}>
                             <span>Est. Power:</span>
-                            <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{b.expected_kW} kW</span>
+                            <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{b.expected_watts} W</span>
                           </div>
                           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                             <span>Est. Time:</span>

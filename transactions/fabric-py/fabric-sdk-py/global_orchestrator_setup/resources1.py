@@ -40,20 +40,20 @@ def run_auction(bids: list):
 
     # 3. Determine final price
     # If there is only one bidder, use their own bid price (especially for GPU clusters).
+    # 3. Determine final price
     if len(sorted_bids) == 1:
-        final_price = winner.price
-        msg = f"Single bidder auction. Winner is {winner.server.address} with bid {winner.price}, pays their own bid {final_price}."
+        final_price = round(winner.price, 2)
+        msg = f"Single bidder auction. Winner is {winner.server.address} with bid {round(winner.price, 2)}, pays their own bid {final_price}."
     else:
         # Vickrey Auction: Winner pays the price of the second-best (second-lowest) bid.
-        final_price = sorted_bids[1].price
-        msg = f"Competitive auction. Winner is {winner.server.address} with bid {winner.price}, pays second-best price {final_price}."
+        final_price = round(sorted_bids[1].price, 2)
+        msg = f"Competitive auction. Winner is {winner.server.address} with bid {round(winner.price, 2)}, pays second-best price {final_price}."
 
     return test_pb2.AuctionResult(
         winner=winner.server.address,
-        bid_price=winner.price,
+        bid_price=round(winner.price, 2),
         final_price=final_price,
         msg=msg)
-
 
 
 def read_route_guide_database():

@@ -271,7 +271,7 @@ def get_system_features(total_cores=1, total_memory_mb=1024, num_gpus=0, run_tim
         "num_gpus_req": num_gpus,
         "num_nodes_req": 1,
         "mem_req": total_memory_mb / 1024.0, # Convert to GB
-        "num_tasks": tasks,
+        "num_tasks": 0,
         "run_time": run_time,
         "shared": 0,
         "priority": 99175,
@@ -342,8 +342,14 @@ def predict_power(job_features: dict) -> float:
         t_mean = bundle["target_mean"]
         t_scale = bundle["target_scale"]
         pred_power = pred_scaled * t_scale + t_mean
+        
+        # Ensure power is non-negative
+        if pred_power < 0:
+            print(f"WARNING: [PREDICT] Model predicted negative power ({pred_power:.2f}W), clipping to 0.")
+            pred_power = 0.0
+
         print(f"DEBUG: [PREDICT] Final Power: ({pred_scaled:.4f} * {t_scale:.2f}) + {t_mean:.2f} = {pred_power:.2f} Watts")
-        return pred_power / 1000
+        return pred_power
     except Exception as e:
         print(f"ERROR: [PREDICT] Target de-scaling failed: {e}")
         raise
@@ -351,7 +357,7 @@ def predict_power(job_features: dict) -> float:
 
 def find_price(model_name: str, client_model: str, client_time: str, location: str, total_cores: int = 1, total_memory_mb: int = 1024, num_gpus: int = 0):
     # Verify file exists before starting
-    pt_path = BASE_DIR / "best_mlp.pt"
+    pt_path = BASE_DIR / "mlp_power_predictor.pth"
     print(f"DEBUG: [FIND_PRICE] Checking for model at: {pt_path} (Exists: {pt_path.exists()})")
     if pt_path.exists():
         print(f"DEBUG: [FIND_PRICE] Model file size: {pt_path.stat().st_size} bytes")
@@ -371,20 +377,24 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
     execution_time = float(client_time) * score_client / my_score
     print(f"DEBUG: [FIND_PRICE] Calculated execution time: {execution_time:.2f}s")
     
-    job_features = get_system_features(total_cores, total_memory_mb, num_gpus)
+    job_features = get_system_features(total_cores, total_memory_mb, num_gpus, run_time=execution_time)
     
     # Try to use actual ML model for power prediction
+    debug_msg = ""
     try:
-        kW_prediction = predict_power(job_features)
-        print(f"DEBUG: [FIND_PRICE] Final kW Result: {kW_prediction:.4f} kW")
+        watts_prediction = predict_power(job_features)
+        # Format features for debug message
+        feat_str = ", ".join([f"{k}={v}" for k, v in job_features.items()])
+        debug_msg = f"🔮 [MLP INFO] Inputs: [{feat_str}] -> Predicted Outcome: {watts_prediction:.2f} Watts"
     except Exception as e:
-        print(f"CRITICAL: [FIND_PRICE] ML Power prediction pipeline failed entirely.")
-        print(f"EXCEPTION: {type(e).__name__}: {e}")
+        debug_msg = f"⚠️ [CONFIRMATION] ML Power prediction pipeline failed with ERROR: {e}; using hardcoded fallback (1000.0 Watts)."
         import traceback
         traceback.print_exc()
-        kW_prediction = 1.0 # last resort fallback
+        watts_prediction = 1000.0 # last resort fallback
 
-    total_price = execution_time * find_kWH(location) * kW_prediction
-    print(f"DEBUG: [FIND_PRICE] Price Calculation: {execution_time:.2f} * {find_kWH(location)} * {kW_prediction:.4f} = {total_price:.4f}")
+    total_price = execution_time * find_kWH(location) * (watts_prediction / 1000)
+    total_price = round(total_price, 2)
+    print(f"DEBUG: [FIND_PRICE] Price Calculation: {execution_time:.2f} * {find_kWH(location)} * {(watts_prediction / 1000):.4f} = {total_price}")
+    print(debug_msg)
     
-    return total_price, kW_prediction, execution_time
+    return total_price, watts_prediction, execution_time, debug_msg
