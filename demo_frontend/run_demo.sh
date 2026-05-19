@@ -20,9 +20,9 @@ trap cleanup EXIT
 echo "🚀 Starting Aggregator Service (Port 4000)..."
 (cd server && node index.js) &
 
-# 2. Start the Next.js Client
-echo "💻 Starting Next.js Dashboard (Port 3001)..."
-(cd client && PORT=3001 npm run dev) &
+# 2. Build and Start the Next.js Client
+echo "💻 Building and Starting Next.js Dashboard (Port 3001)..."
+(cd client && npm run build && PORT=3001 npm run start) &
 
 # 3. Wait a moment and then try to open the browser
 (

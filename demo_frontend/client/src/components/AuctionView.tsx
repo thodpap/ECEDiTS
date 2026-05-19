@@ -468,35 +468,63 @@ const AuctionView: React.FC = () => {
           )}
           {logs.map((log, idx) => {
             const isGlobal = log.sender.includes('Global');
-            const isWinner = log.message.includes('🏆');
-            const isError = log.level === 'ERROR' || log.message.includes('❌') || log.message.includes('🚫');
-            const isAction = log.message.includes('🎬') || log.message.includes('📡');
             
-            let color = '#e6edf3'; // Default
-            if (isGlobal) color = 'var(--accent-yellow)';
-            if (isWinner) color = 'var(--accent-green)';
-            if (isError) color = 'var(--accent-red)';
-            if (isAction) color = 'var(--accent-blue)';
+            // Extract icon and clean message
+            let displayMessage = log.message;
+            let IconComponent = null;
+            let iconColor = 'var(--text-secondary)';
+
+            if (log.message.includes('🏆')) {
+              IconComponent = ShieldCheck;
+              iconColor = 'var(--accent-green)';
+              displayMessage = displayMessage.replace('🏆', '').trim();
+            } else if (log.message.includes('❌') || log.message.includes('🚫') || log.level === 'ERROR') {
+              IconComponent = X;
+              iconColor = 'var(--accent-red)';
+              displayMessage = displayMessage.replace(/[❌🚫]/g, '').trim();
+            } else if (log.message.includes('🎬')) {
+              IconComponent = PlayCircle;
+              iconColor = 'var(--accent-blue)';
+              displayMessage = displayMessage.replace('🎬', '').trim();
+            } else if (log.message.includes('📡')) {
+              IconComponent = Activity;
+              iconColor = 'var(--accent-yellow)';
+              displayMessage = displayMessage.replace('📡', '').trim();
+            }
+
+            let textColor = '#e6edf3';
+            if (isGlobal) textColor = 'var(--accent-yellow)';
+            if (log.message.includes('🏆')) textColor = 'var(--accent-green)';
+            if (log.level === 'ERROR' || log.message.includes('❌')) textColor = 'var(--accent-red)';
 
             return (
               <div key={log.id || idx} style={{ 
-                marginBottom: '0.4rem', 
+                marginBottom: '0.6rem', 
                 display: 'flex', 
                 gap: '1.25rem',
                 borderLeft: `3px solid ${isGlobal ? 'var(--accent-yellow)' : '#30363d'}`,
                 paddingLeft: '1rem',
                 opacity: idx === logs.length - 1 ? 1 : 0.9,
-                animation: 'fadeIn 0.3s ease-out'
+                animation: 'fadeIn 0.3s ease-out',
+                alignItems: 'flex-start'
               }}>
-                <span style={{ color: '#8b949e', whiteSpace: 'nowrap', fontSize: '0.75rem', fontWeight: 500 }}>
+                <span style={{ color: '#8b949e', whiteSpace: 'nowrap', fontSize: '0.75rem', fontWeight: 500, paddingTop: '0.2rem' }}>
                   [{new Date(log.timestamp).toLocaleTimeString([], { hour12: false })}]
                 </span>
-                <span style={{ color: isGlobal ? 'var(--accent-yellow)' : '#c9d1d9', fontWeight: 800, minWidth: '110px', fontSize: '0.8125rem' }}>
+                <span style={{ color: isGlobal ? 'var(--accent-yellow)' : '#c9d1d9', fontWeight: 800, minWidth: '110px', fontSize: '0.8125rem', paddingTop: '0.2rem' }}>
                   {log.sender.split('_')[0].toUpperCase()}
                 </span>
-                <span style={{ color: color, flex: 1, wordBreak: 'break-all', fontWeight: isWinner ? 700 : 400 }}>
-                  {log.message}
-                </span>
+                
+                <div style={{ display: 'flex', gap: '0.75rem', flex: 1, alignItems: 'flex-start' }}>
+                  {IconComponent && (
+                    <div style={{ color: iconColor, paddingTop: '0.2rem' }}>
+                      <IconComponent size={16} />
+                    </div>
+                  )}
+                  <span style={{ color: textColor, flex: 1, wordBreak: 'break-all', fontWeight: log.message.includes('🏆') ? 700 : 400 }}>
+                    {displayMessage}
+                  </span>
+                </div>
               </div>
             );
           })}

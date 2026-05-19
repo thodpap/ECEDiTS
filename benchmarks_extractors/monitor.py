@@ -17,6 +17,7 @@ class PowerMonitor:
         self.end_time = None
         self.hardware_info = self._get_hardware_info()
         self.os_type = platform.system()
+        self.peak_ram_mb = 0.0
         
     def _get_hardware_info(self):
         info = {
@@ -205,11 +206,5 @@ class PowerMonitor:
         print(f"[Monitor] Avg CPU Power: {avg_cpu:.2f}W")
         print(f"[Monitor] Avg GPU Power: {avg_gpu:.2f}W")
         print(f"[Monitor] Peak RAM Used: {self.peak_ram_mb:.2f} MB")
-        print(f"[Monitor] Results saved to: {output_path} and {csv_path}")
-        return summary
-sv_path}")
-        return summary
-print(f"[Monitor] Avg CPU Power: {avg_cpu:.2f}W")
-        print(f"[Monitor] Avg GPU Power: {avg_gpu:.2f}W")
         print(f"[Monitor] Results saved to: {output_path} and {csv_path}")
         return summary

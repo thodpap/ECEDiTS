@@ -252,6 +252,94 @@ def checkWinner():
     return "\n".join(lines)
 
 
+@app.post("/workload-completion")
+def report_completion(workload_id: str, actual_watts: float, actual_time: float):
+    """
+    Called by worker nodes upon completion to report actual metrics.
+    Calculates errors and updates the global orchestrator's CSV record.
+    """
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        
+        # 1. Get the auction and the winning bid info
+        cursor.execute("SELECT * FROM auctions WHERE workload_id = %s", (workload_id,))
+        auction = cursor.fetchone()
+        if not auction:
+            raise HTTPException(status_code=404, detail="Auction not found")
+        
+        winner_ip = auction.get('winner')
+        if not winner_ip:
+            raise HTTPException(status_code=400, detail="Auction has no winner recorded")
+
+        cursor.execute("SELECT * FROM bids WHERE workload_id = %s AND bidder_ip = %s", (workload_id, winner_ip))
+        bid = cursor.fetchone()
+        if not bid:
+            # Fallback to general auction metrics if bid missing
+            predicted_watts = 0.0
+            predicted_time = 0.0
+        else:
+            predicted_watts = float(bid.get('expected_watts', 0))
+            predicted_time = float(bid.get('expected_time', 0))
+
+        # 2. Calculate Energy (Wh)
+        # Wh = (Watts * Seconds) / 3600
+        predicted_wh = (predicted_watts * predicted_time) / 3600.0
+        actual_wh = (actual_watts * actual_time) / 3600.0
+        
+        # 3. Calculate Errors (%)
+        # Using abs error as per paper Eq. 24
+        time_error = 0.0
+        if predicted_time > 0:
+            time_error = abs(actual_time - predicted_time) / predicted_time * 100.0
+            
+        energy_error = 0.0
+        if predicted_wh > 0:
+            energy_error = abs(actual_wh - predicted_wh) / predicted_wh * 100.0
+
+        # 4. Update the auctions record with detailed telemetry
+        cursor.execute("""
+            UPDATE auctions 
+            SET status = 'executed',
+                predicted_time_s = %s,
+                actual_time_s = %s,
+                time_error_pct = %s,
+                predicted_wh = %s,
+                actual_wh = %s,
+                energy_error_pct = %s,
+                actual_avg_watts = %s
+            WHERE workload_id = %s
+        """, (
+            round(predicted_time, 2),
+            round(actual_time, 2),
+            round(time_error, 2),
+            round(predicted_wh, 4),
+            round(actual_wh, 4),
+            round(energy_error, 2),
+            round(actual_watts, 2),
+            workload_id
+        ))
+        
+        conn.commit()
+        cursor.close()
+        conn.close()
+        
+        print(f"📊 [TELEMETRY] Workload {workload_id} reported: {actual_wh:.4f} Wh in {actual_time:.2f}s (Energy Error: {energy_error:.2f}%)")
+        return {
+            "status": "ok",
+            "workload_id": workload_id,
+            "predicted_wh": predicted_wh,
+            "actual_wh": actual_wh,
+            "energy_error_pct": energy_error,
+            "time_error_pct": time_error
+        }
+    except Exception as e:
+        print(f"[API] Error in report_completion: {e}", flush=True)
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 if __name__ == "__main__":
+
     uvicorn.run(app, host="0.0.0.0", port=3000)

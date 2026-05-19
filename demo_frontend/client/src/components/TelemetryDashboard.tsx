@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Cpu, Zap, Activity, Monitor, MapPin, Database } from 'lucide-react';
+import { Cpu, Zap, Activity, Monitor, MapPin, Database, Thermometer, BarChart3 } from 'lucide-react';
 
 const TelemetryDashboard: React.FC = () => {
   const [data, setData] = useState<{ cpu: any[], gpu: any[] }>({ cpu: [], gpu: [] });
@@ -81,9 +81,19 @@ const TelemetryDashboard: React.FC = () => {
                     </div>
                   </td>
                   <td>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                      <div style={{ color: 'var(--accent-green)', fontSize: '0.9375rem', fontWeight: 700 }}>⚡ {parseFloat(w.watts).toFixed(1)} Watts</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 500 }}>🌡️ {parseFloat(w.temp).toFixed(1)}°C | 📊 {parseFloat(w.cpu_util).toFixed(1)}% Util</div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                      <div style={{ color: 'var(--accent-green)', fontSize: '0.9375rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                        <Zap size={14} /> {parseFloat(w.watts).toFixed(1)} Watts
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                          <Thermometer size={12} /> {parseFloat(w.temp).toFixed(1)}°C
+                        </span>
+                        <span style={{ color: 'rgba(255,255,255,0.1)' }}>|</span>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                          <BarChart3 size={12} /> {parseFloat(w.cpu_util).toFixed(1)}% Util
+                        </span>
+                      </div>
                     </div>
                   </td>
                   <td>
