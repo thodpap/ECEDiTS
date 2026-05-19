@@ -122,28 +122,31 @@ const DataExplorer: React.FC = () => {
       <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: '1.5rem', alignItems: 'start' }}>
         
         {/* Source Selector */}
-        <div className="card" style={{ padding: '0.75rem' }}>
-          <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-secondary)', marginLeft: '0.5rem', marginBottom: '0.5rem', display: 'block', textTransform: 'uppercase' }}>Database Source</span>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+        <div className="card" style={{ padding: '1rem' }}>
+          <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-secondary)', marginLeft: '0.5rem', marginBottom: '0.75rem', display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Database Source</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
             {sources.map(s => (
                 <button 
                   key={s.id}
                   onClick={() => setActiveSource(s.id)}
                   style={{ 
-                    padding: '0.75rem', 
-                    borderRadius: '0.375rem', 
+                    padding: '0.875rem', 
+                    borderRadius: '0.5rem', 
                     textAlign: 'left', 
                     display: 'flex', 
                     alignItems: 'center', 
-                    gap: '0.75rem',
-                    fontSize: '0.875rem',
-                    backgroundColor: activeSource === s.id ? 'rgba(56, 189, 248, 0.1)' : 'transparent',
-                    color: activeSource === s.id ? 'var(--accent-blue)' : 'var(--text-secondary)',
-                    border: 'none',
-                    cursor: 'pointer'
+                    gap: '1rem',
+                    fontSize: '0.9375rem',
+                    fontWeight: activeSource === s.id ? 700 : 500,
+                    backgroundColor: activeSource === s.id ? 'rgba(250, 204, 21, 0.1)' : 'transparent',
+                    color: activeSource === s.id ? 'var(--accent-yellow)' : 'var(--text-secondary)',
+                    border: activeSource === s.id ? '1px solid rgba(250, 204, 21, 0.2)' : '1px solid transparent',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease'
                   }}
                 >
-                    {s.icon} {s.label}
+                    <span style={{ opacity: activeSource === s.id ? 1 : 0.7 }}>{s.icon}</span>
+                    {s.label}
                 </button>
             ))}
           </div>
@@ -157,16 +160,17 @@ const DataExplorer: React.FC = () => {
               onClick={() => setActiveTable(t.id)}
               className="card"
               style={{ 
-                padding: '0.75rem 1.25rem',
+                padding: '0.875rem 1.5rem',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.75rem',
-                border: activeTable === t.id ? '1px solid var(--accent-blue)' : '1px solid var(--border-color)',
-                backgroundColor: activeTable === t.id ? 'rgba(56, 189, 248, 0.05)' : 'var(--bg-secondary)',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                color: activeTable === t.id ? 'var(--accent-blue)' : 'var(--text-primary)'
+                border: activeTable === t.id ? '2px solid var(--accent-yellow)' : '2px solid var(--border-color)',
+                backgroundColor: activeTable === t.id ? 'rgba(250, 204, 21, 0.05)' : 'var(--bg-secondary)',
+                fontSize: '0.9375rem',
+                fontWeight: 700,
+                color: activeTable === t.id ? 'var(--accent-yellow)' : 'var(--text-primary)',
+                transition: 'all 0.2s ease'
               }}
             >
                 {t.icon} {t.label}
@@ -177,14 +181,14 @@ const DataExplorer: React.FC = () => {
 
       {/* Main Data Explorer Card */}
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-        <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ padding: '0.5rem', borderRadius: '0.5rem', backgroundColor: 'rgba(56, 189, 248, 0.1)', color: 'var(--accent-blue)' }}>
-              <Database size={20} />
+        <div style={{ padding: '1.5rem 2rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ padding: '0.625rem', borderRadius: '0.75rem', backgroundColor: 'rgba(250, 204, 21, 0.15)', color: 'var(--accent-yellow)', boxShadow: '0 0 15px rgba(250, 204, 21, 0.1)' }}>
+              <Database size={22} />
             </div>
             <div>
-                <h3 style={{ fontSize: '1.125rem', fontWeight: 600 }}>{tableManifest[activeSource].find(t => t.id === activeTable)?.label}</h3>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Source: {sources.find(s => s.id === activeSource)?.label}</span>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)' }}>{tableManifest[activeSource].find(t => t.id === activeTable)?.label}</h3>
+                <span style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Source: {sources.find(s => s.id === activeSource)?.label}</span>
             </div>
           </div>
 

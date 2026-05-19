@@ -198,39 +198,39 @@ const NetworkMap: React.FC = () => {
   return (
     <div className="card" style={{ padding: 0, display: 'flex', flexDirection: 'column', minHeight: '600px', overflow: 'hidden', position: 'relative' }}>
       
-      <div style={{ padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(8px)', zIndex: 10, borderBottom: '1px solid var(--border-color)' }}>
+      <div style={{ padding: '1.5rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(2, 6, 23, 0.9)', backdropFilter: 'blur(12px)', zIndex: 10, borderBottom: '1px solid var(--border-color)' }}>
         <div>
-          <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Globe size={18} className="text-accent-blue" />
-            Distributed Topology
+          <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-primary)' }}>
+            <Globe size={20} className="text-accent-yellow" />
+            Global Compute Topology
           </h3>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
-            Real-time visualization of global compute nodes. Drag nodes to organize. Scroll to zoom.
+          <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '0.4rem', fontWeight: 500 }}>
+            Real-time visualization of distributed clusters. <span style={{ color: 'var(--accent-yellow)' }}>Yellow rays</span> indicate active auction negotiations.
           </p>
         </div>
         
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', gap: '0.75rem' }}>
           {activeAuctionCount > 0 && (
-            <div style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', borderRadius: '0.375rem', backgroundColor: 'rgba(251, 146, 60, 0.1)', color: 'var(--accent-orange)', display: 'flex', alignItems: 'center', gap: '0.5rem', border: '1px solid var(--accent-orange)', animation: 'pulse 2s infinite' }}>
-              <Activity size={14} /> {activeAuctionCount} Live Auction{activeAuctionCount > 1 ? 's' : ''}
+            <div style={{ fontSize: '0.8125rem', fontWeight: 700, padding: '0.5rem 1rem', borderRadius: '0.5rem', backgroundColor: 'rgba(250, 204, 21, 0.15)', color: 'var(--accent-yellow)', display: 'flex', alignItems: 'center', gap: '0.6rem', border: '1px solid var(--accent-yellow)', boxShadow: '0 0 15px rgba(250, 204, 21, 0.2)' }}>
+              <Activity size={16} className="animate-pulse" /> {activeAuctionCount} LIVE AUCTION{activeAuctionCount > 1 ? 'S' : ''}
             </div>
           )}
-          <div className="btn-small" onClick={resetView} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <Maximize size={14} /> Reset View
+          <div className="btn-small" onClick={resetView} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700 }}>
+            <Maximize size={16} /> RESET
           </div>
-          <div style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', borderRadius: '0.375rem', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <div className="status-dot status-up" /> {activeClusters.length} Clusters Online
+          <div style={{ fontSize: '0.8125rem', fontWeight: 700, padding: '0.5rem 1rem', borderRadius: '0.5rem', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'var(--text-primary)' }}>
+            <div className="status-dot status-up" /> {activeClusters.length} ONLINE
           </div>
         </div>
       </div>
 
-      <div style={{ position: 'absolute', bottom: '4rem', right: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', zIndex: 10 }}>
-        <button onClick={zoomIn} className="card" style={{ padding: '0.5rem', border: '1px solid var(--border-color)', cursor: 'pointer' }}><ZoomIn size={18} /></button>
-        <button onClick={zoomOut} className="card" style={{ padding: '0.5rem', border: '1px solid var(--border-color)', cursor: 'pointer' }}><ZoomOut size={18} /></button>
+      <div style={{ position: 'absolute', bottom: '5rem', right: '2rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', zIndex: 10 }}>
+        <button onClick={zoomIn} className="card" style={{ padding: '0.625rem', border: '2px solid var(--border-color)', cursor: 'pointer', backgroundColor: 'rgba(15, 23, 42, 0.9)' }}><ZoomIn size={20} /></button>
+        <button onClick={zoomOut} className="card" style={{ padding: '0.625rem', border: '2px solid var(--border-color)', cursor: 'pointer', backgroundColor: 'rgba(15, 23, 42, 0.9)' }}><ZoomOut size={20} /></button>
       </div>
 
       <div 
-        style={{ flex: 1, backgroundColor: '#020617', cursor: isDraggingPan ? 'grabbing' : draggingNode ? 'grabbing' : 'grab', position: 'relative' }}
+        style={{ flex: 1, backgroundColor: '#010409', cursor: isDraggingPan ? 'grabbing' : draggingNode ? 'grabbing' : 'grab', position: 'relative' }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -246,20 +246,20 @@ const NetworkMap: React.FC = () => {
           style={{ display: 'block' }}
         >
           <defs>
-            <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
-              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(56, 189, 248, 0.05)" strokeWidth="1" />
+            <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+              <path d="M 60 0 L 0 0 0 60" fill="none" stroke="rgba(250, 204, 21, 0.04)" strokeWidth="1" />
             </pattern>
             
             <filter id="glow">
-              <feGaussianBlur stdDeviation="2.5" result="coloredBlur" />
+              <feGaussianBlur stdDeviation="3" result="coloredBlur" />
               <feMerge>
                 <feMergeNode in="coloredBlur" />
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
 
-            <filter id="auction-glow">
-              <feGaussianBlur stdDeviation="4" result="coloredBlur" />
+            <filter id="yellow-glow">
+              <feGaussianBlur stdDeviation="5" result="coloredBlur" />
               <feMerge>
                 <feMergeNode in="coloredBlur" />
                 <feMergeNode in="SourceGraphic" />
@@ -268,7 +268,7 @@ const NetworkMap: React.FC = () => {
           </defs>
 
           {/* Background Grid */}
-          <rect x={viewBox.x - 2000} y={viewBox.y - 2000} width={viewBox.w + 4000} height={viewBox.h + 4000} fill="url(#grid)" />
+          <rect x={viewBox.x - 3000} y={viewBox.y - 3000} width={viewBox.w + 6000} height={viewBox.h + 6000} fill="url(#grid)" />
 
           {/* Connection Lines */}
           {connections.map((conn, i) => {
@@ -280,18 +280,18 @@ const NetworkMap: React.FC = () => {
               <g key={i}>
                 <line
                   x1={from.x} y1={from.y} x2={to.x} y2={to.y}
-                  stroke="rgba(56, 189, 248, 0.1)"
-                  strokeWidth="1.5"
+                  stroke="rgba(250, 204, 21, 0.1)"
+                  strokeWidth="2"
                 />
                 <line
                   x1={from.x} y1={from.y} x2={to.x} y2={to.y}
-                  stroke="var(--accent-blue)"
-                  strokeWidth="2"
-                  strokeDasharray="10, 20"
+                  stroke="var(--accent-yellow)"
+                  strokeWidth="1.5"
+                  strokeDasharray="8, 16"
                   filter="url(#glow)"
-                  opacity="0.6"
+                  opacity="0.5"
                 >
-                  <animate attributeName="stroke-dashoffset" from="100" to="0" dur="3s" repeatCount="indefinite" />
+                  <animate attributeName="stroke-dashoffset" from="100" to="0" dur="4s" repeatCount="indefinite" />
                 </line>
               </g>
             );
@@ -308,16 +308,15 @@ const NetworkMap: React.FC = () => {
 
               return (
                 <g key={`auction-${auction.workload_id}-${cluster.cluster_id}`}>
-                   {/* Golden ray representing negotiation/broadcasting */}
                    <line
                      x1={from.x} y1={from.y} x2={to.x} y2={to.y}
-                     stroke="var(--accent-orange)"
-                     strokeWidth="3"
-                     strokeDasharray="15, 15"
-                     filter="url(#auction-glow)"
-                     opacity="0.8"
+                     stroke="var(--accent-yellow)"
+                     strokeWidth="4"
+                     strokeDasharray="20, 10"
+                     filter="url(#yellow-glow)"
+                     opacity="0.9"
                    >
-                     <animate attributeName="stroke-dashoffset" from="30" to="0" dur="0.8s" repeatCount="indefinite" />
+                     <animate attributeName="stroke-dashoffset" from="30" to="0" dur="0.6s" repeatCount="indefinite" />
                    </line>
                 </g>
               );
@@ -335,107 +334,91 @@ const NetworkMap: React.FC = () => {
             >
               
               {node.status === 'UP' && (
-                <circle r={node.type === 'go' ? 50 : 35} fill="none" stroke={node.type === 'go' ? 'var(--accent-blue)' : node.type === 'cluster' ? 'var(--accent-green)' : 'var(--accent-orange)'} strokeWidth="1" opacity="0.3">
-                    <animate attributeName="r" from={node.type === 'go' ? 35 : 25} to={node.type === 'go' ? 55 : 45} dur="2s" repeatCount="indefinite" />
-                    <animate attributeName="opacity" from="0.4" to="0" dur="2s" repeatCount="indefinite" />
+                <circle r={node.type === 'go' ? 55 : 40} fill="none" stroke={node.type === 'go' ? 'var(--accent-yellow)' : node.type === 'cluster' ? 'var(--accent-green)' : 'var(--accent-orange)'} strokeWidth="1.5" opacity="0.4">
+                    <animate attributeName="r" from={node.type === 'go' ? 40 : 30} to={node.type === 'go' ? 65 : 55} dur="2.5s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" from="0.6" to="0" dur="2.5s" repeatCount="indefinite" />
                 </circle>
               )}
 
               {/* Enhanced active auction glow on Marketplace node */}
               {node.type === 'go' && activeAuctionCount > 0 && (
-                <circle r={45} fill="none" stroke="var(--accent-orange)" strokeWidth="3" filter="url(#auction-glow)">
-                    <animate attributeName="opacity" values="0.2;0.8;0.2" dur="1s" repeatCount="indefinite" />
+                <circle r={48} fill="none" stroke="var(--accent-yellow)" strokeWidth="4" filter="url(#yellow-glow)">
+                    <animate attributeName="opacity" values="0.3;1;0.3" dur="1s" repeatCount="indefinite" />
+                    <animate attributeName="r" values="45;52;45" dur="1s" repeatCount="indefinite" />
                 </circle>
               )}
 
               <circle
-                r={node.type === 'go' ? 32 : node.type === 'cluster' ? 24 : 18}
-                fill="#0f172a"
+                r={node.type === 'go' ? 36 : node.type === 'cluster' ? 26 : 20}
+                fill="#0d1117"
                 stroke={
-                  node.type === 'go' ? 'var(--accent-blue)' : 
+                  node.type === 'go' ? 'var(--accent-yellow)' : 
                   node.type === 'cluster' ? 'var(--accent-green)' : 
                   'var(--accent-orange)'
                 }
-                strokeWidth="2"
+                strokeWidth="2.5"
                 filter="url(#glow)"
               />
 
               <g transform={`translate(-10, -10)`} style={{ pointerEvents: 'none' }}>
-                {node.type === 'go' ? <Globe size={20} color="var(--accent-blue)" /> :
+                {node.type === 'go' ? <Globe size={20} color="var(--accent-yellow)" /> :
                  node.type === 'cluster' ? <Cpu size={20} color="var(--accent-green)" /> :
                  <Server size={18} color="var(--accent-orange)" />}
               </g>
 
-              {/* Background pill for text to ensure visibility */}
+              {/* Background pill for text */}
               <rect 
-                x={-60} 
-                y={node.type === 'go' ? 42 : 32} 
-                width={120} 
-                height={20} 
-                rx={10} 
-                fill="#0f172a" 
-                opacity={0.8}
+                x={-70} 
+                y={node.type === 'go' ? 48 : 38} 
+                width={140} 
+                height={24} 
+                rx={12} 
+                fill="#0d1117" 
+                stroke="rgba(255,255,255,0.05)"
+                strokeWidth="1"
+                opacity={0.9}
                 style={{ pointerEvents: 'none' }}
               />
 
               {/* Full Name Display */}
               <text
-                y={node.type === 'go' ? 56 : 46}
+                y={node.type === 'go' ? 64 : 54}
                 textAnchor="middle"
                 fill="var(--text-primary)"
-                fontSize={node.type === 'worker' ? "11" : "13"}
-                fontWeight="700"
-                fontFamily="monospace"
-                style={{ pointerEvents: 'none', userSelect: 'none' }}
+                fontSize={node.type === 'worker' ? "12" : "14"}
+                fontWeight="800"
+                fontFamily="'Inter', monospace"
+                style={{ pointerEvents: 'none', userSelect: 'none', letterSpacing: '0.025em' }}
               >
                 {node.label}
               </text>
-              
-              {node.clusterType && (
-                <text
-                  y={65}
-                  textAnchor="middle"
-                  fill="var(--text-secondary)"
-                  fontSize="10"
-                  fontFamily="monospace"
-                  style={{ pointerEvents: 'none', userSelect: 'none' }}
-                >
-                  TYPE: {node.clusterType.toUpperCase()}
-                </text>
-              )}
             </g>
           ))}
         </svg>
 
         {clusters.length === 0 && (
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'rgba(56, 189, 248, 0.4)', gap: '1rem', backgroundColor: 'rgba(2, 6, 23, 0.6)', backdropFilter: 'blur(4px)', pointerEvents: 'none' }}>
-            <Zap size={48} className="animate-pulse" />
-            <p style={{ fontFamily: 'monospace', letterSpacing: '0.1em' }}>INITIALIZING SCAN...</p>
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-yellow)', gap: '1.5rem', backgroundColor: 'rgba(1, 4, 9, 0.7)', backdropFilter: 'blur(8px)', pointerEvents: 'none', zIndex: 100 }}>
+            <Zap size={56} className="animate-pulse" style={{ filter: 'drop-shadow(0 0 10px var(--accent-yellow))' }} />
+            <p style={{ fontFamily: 'monospace', letterSpacing: '0.2em', fontSize: '1.125rem', fontWeight: 800 }}>INITIALIZING SYSTEM SCAN...</p>
           </div>
         )}
       </div>
 
-      <div style={{ padding: '1rem', display: 'flex', justifyContent: 'center', gap: '2rem', fontSize: '0.75rem', borderTop: '1px solid var(--border-color)', background: 'var(--bg-secondary)', fontFamily: 'monospace', zIndex: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--accent-blue)', boxShadow: '0 0 8px var(--accent-blue)' }} />
+      <div style={{ padding: '1.25rem 2rem', display: 'flex', justifyContent: 'center', gap: '2.5rem', fontSize: '0.8125rem', borderTop: '1px solid var(--border-color)', background: 'var(--bg-secondary)', fontWeight: 700, fontFamily: 'monospace', zIndex: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <div style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: 'var(--accent-yellow)', boxShadow: '0 0 10px var(--accent-yellow)' }} />
           <span>MARKETPLACE</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--accent-green)', boxShadow: '0 0 8px var(--accent-green)' }} />
-          <span>ACTIVE CLUSTER</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <div style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: 'var(--accent-green)', boxShadow: '0 0 10px var(--accent-green)' }} />
+          <span>CLUSTER</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--accent-orange)', boxShadow: '0 0 8px var(--accent-orange)' }} />
-          <span>WORKER NODE</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <div style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: 'var(--accent-orange)', boxShadow: '0 0 10px var(--accent-orange)' }} />
+          <span>WORKER</span>
         </div>
-        {activeAuctionCount > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-orange)' }}>
-            <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--accent-orange)', animation: 'pulse 1.5s infinite' }} />
-            <span>LIVE AUCTION</span>
-          </div>
-        )}
-        <div style={{ marginLeft: 'auto', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <MousePointer2 size={12} /> DRAG NODES OR PAN / SCROLL TO ZOOM
+        <div style={{ marginLeft: 'auto', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 500 }}>
+          <MousePointer2 size={14} /> PAN & ZOOM TO EXPLORE
         </div>
       </div>
 
@@ -445,56 +428,59 @@ const NetworkMap: React.FC = () => {
           className="animate-fade-in card" 
           style={{ 
             position: 'absolute', 
-            bottom: '5rem', 
-            left: '1.5rem', 
-            width: '320px', 
+            bottom: '6rem', 
+            left: '2rem', 
+            width: '350px', 
             zIndex: 100, 
-            backgroundColor: 'rgba(15, 23, 42, 0.95)', 
-            backdropFilter: 'blur(12px)',
-            border: '1px solid var(--accent-blue)',
-            padding: '1.25rem'
+            backgroundColor: 'rgba(13, 17, 23, 0.95)', 
+            backdropFilter: 'blur(16px)',
+            border: '2px solid var(--accent-yellow)',
+            padding: '1.5rem',
+            boxShadow: '0 20px 40px rgba(0,0,0,0.6), 0 0 20px rgba(250, 204, 21, 0.1)'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-               {selectedNode.type === 'go' ? <Globe size={16} color="var(--accent-blue)" /> :
-                selectedNode.type === 'cluster' ? <Cpu size={16} color="var(--accent-green)" /> :
-                <Server size={16} color="var(--accent-orange)" />}
-               <h4 style={{ margin: 0, fontSize: '0.9rem' }}>{selectedNode.type.toUpperCase()} INFO</h4>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+               <div style={{ padding: '0.5rem', borderRadius: '0.5rem', backgroundColor: 'rgba(250, 204, 21, 0.1)', color: 'var(--accent-yellow)' }}>
+                {selectedNode.type === 'go' ? <Globe size={18} /> :
+                 selectedNode.type === 'cluster' ? <Cpu size={18} /> :
+                 <Server size={18} />}
+               </div>
+               <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{selectedNode.type} Node</h4>
             </div>
-            <button onClick={() => setSelectedNode(null)} style={{ color: 'var(--text-secondary)' }}>✕</button>
+            <button onClick={() => setSelectedNode(null)} style={{ color: 'var(--text-secondary)', fontSize: '1.25rem' }}>✕</button>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            <div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.2rem' }}>Identity</div>
-              <div style={{ fontWeight: 600 }}>{selectedNode.label}</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{selectedNode.id}</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ paddingBottom: '1rem', borderBottom: '1px solid var(--border-color)' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.25rem', fontWeight: 700 }}>Identification</div>
+              <div style={{ fontWeight: 800, fontSize: '1.125rem', color: 'var(--accent-yellow)' }}>{selectedNode.label}</div>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>{selectedNode.id}</div>
             </div>
 
             {selectedNode.rawData && (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.2rem' }}>Location</div>
-                    <div style={{ fontSize: '0.85rem' }}>{selectedNode.rawData.location || 'Unknown'}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.25rem', fontWeight: 700 }}>Geo-Location</div>
+                    <div style={{ fontSize: '0.9375rem', fontWeight: 600 }}>{selectedNode.rawData.location || 'Unknown'}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.2rem' }}>Status</div>
-                    <div style={{ fontSize: '0.85rem', color: 'var(--accent-green)' }}>{selectedNode.rawData.status.toUpperCase()}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.25rem', fontWeight: 700 }}>Operation</div>
+                    <div style={{ fontSize: '0.9375rem', color: 'var(--accent-green)', fontWeight: 700 }}>{selectedNode.rawData.status.toUpperCase()}</div>
                   </div>
                 </div>
 
                 <div>
-                   <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.2rem' }}>Hardware Details</div>
-                   <div style={{ fontSize: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                   <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.5rem', fontWeight: 700 }}>Hardware Inventory</div>
+                   <div style={{ fontSize: '0.875rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', backgroundColor: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '0.5rem' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span>Cores:</span>
-                        <span>{selectedNode.rawData.total_cores || 'N/A'}</span>
+                        <span style={{ color: 'var(--text-secondary)' }}>CPU Cores:</span>
+                        <span style={{ fontWeight: 700 }}>{selectedNode.rawData.total_cores || 'N/A'}</span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span>Memory:</span>
-                        <span>{selectedNode.rawData.total_memory_mb ? `${(selectedNode.rawData.total_memory_mb / 1024).toFixed(1)} GB` : 'N/A'}</span>
+                        <span style={{ color: 'var(--text-secondary)' }}>System RAM:</span>
+                        <span style={{ fontWeight: 700 }}>{selectedNode.rawData.total_memory_mb ? `${(selectedNode.rawData.total_memory_mb / 1024).toFixed(1)} GB` : 'N/A'}</span>
                       </div>
                    </div>
                 </div>
@@ -502,8 +488,8 @@ const NetworkMap: React.FC = () => {
             )}
 
             {selectedNode.type === 'cluster' && (
-              <div style={{ fontSize: '0.8rem', color: 'var(--accent-blue)', backgroundColor: 'rgba(56, 189, 248, 0.1)', padding: '0.5rem', borderRadius: '0.4rem', textAlign: 'center' }}>
-                Click "Live Telemetry" tab for detailed performance charts.
+              <div style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--accent-yellow)', backgroundColor: 'rgba(250, 204, 21, 0.1)', padding: '0.75rem', borderRadius: '0.5rem', textAlign: 'center', border: '1px solid rgba(250, 204, 21, 0.2)' }}>
+                TELEMETRY FEED ACTIVE
               </div>
             )}
           </div>

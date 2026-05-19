@@ -88,7 +88,7 @@ const AuctionView: React.FC = () => {
           <div className="card" style={{ padding: 0, overflow: 'hidden', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)' }}>
             <div style={{ 
               padding: '1.5rem', 
-              background: 'linear-gradient(90deg, rgba(56, 189, 248, 0.05) 0%, transparent 100%)',
+              background: 'linear-gradient(90deg, rgba(250, 204, 21, 0.05) 0%, transparent 100%)',
               borderBottom: '1px solid var(--border-color)', 
               display: 'flex', 
               justifyContent: 'space-between', 
@@ -98,21 +98,21 @@ const AuctionView: React.FC = () => {
                 <div style={{ 
                   padding: '0.5rem', 
                   borderRadius: '0.625rem', 
-                  backgroundColor: 'rgba(56, 189, 248, 0.15)', 
-                  color: 'var(--accent-blue)',
-                  boxShadow: '0 0 15px rgba(56, 189, 248, 0.2)'
+                  backgroundColor: 'rgba(250, 204, 21, 0.15)', 
+                  color: 'var(--accent-yellow)',
+                  boxShadow: '0 0 15px rgba(250, 204, 21, 0.2)'
                 }}>
                   <History size={20} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '0.1rem' }}>Active Marketplace</h3>
+                  <h3 style={{ fontSize: '1.125rem', fontWeight: 700, marginBottom: '0.1rem', color: 'var(--text-primary)' }}>Active Marketplace</h3>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--accent-green)' }}></span>
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--accent-yellow)', boxShadow: '0 0 5px var(--accent-yellow)' }}></span>
                     Real-time Auction Ledger
                   </div>
                 </div>
               </div>
-              <Activity size={18} className="text-accent-green" />
+              <Activity size={18} className="text-accent-yellow" />
             </div>
 
             <div style={{ overflowX: 'auto' }}>
@@ -130,14 +130,14 @@ const AuctionView: React.FC = () => {
                 <tbody>
                   {auctions.map(a => (
                     <tr key={a.workload_id} style={{ 
-                      backgroundColor: selectedAuction === a.workload_id ? 'rgba(56, 189, 248, 0.03)' : 'transparent',
+                      backgroundColor: selectedAuction === a.workload_id ? 'rgba(250, 204, 21, 0.03)' : 'transparent',
                       transition: 'background-color 0.2s'
                     }}>
-                      <td style={{ fontWeight: 600, color: 'var(--accent-blue)' }}>{a.workload_id}</td>
+                      <td style={{ fontWeight: 700, color: 'var(--accent-yellow)' }}>{a.workload_id}</td>
                       <td>
                          <span className="badge" style={{ 
-                           backgroundColor: a.resource_type === 'gpu' ? 'rgba(251, 146, 60, 0.1)' : 'rgba(56, 189, 248, 0.1)', 
-                           color: a.resource_type === 'gpu' ? 'var(--accent-orange)' : 'var(--accent-blue)',
+                           backgroundColor: a.resource_type === 'gpu' ? 'rgba(251, 146, 60, 0.1)' : 'rgba(250, 204, 21, 0.1)', 
+                           color: a.resource_type === 'gpu' ? 'var(--accent-orange)' : 'var(--accent-yellow)',
                            border: '1px solid currentColor'
                          }}>
                            {a.resource_type?.toUpperCase()}
@@ -152,7 +152,7 @@ const AuctionView: React.FC = () => {
                           {a.status.charAt(0).toUpperCase() + a.status.slice(1)}
                         </span>
                       </td>
-                      <td style={{ fontFamily: 'monospace', fontWeight: 600 }}>
+                      <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>
                         {a.final_price ? (
                           <span style={{ color: 'var(--accent-green)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                              <span style={{ fontSize: '1.1rem' }}>€</span>
@@ -192,11 +192,11 @@ const AuctionView: React.FC = () => {
 
           {/* Bids Breakdown (if selected) */}
           {selectedAuction && (
-            <div className="card animate-fade-in" style={{ borderColor: 'var(--accent-blue)' }}>
+            <div className="card animate-fade-in" style={{ borderColor: 'var(--accent-yellow)', boxShadow: '0 0 20px rgba(250, 204, 21, 0.1)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                <h4 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Zap size={18} className="text-accent-blue" />
-                  Bids for <span className="text-accent-blue">{selectedAuction}</span>
+                <h4 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700 }}>
+                  <Zap size={18} className="text-accent-yellow" />
+                  Bids for <span className="text-accent-yellow">{selectedAuction}</span>
                 </h4>
                 <button onClick={() => setSelectedAuction(null)} className="btn-small" style={{ padding: '0.25rem' }}>
                   <X size={16} />
@@ -236,25 +236,25 @@ const AuctionView: React.FC = () => {
                         )}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
                           <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            <div style={{ fontWeight: 600, fontSize: '0.9375rem' }}>{b.bidder_ip}</div>
+                            <div style={{ fontWeight: 700, fontSize: '0.9375rem', color: isWinner ? 'var(--accent-green)' : 'var(--text-primary)' }}>{b.bidder_ip}</div>
                             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Provider Node</div>
                           </div>
-                          <div style={{ color: 'var(--accent-green)', fontWeight: 700, fontSize: '1.125rem', display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
+                          <div style={{ color: 'var(--accent-green)', fontWeight: 800, fontSize: '1.125rem', display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
                             <span style={{ fontSize: '0.9rem' }}>€</span>{Number(b.price).toFixed(2)}
                           </div>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '0.25rem' }}>
                             <span>Hardware:</span>
-                            <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{b.cpu_model.split('::')[1]}</span>
+                            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{b.cpu_model.split('::')[1]}</span>
                           </div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '0.25rem' }}>
                             <span>Est. Power:</span>
-                            <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{b.expected_watts} W</span>
+                            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{b.expected_watts} W</span>
                           </div>
                           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                             <span>Est. Time:</span>
-                            <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{b.expected_time}s</span>
+                            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{b.expected_time}s</span>
                           </div>
                         </div>
                       </div>
@@ -271,16 +271,16 @@ const AuctionView: React.FC = () => {
           
           {/* Auction Control Panel */}
           <div className="card" style={{ 
-            border: '1px solid var(--accent-blue)', 
-            backgroundColor: 'rgba(56, 189, 248, 0.03)',
-            boxShadow: '0 0 20px -5px rgba(56, 189, 248, 0.1)'
+            border: '2px solid var(--accent-yellow)', 
+            backgroundColor: 'rgba(250, 204, 21, 0.03)',
+            boxShadow: '0 0 25px -5px rgba(250, 204, 21, 0.1)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '1.25rem' }}>
-               <div style={{ color: 'var(--accent-blue)', display: 'flex', position: 'relative' }}>
-                 <PlayCircle size={20} />
-                 <span style={{ position: 'absolute', top: -2, right: -2, width: 8, height: 8, backgroundColor: 'var(--accent-blue)', borderRadius: '50%', border: '2px solid var(--bg-secondary)' }}></span>
+               <div style={{ color: 'var(--accent-yellow)', display: 'flex', position: 'relative' }}>
+                 <PlayCircle size={22} />
+                 <span style={{ position: 'absolute', top: -2, right: -2, width: 8, height: 8, backgroundColor: 'var(--accent-yellow)', borderRadius: '50%', border: '2px solid var(--bg-secondary)', boxShadow: '0 0 5px var(--accent-yellow)' }}></span>
                </div>
-               <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600 }}>Launch Workload</h3>
+               <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.025em' }}>Launch Workload</h3>
             </div>
             
             <form onSubmit={handleInitiateAuction}>
@@ -291,14 +291,16 @@ const AuctionView: React.FC = () => {
                     type="button"
                     onClick={() => setForm({...form, type: 'cpu'})}
                     style={{ 
-                      padding: '0.5rem', 
-                      borderRadius: '0.375rem', 
+                      padding: '0.625rem', 
+                      borderRadius: '0.5rem', 
                       fontSize: '0.8125rem', 
-                      border: '1px solid',
-                      borderColor: form.type === 'cpu' ? 'var(--accent-blue)' : 'var(--border-color)',
-                      backgroundColor: form.type === 'cpu' ? 'rgba(56, 189, 248, 0.1)' : 'transparent',
-                      color: form.type === 'cpu' ? 'var(--accent-blue)' : 'var(--text-secondary)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.375rem'
+                      fontWeight: 700,
+                      border: '2px solid',
+                      borderColor: form.type === 'cpu' ? 'var(--accent-yellow)' : 'var(--border-color)',
+                      backgroundColor: form.type === 'cpu' ? 'rgba(250, 204, 21, 0.15)' : 'transparent',
+                      color: form.type === 'cpu' ? 'var(--accent-yellow)' : 'var(--text-secondary)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
+                      transition: 'all 0.2s ease'
                     }}
                   >
                     <Cpu size={14} /> CPU
@@ -307,14 +309,16 @@ const AuctionView: React.FC = () => {
                     type="button"
                     onClick={() => setForm({...form, type: 'gpu'})}
                     style={{ 
-                      padding: '0.5rem', 
-                      borderRadius: '0.375rem', 
+                      padding: '0.625rem', 
+                      borderRadius: '0.5rem', 
                       fontSize: '0.8125rem', 
-                      border: '1px solid',
+                      fontWeight: 700,
+                      border: '2px solid',
                       borderColor: form.type === 'gpu' ? 'var(--accent-orange)' : 'var(--border-color)',
-                      backgroundColor: form.type === 'gpu' ? 'rgba(251, 146, 60, 0.1)' : 'transparent',
+                      backgroundColor: form.type === 'gpu' ? 'rgba(251, 146, 60, 0.15)' : 'transparent',
                       color: form.type === 'gpu' ? 'var(--accent-orange)' : 'var(--text-secondary)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.375rem'
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
+                      transition: 'all 0.2s ease'
                     }}
                   >
                     <Zap size={14} /> GPU
@@ -367,26 +371,28 @@ const AuctionView: React.FC = () => {
           {/* Quick Info / Protocol Card */}
           <div className="card" style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)' }}>
              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-               <MessageSquare size={18} className="text-accent-blue" />
-               <h4 style={{ margin: 0, fontSize: '0.9375rem' }}>Auction Protocol</h4>
+               <MessageSquare size={18} className="text-accent-yellow" />
+               <h4 style={{ margin: 0, fontSize: '0.9375rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Auction Protocol</h4>
              </div>
-             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                {[
                  { title: 'Broadcast', text: 'Workload requirements published to clusters.' },
                  { title: 'Calculate', text: 'Local nodes run AI models to find optimal configurations.' },
                  { title: 'Auction', text: 'Competitive bidding process selects most efficient provider.' },
                  { title: 'Finalize', text: 'Winner executes; performance metrics verified.' }
                ].map((item, idx) => (
-                 <div key={idx} style={{ display: 'flex', gap: '0.75rem' }}>
+                 <div key={idx} style={{ display: 'flex', gap: '1rem' }}>
                    <div style={{ 
-                     width: '20px', height: '20px', borderRadius: '50%', backgroundColor: 'var(--border-color)', 
-                     display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.625rem', fontWeight: 700, flexShrink: 0
+                     width: '24px', height: '24px', borderRadius: '50%', backgroundColor: 'rgba(250, 204, 21, 0.1)', 
+                     color: 'var(--accent-yellow)',
+                     display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800, flexShrink: 0,
+                     border: '1px solid rgba(250, 204, 21, 0.3)'
                    }}>
                      {idx + 1}
                    </div>
                    <div>
-                     <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-primary)' }}>{item.title}</div>
-                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{item.text}</div>
+                     <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)' }}>{item.title}</div>
+                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: '1.4' }}>{item.text}</div>
                    </div>
                  </div>
                ))}
@@ -398,44 +404,47 @@ const AuctionView: React.FC = () => {
       {/* Modern Terminal Logs */}
       <div className="card" style={{ 
         padding: 0, 
-        backgroundColor: '#020617', 
-        border: '1px solid #1e293b',
-        boxShadow: '0 20px 50px -12px rgba(56, 189, 248, 0.15)',
-        position: 'relative'
+        backgroundColor: '#010409', 
+        border: '2px solid var(--border-color)',
+        boxShadow: '0 20px 50px -12px rgba(0, 0, 0, 0.5)',
+        position: 'relative',
+        overflow: 'hidden'
       }}>
         <div style={{ 
           position: 'absolute', top: 0, left: '50%', transform: 'translateX(-50%)',
-          width: '40%', height: '1px', background: 'linear-gradient(90deg, transparent, var(--accent-blue), transparent)',
-          opacity: 0.5
+          width: '60%', height: '2px', background: 'linear-gradient(90deg, transparent, var(--accent-yellow), transparent)',
+          opacity: 0.6
         }}></div>
         <div style={{ 
-          padding: '0.75rem 1.25rem', 
-          backgroundColor: '#0f172a', 
-          borderBottom: '1px solid #1e293b',
+          padding: '1rem 1.5rem', 
+          backgroundColor: '#0d1117', 
+          borderBottom: '1px solid var(--border-color)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ display: 'flex', gap: '0.375rem' }}>
-              <div style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#ef4444', boxShadow: '0 0 8px rgba(239, 68, 68, 0.3)' }}></div>
-              <div style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#eab308', boxShadow: '0 0 8px rgba(234, 179, 8, 0.3)' }}></div>
-              <div style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#22c55e', boxShadow: '0 0 8px rgba(34, 197, 94, 0.3)' }}></div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: '#ff5f56' }}></div>
+              <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: '#ffbd2e' }}></div>
+              <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: '#27c93f' }}></div>
             </div>
-            <div style={{ width: '1px', height: '16px', backgroundColor: '#334155', margin: '0 0.5rem' }}></div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#94a3b8', fontSize: '0.75rem', fontFamily: 'monospace', letterSpacing: '0.05em' }}>
-              <Terminal size={14} className="text-accent-blue" />
-              <span>ORCHESTRATION_LOGS v2.0.4</span>
+            <div style={{ width: '1px', height: '20px', backgroundColor: '#30363d', margin: '0 0.5rem' }}></div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'var(--accent-yellow)', fontSize: '0.8125rem', fontFamily: 'monospace', fontWeight: 700, letterSpacing: '0.05em' }}>
+              <Terminal size={16} />
+              <span>ORCHESTRATION_ENGINE_v3.1.0</span>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.7rem', color: '#22c55e', fontWeight: 700, letterSpacing: '0.05em' }}>
-              <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#22c55e', boxShadow: '0 0 8px #22c55e' }}></span>
-              LIVE_DATA_FEED
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: 'var(--accent-green)', fontWeight: 800, letterSpacing: '0.05em' }}>
+              <span className="status-dot status-up" style={{ width: '6px', height: '6px' }}></span>
+              LIVE_STREAM
             </div>
             <button 
               onClick={() => setLogs([])}
-              style={{ color: '#64748b', fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: '0.25rem', textTransform: 'uppercase', fontWeight: 600 }}
+              style={{ color: '#8b949e', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.3rem', textTransform: 'uppercase', fontWeight: 700, transition: 'color 0.2s' }}
+              onMouseOver={(e) => e.currentTarget.style.color = 'var(--accent-red)'}
+              onMouseOut={(e) => e.currentTarget.style.color = '#8b949e'}
             >
               Flush
             </button>
@@ -443,17 +452,18 @@ const AuctionView: React.FC = () => {
         </div>
         
         <div style={{ 
-          height: '400px', 
+          height: '450px', 
           overflowY: 'auto', 
-          padding: '1.25rem', 
+          padding: '1.5rem', 
           fontFamily: '"Fira Code", "Source Code Pro", monospace',
-          fontSize: '0.8125rem',
-          lineHeight: '1.6'
+          fontSize: '0.875rem',
+          lineHeight: '1.7',
+          backgroundColor: '#010409'
         }}>
           {logs.length === 0 && (
-            <div style={{ color: '#334155', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: '1rem' }}>
-              <Activity size={32} />
-              <span>Listening for orchestration events...</span>
+            <div style={{ color: '#484f58', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: '1.5rem' }}>
+              <Activity size={48} style={{ opacity: 0.2 }} />
+              <span style={{ fontWeight: 600, fontSize: '1rem', letterSpacing: '0.05em' }}>WAITING_FOR_ORCHESTRATION_EVENTS...</span>
             </div>
           )}
           {logs.map((log, idx) => {
@@ -462,33 +472,35 @@ const AuctionView: React.FC = () => {
             const isError = log.level === 'ERROR' || log.message.includes('❌') || log.message.includes('🚫');
             const isAction = log.message.includes('🎬') || log.message.includes('📡');
             
-            let color = '#f8fafc'; // Default
-            if (isGlobal) color = '#38bdf8';
-            if (isWinner) color = '#4ade80';
-            if (isError) color = '#f87171';
-            if (isAction) color = '#fb923c';
+            let color = '#e6edf3'; // Default
+            if (isGlobal) color = 'var(--accent-yellow)';
+            if (isWinner) color = 'var(--accent-green)';
+            if (isError) color = 'var(--accent-red)';
+            if (isAction) color = 'var(--accent-blue)';
 
             return (
               <div key={log.id || idx} style={{ 
-                marginBottom: '0.25rem', 
+                marginBottom: '0.4rem', 
                 display: 'flex', 
-                gap: '1rem',
-                borderLeft: `2px solid ${isGlobal ? '#38bdf8' : '#334155'}`,
-                paddingLeft: '0.75rem',
-                opacity: idx === logs.length - 1 ? 1 : 0.85
+                gap: '1.25rem',
+                borderLeft: `3px solid ${isGlobal ? 'var(--accent-yellow)' : '#30363d'}`,
+                paddingLeft: '1rem',
+                opacity: idx === logs.length - 1 ? 1 : 0.9,
+                animation: 'fadeIn 0.3s ease-out'
               }}>
-                <span style={{ color: '#475569', whiteSpace: 'nowrap' }}>
-                  {new Date(log.timestamp).toLocaleTimeString([], { hour12: false })}
+                <span style={{ color: '#8b949e', whiteSpace: 'nowrap', fontSize: '0.75rem', fontWeight: 500 }}>
+                  [{new Date(log.timestamp).toLocaleTimeString([], { hour12: false })}]
                 </span>
-                <span style={{ color: isGlobal ? '#38bdf8' : '#94a3b8', fontWeight: 700, minWidth: '100px' }}>
+                <span style={{ color: isGlobal ? 'var(--accent-yellow)' : '#c9d1d9', fontWeight: 800, minWidth: '110px', fontSize: '0.8125rem' }}>
                   {log.sender.split('_')[0].toUpperCase()}
                 </span>
-                <span style={{ color: color, flex: 1, wordBreak: 'break-all' }}>
+                <span style={{ color: color, flex: 1, wordBreak: 'break-all', fontWeight: isWinner ? 700 : 400 }}>
                   {log.message}
                 </span>
               </div>
             );
           })}
+          <div ref={logEndRef} />
         </div>
       </div>
     </div>

@@ -42,7 +42,7 @@ export default function RootLayout({
       <body>
         <div className="dashboard">
           <aside className="sidebar">
-            <h1 style={{ fontSize: '1.5rem', marginBottom: '2rem', color: 'var(--accent-blue)' }}>ECEDiTS</h1>
+            <h1 style={{ fontSize: '1.75rem', fontWeight: 800, marginBottom: '2.5rem', color: 'var(--accent-yellow)', letterSpacing: '-0.025em' }}>ECEDiTS</h1>
             
             <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {navItems.map((item) => (
@@ -52,17 +52,21 @@ export default function RootLayout({
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.75rem',
-                    padding: '0.75rem',
-                    borderRadius: '0.5rem',
-                    color: pathname === item.path ? 'var(--text-primary)' : 'var(--text-secondary)',
-                    backgroundColor: pathname === item.path ? 'var(--bg-primary)' : 'transparent',
+                    gap: '1rem',
+                    padding: '0.875rem 1rem',
+                    borderRadius: '0.75rem',
+                    color: pathname === item.path ? 'var(--accent-yellow)' : 'var(--text-secondary)',
+                    backgroundColor: pathname === item.path ? 'rgba(250, 204, 21, 0.08)' : 'transparent',
+                    borderLeft: pathname === item.path ? '3px solid var(--accent-yellow)' : '3px solid transparent',
                     textAlign: 'left',
                     width: '100%',
-                    textDecoration: 'none'
+                    textDecoration: 'none',
+                    fontWeight: pathname === item.path ? 700 : 500,
+                    transition: 'all 0.2s ease',
+                    fontSize: '0.9375rem'
                   }}
                 >
-                  {item.icon}
+                  <span style={{ color: pathname === item.path ? 'var(--accent-yellow)' : 'inherit' }}>{item.icon}</span>
                   {item.label}
                 </Link>
               ))}

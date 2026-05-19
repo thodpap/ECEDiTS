@@ -47,8 +47,10 @@ const TelemetryDashboard: React.FC = () => {
       {/* Live Worker Details Section */}
       <div className="card">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
-          <Monitor size={20} color="var(--accent-blue)" />
-          <h3 style={{ margin: 0 }}>Active Worker Nodes (Global Telemetry)</h3>
+          <div style={{ padding: '0.5rem', borderRadius: '0.625rem', backgroundColor: 'rgba(250, 204, 21, 0.1)', color: 'var(--accent-yellow)' }}>
+            <Monitor size={20} />
+          </div>
+          <h3 style={{ margin: 0, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.025em' }}>Active Worker Nodes</h3>
         </div>
         <div style={{ overflowX: 'auto' }}>
           <table className="table-modern">
@@ -66,38 +68,39 @@ const TelemetryDashboard: React.FC = () => {
               {latestWorkers.length > 0 ? latestWorkers.map((w, idx) => (
                 <tr key={idx}>
                   <td>
-                    <div style={{ fontWeight: 600 }}>{w.worker_hostname || 'Unknown'}</div>
+                    <div style={{ fontWeight: 700, color: 'var(--accent-yellow)' }}>{w.worker_hostname || 'Unknown'}</div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{w.cluster_ip} ({w.cluster_type?.toUpperCase()})</div>
                   </td>
                   <td style={{ maxWidth: '200px' }}>
-                    <div style={{ fontSize: '0.875rem' }}>{w.cpu_model || w.gpu_model || 'Unknown Hardware'}</div>
+                    <div style={{ fontSize: '0.875rem', fontWeight: 500 }}>{w.cpu_model || w.gpu_model || 'Unknown Hardware'}</div>
                   </td>
                   <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.875rem' }}>
-                      <MapPin size={12} color="var(--accent-red)" />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 600 }}>
+                      <MapPin size={14} color="var(--accent-red)" />
                       {w.location || 'Unknown'}
                     </div>
                   </td>
                   <td>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
-                      <div style={{ color: 'var(--accent-green)', fontSize: '0.875rem' }}>⚡ {parseFloat(w.watts).toFixed(1)} Watts</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>🌡️ {parseFloat(w.temp).toFixed(1)}°C | 📊 {parseFloat(w.cpu_util).toFixed(1)}% Util</div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                      <div style={{ color: 'var(--accent-green)', fontSize: '0.9375rem', fontWeight: 700 }}>⚡ {parseFloat(w.watts).toFixed(1)} Watts</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 500 }}>🌡️ {parseFloat(w.temp).toFixed(1)}°C | 📊 {parseFloat(w.cpu_util).toFixed(1)}% Util</div>
                     </div>
                   </td>
                   <td>
-                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-                      <div>Cores: {w.total_cores || 'N/A'}</div>
-                      <div>RAM: {w.total_memory_mb ? `${(w.total_memory_mb / 1024).toFixed(1)} GB` : 'N/A'}</div>
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
+                      <div>Cores: <span style={{ color: 'var(--text-primary)' }}>{w.total_cores || 'N/A'}</span></div>
+                      <div>RAM: <span style={{ color: 'var(--text-primary)' }}>{w.total_memory_mb ? `${(w.total_memory_mb / 1024).toFixed(1)} GB` : 'N/A'}</span></div>
                     </div>
                   </td>
                   <td>
-                    <div style={{ fontSize: '0.75rem' }}>{formatTime(w.timestamp)}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>{formatTime(w.timestamp)}</div>
                   </td>
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '2rem' }}>
-                    Waiting for worker telemetry broadcast...
+                  <td colSpan={6} style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '3rem' }}>
+                    <Activity size={32} style={{ opacity: 0.1, marginBottom: '1rem' }} />
+                    <div>Waiting for worker telemetry broadcast...</div>
                   </td>
                 </tr>
               )}
@@ -110,21 +113,23 @@ const TelemetryDashboard: React.FC = () => {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
         <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
-            <Cpu size={20} color="var(--accent-blue)" />
-            <h3 style={{ margin: 0 }}>CPU Cluster Power (W)</h3>
+            <div style={{ padding: '0.5rem', borderRadius: '0.625rem', backgroundColor: 'rgba(250, 204, 21, 0.1)', color: 'var(--accent-yellow)' }}>
+              <Cpu size={20} />
+            </div>
+            <h3 style={{ margin: 0, fontWeight: 700 }}>CPU Cluster Power (W)</h3>
           </div>
-          <div style={{ height: 250, width: '100%' }}>
+          <div style={{ height: 280, width: '100%' }}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data.cpu}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
-                <XAxis dataKey="timestamp" tickFormatter={formatTime} stroke="var(--text-secondary)" />
-                <YAxis stroke="var(--text-secondary)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" vertical={false} />
+                <XAxis dataKey="timestamp" tickFormatter={formatTime} stroke="var(--text-secondary)" fontSize={11} />
+                <YAxis stroke="var(--text-secondary)" fontSize={11} />
                 <Tooltip 
                   labelFormatter={formatTime}
-                  contentStyle={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
-                  itemStyle={{ color: 'var(--accent-blue)' }}
+                  contentStyle={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '0.75rem', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.3)' }}
+                  itemStyle={{ color: 'var(--accent-yellow)', fontWeight: 700 }}
                 />
-                <Line type="monotone" dataKey="watts" stroke="var(--accent-blue)" strokeWidth={2} isAnimationActive={false} dot={false} />
+                <Line type="monotone" dataKey="watts" stroke="var(--accent-yellow)" strokeWidth={3} isAnimationActive={false} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -132,21 +137,23 @@ const TelemetryDashboard: React.FC = () => {
 
         <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
-            <Zap size={20} color="var(--accent-orange)" />
-            <h3 style={{ margin: 0 }}>GPU Cluster Power (W)</h3>
+            <div style={{ padding: '0.5rem', borderRadius: '0.625rem', backgroundColor: 'rgba(251, 146, 60, 0.1)', color: 'var(--accent-orange)' }}>
+              <Zap size={20} />
+            </div>
+            <h3 style={{ margin: 0, fontWeight: 700 }}>GPU Cluster Power (W)</h3>
           </div>
-          <div style={{ height: 250, width: '100%' }}>
+          <div style={{ height: 280, width: '100%' }}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data.gpu}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
-                <XAxis dataKey="timestamp" tickFormatter={formatTime} stroke="var(--text-secondary)" />
-                <YAxis stroke="var(--text-secondary)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" vertical={false} />
+                <XAxis dataKey="timestamp" tickFormatter={formatTime} stroke="var(--text-secondary)" fontSize={11} />
+                <YAxis stroke="var(--text-secondary)" fontSize={11} />
                 <Tooltip 
                   labelFormatter={formatTime}
-                  contentStyle={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }}
-                  itemStyle={{ color: 'var(--accent-orange)' }}
+                  contentStyle={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '0.75rem', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.3)' }}
+                  itemStyle={{ color: 'var(--accent-orange)', fontWeight: 700 }}
                 />
-                <Line type="monotone" dataKey="watts" stroke="var(--accent-orange)" strokeWidth={2} isAnimationActive={false} dot={false} />
+                <Line type="monotone" dataKey="watts" stroke="var(--accent-orange)" strokeWidth={3} isAnimationActive={false} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
