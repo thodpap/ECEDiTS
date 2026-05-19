@@ -1,82 +1,70 @@
-# Benchmark Extractors
+# ECEDiTS Benchmark Extractors
 
-This suite is designed to profile the power consumption of CPU and GPU components under various stress conditions. The goal is to provide a diverse set of workloads that reflect different architectural bottlenecks, enabling accurate power prediction modeling.
+This suite is a high-fidelity hardware profiling system designed to quantify the power-performance relationship of various computational architectures. It provides the foundational telemetry data used to train the ECEDiTS energy-aware scheduling models.
 
-## Directory Structure
-- `cpu/`: Contains benchmarks targeting the Central Processing Unit.
-- `gpu/`: Contains benchmarks targeting the Graphics Processing Unit.
-- `results/`: Automatically stores the profiling data in JSON/CSV format.
+## 🏗️ The "Smart" Data Strategy
 
-## Analytical Selection of Benchmarks
+To support collaborative research, the suite implements a **Collision-Proof Multi-User Architecture**.
 
-### CPU Benchmarks
+### 1. Git-Safe Contributions
+Instead of writing to a single shared file (which causes Git merge conflicts), every benchmark run generates a unique pair of files:
+- **JSON Metadata**: `{benchmark}_results.json` containing exhaustive telemetry and hardware state.
+- **CSV Fragment**: `{benchmark}_{timestamp}.csv` used for high-speed data aggregation.
 
+### 2. Hierarchical Hardware Mapping
+Results are automatically organized into a semantic directory tree:
+`results/raw/CPU_Model__GPU_Model/`
+
+This structure allows researchers to push data from hundreds of different machines into the same repository. Git treats these as separate files, enabling a seamless "push-and-merge" workflow for the whole team.
+
+### 3. Automated Consolidation
+The `run_all.py` script features an inlined consolidation engine. It recursively scans the hierarchy and rebuilds `all_benchmarks.csv` locally, ensuring your master analysis table is always up-to-date with the latest community-contributed data.
+
+---
+
+## 🧠 Benchmark Theory & Rationale
+
+We have selected a "Sufficient Set" of 8 benchmarks. This selection is mathematically designed to isolate and stress the primary architectural bottlenecks of modern silicon. By profiling these extremes, our ML models can accurately predict power for *any* intermediate workload.
+
+### CPU Profiles: The Four Pillars
 1.  **Dense Matrix Multiplication (`matrix_mul.py`)**
-    - **Intensity:** High Compute (Floating Point), Moderate Memory.
-    - **Rationale:** Stresses ALU/FPU via SIMD (AVX/NEON). Represents numerical simulations.
-    - **Duration:** ~20 minutes.
+    *   **Focus:** Peak FP32/FP64 TFLOPS (ALU/FPU).
+    *   **Theory:** Stresses the SIMD units (AVX-512/NEON). This represents the "Maximum Sustained Power" floor for scientific computing.
+2.  **Memory Stress (`memory_stress.py`)**
+    *   **Focus:** Memory Controller & Bus Bandwidth.
+    *   **Theory:** Saturates the RAM interface with large-scale non-contiguous copies. This isolates the power cost of the Data Fabric vs. the execution cores.
+3.  **Prime Search (`prime_search.py`)**
+    *   **Focus:** Integer Pipeline & Branch Prediction.
+    *   **Theory:** A branch-heavy, logic-dense workload. It exposes the efficiency of the front-end fetch/decode units and the cost of pipeline stalls.
+4.  **Compression & Recursion (`compression_stress.py` / `recursion_stress.py`)**
+    *   **Focus:** L1/L2/L3 Cache Locality & Stack Management.
+    *   **Theory:** These "Mixed" workloads simulate real-world application logic. Compression stresses data locality, while Recursion stresses the hardware stack and context switching.
 
-2.  **Memory Stress & Cache Thrashing (`memory_stress.py`)**
-    - **Intensity:** High Memory Bandwidth, Low Compute.
-    - **Rationale:** Saturates memory bus and L3 cache via large-scale copies and random access.
-    - **Duration:** ~20 minutes.
+### GPU Profiles: The Specialized Engines
+1.  **Deep Learning Ops (`gpu_matrix_mul.py`)**
+    *   **Focus:** Tensor Cores & Thermal Limits.
+    *   **Theory:** Pushes specialized AI silicon to its peak power draw. Essential for training accuracy on GPU-bound tasks.
+2.  **VRAM & Bus Bandwidth (`gpu_memory_stress.py`)**
+    *   **Focus:** PCIe Transfer & Interconnect Latency.
+    *   **Theory:** Measures the energy cost of moving data between Host (CPU) and Device (GPU). This is often the hidden "energy thief" in distributed systems.
+3.  **FFT Signal Processing (`gpu_fft_stress.py`)**
+    *   **Focus:** Strided Memory Access & Complex Arithmetic.
+    *   **Theory:** Stresses the GPU's ability to handle high-entropy math and non-linear memory patterns common in signal processing and cryptography.
 
-3.  **Prime Search / Logical Stress (`prime_search.py`)**
-    - **Intensity:** Integer Compute, Branch Heavy.
-    - **Rationale:** Stresses the integer pipeline and branch predictor via prime factorization.
-    - **Duration:** ~20 minutes.
+---
 
-4.  **Compression Stress (`compression_stress.py`) [NEW]**
-    - **Intensity:** Mixed Integer, High Cache Traffic.
-    - **Rationale:** Uses high-level zlib compression (Level 9) to stress both the core logic and memory alignment.
-    - **Duration:** ~5 minutes.
+## 📊 Telemetry Precision
 
-5.  **Recursion Stress (`recursion_stress.py`) [NEW]**
-    - **Intensity:** High Branching, Stack Intensive.
-    - **Rationale:** Calculates deep Fibonacci sequences to stress the hardware stack and branch prediction accuracy.
-    - **Duration:** ~5 minutes.
+Each run captures a multi-dimensional data point every 10 seconds:
+- **Instantaneous Power (Watts):** Captured via RAPL (Intel/AMD), NVIDIA-SMI, or Apple powermetrics.
+- **Peak RAM Usage (MB):** Tracked via RSS monitoring. Crucial for the ECEDiTS "Fit-Check" scheduling logic.
+- **Watts History:** A temporal sequence allowing our GNN/CNN models to learn the "Power Signature" of different algorithms.
 
-### GPU Benchmarks
-
-1.  **Deep Learning Matrix Ops (`gpu_matrix_mul.py`)**
-    - **Intensity:** Peak TFLOPS, High Power.
-    - **Rationale:** Pushes Tensor Cores / Compute Units to thermal limits via massive matrix ops.
-    - **Duration:** ~20 minutes.
-
-2.  **VRAM Bandwidth & Transfer (`gpu_memory_stress.py`)**
-    - **Intensity:** VRAM Bandwidth, PCIE Transfer.
-    - **Rationale:** Isolate power cost of data movement between host and device.
-    - **Duration:** ~20 minutes.
-
-3.  **FFT Signal Processing (`gpu_fft_stress.py`) [NEW]**
-    - **Intensity:** High Complex Math, Memory Strided Access.
-    - **Rationale:** Uses 2D Fast Fourier Transforms to stress complex number arithmetic and non-contiguous memory patterns.
-    - **Duration:** ~5 minutes.
-
-## Data Collection
-Each benchmark automatically monitors:
-- **Interval:** Every 10 seconds.
-- **Metrics:** Power (Watts), Hardware Name, Temperature, **Peak RAM Usage (MB)**, and Completion Time.
-- **Platforms:** Ubuntu Linux (RAPL/NVIDIA-SMI) and macOS (powermetrics).
-
-## Usage
-Run the unified script to execute the entire suite:
+## 🚀 Execution
 ```bash
+# Setup dependencies
+./setup_benchmarks.sh
+
+# Run full suite (Auto-Consolidates results)
 python3 run_all.py
 ```
-Or run individual scripts in the `cpu/` or `gpu/` folders.
-
-## Execution Time Estimates
-To complete a full profiling session using the automated `run_all.py` script, it will take approximately **6,900 seconds** (~1 hour and 55 minutes).
-
-| Benchmark | Type | Primary Stress Target | Duration (Seconds) |
-| :--- | :--- | :--- | :--- |
-| **Matrix Multiplication** | CPU | ALU/FPU (SIMD) | 1200s |
-| **Memory Stress** | CPU | RAM Bandwidth / L3 Cache | 1200s |
-| **Prime Search** | CPU | Integer Pipeline / Branching | 1200s |
-| **Deep Learning Ops** | GPU | Tensor Cores / Peak Power | 1200s |
-| **VRAM Bandwidth** | GPU | PCIE Bus / Memory Transfer | 1200s |
-| **Compression Stress** | CPU | Mixed Integer / Data Local | 300s |
-| **Recursion Stress** | CPU | Stack Depth / Branch Logic | 300s |
-| **FFT Signal Processing**| GPU | Complex Math / Stride Pattern | 300s |
-| **Total Estimated Time** | | | **~6900s** |
