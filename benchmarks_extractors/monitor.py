@@ -171,6 +171,7 @@ class PowerMonitor:
             "average_cpu_watts": avg_cpu,
             "average_gpu_watts": avg_gpu,
             "total_average_watts": avg_cpu + avg_gpu,
+            "peak_ram_mb": self.peak_ram_mb,
             "samples": self.results
         }
         
@@ -178,15 +179,22 @@ class PowerMonitor:
         with open(output_path, "w") as f:
             json.dump(summary, f, indent=4)
             
-        # Also save to a cumulative CSV
-        csv_path = os.path.join(os.path.dirname(__file__), "results", "all_benchmarks.csv")
-        file_exists = os.path.isfile(csv_path)
+        # Save to a unique individual CSV to avoid Git merge conflicts
+        # Format: raw/<cpu_model>/<benchmark>_<timestamp>.csv
+        safe_cpu = "".join([c if c.isalnum() else "_" for c in self.hardware_info["cpu"]])
+        timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+        unique_csv_name = f"{self.benchmark_name}_{timestamp_str}.csv"
+        
+        # Create a subfolder for the specific hardware
+        csv_dir = os.path.join(os.path.dirname(__file__), "results", "raw", safe_cpu)
+        os.makedirs(csv_dir, exist_ok=True)
+        csv_path = os.path.join(csv_dir, unique_csv_name)
         
         import csv
-        with open(csv_path, mode='a', newline='') as f:
+        with open(csv_path, mode='w', newline='') as f:
             writer = csv.writer(f)
-            if not file_exists:
-                writer.writerow(["benchmark_name", "cpu_model", "gpu_model", "time_taken_s", "average_watts", "watts_history"])
+            # Write header for this individual run
+            writer.writerow(["benchmark_name", "cpu_model", "gpu_model", "time_taken_s", "average_watts", "peak_ram_mb", "watts_history"])
             
             # watts_history is a semicolon-separated list of total watts per 10s sample
             watts_history = [round(r["cpu_watts"] + r["gpu_watts"], 2) for r in self.results]
@@ -198,6 +206,7 @@ class PowerMonitor:
                 self.hardware_info["gpu"],
                 f"{duration:.2f}",
                 f"{avg_cpu + avg_gpu:.2f}",
+                f"{self.peak_ram_mb:.2f}",
                 history_str
             ])
 

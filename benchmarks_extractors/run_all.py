@@ -44,6 +44,14 @@ def run_all_benchmarks():
             break
             
     print("\n=== All Benchmarks Completed ===")
+    
+    # Consolidate results automatically
+    try:
+        from consolidate_results import consolidate
+        consolidate()
+    except ImportError:
+        print("Note: Could not import consolidate_results.py automatically.")
+        
     print(f"Consolidated results can be found in: {os.path.join(base_dir, 'results', 'all_benchmarks.csv')}")
 
 if __name__ == "__main__":
