@@ -179,9 +179,19 @@ class PowerMonitor:
         results_dir = os.path.join(os.path.dirname(__file__), "results")
         os.makedirs(results_dir, exist_ok=True)
         
-        # Create a subfolder for the specific hardware
-        safe_cpu = "".join([c if c.isalnum() else "_" for c in self.hardware_info["cpu"]])
-        hardware_dir = os.path.join(results_dir, "raw", safe_cpu)
+        # Create a subfolder for the specific hardware (CPU + GPU if available)
+        cpu_name = self.hardware_info.get("cpu", "UnknownCPU")
+        gpu_name = self.hardware_info.get("gpu", "UnknownGPU")
+        
+        safe_cpu = "".join([c if c.isalnum() else "_" for c in cpu_name])
+        safe_gpu = "".join([c if c.isalnum() else "_" for c in gpu_name])
+        
+        if gpu_name != "Unknown GPU" and gpu_name != "UnknownGPU":
+            hardware_folder = f"{safe_cpu}__{safe_gpu}"
+        else:
+            hardware_folder = safe_cpu
+
+        hardware_dir = os.path.join(results_dir, "raw", hardware_folder)
         os.makedirs(hardware_dir, exist_ok=True)
 
         # Save JSON result
