@@ -1,6 +1,5 @@
 export interface SystemStatus {
   globalOrchestrator: 'UP' | 'DOWN';
-  blockchain: 'UP' | 'DOWN' | 'UNKNOWN';
   cpuCluster: 'UP' | 'DOWN';
   gpuCluster: 'UP' | 'DOWN';
   timestamp: string;

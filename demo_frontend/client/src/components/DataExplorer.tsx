@@ -1,10 +1,12 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Database, Search, RefreshCw, BarChart3, ListChecks, FileText, Activity, ShieldCheck } from 'lucide-react';
+import { Database, Search, RefreshCw, BarChart3, ListChecks, Activity, ShieldCheck } from 'lucide-react';
 
 const DataExplorer: React.FC = () => {
   const [activeSource, setActiveSource] = useState('global');
-  const [activeTable, setActiveTable] = useState('evaluations');
+  const [activeTable, setActiveTable] = useState('auctions');
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -17,10 +19,7 @@ const DataExplorer: React.FC = () => {
 
   const tableManifest: Record<string, any[]> = {
     global: [
-        { id: 'evaluations', label: 'Cluster Evaluations', icon: <BarChart3 size={18} /> },
         { id: 'auctions', label: 'Marketplace Auctions', icon: <Database size={18} /> },
-        { id: 'bids', label: 'Sealed Bids', icon: <ListChecks size={18} /> },
-        { id: 'orchestrator_logs', label: 'System Audit Logs', icon: <FileText size={18} /> },
         { id: 'global_telemetry', label: 'Global Telemetry', icon: <Activity size={18} /> },
     ],
     cpu: [

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ECEDiTS Demo Frontend Launcher
-# This script starts the Node.js Aggregator and the React Dashboard concurrently.
+# This script starts the Node.js Aggregator and the Next.js Dashboard concurrently.
 
 echo "🎨 Starting ECEDiTS Demo Frontend..."
 
@@ -20,9 +20,9 @@ trap cleanup EXIT
 echo "🚀 Starting Aggregator Service (Port 4000)..."
 (cd server && node index.js) &
 
-# 2. Start the React Client
-echo "💻 Starting React Dashboard (Port 3001)..."
-(cd client && PORT=3001 npm start) &
+# 2. Start the Next.js Client
+echo "💻 Starting Next.js Dashboard (Port 3001)..."
+(cd client && PORT=3001 npm run dev) &
 
 # 3. Wait a moment and then try to open the browser
 (

@@ -54,7 +54,6 @@ async function queryDB(config, table) {
 app.get('/api/system-status', async (req, res) => {
   const status = {
     globalOrchestrator: 'DOWN',
-    blockchain: 'DISABLED',
     cpuCluster: 'DOWN',
     gpuCluster: 'DOWN',
     timestamp: new Date()
@@ -64,7 +63,6 @@ app.get('/api/system-status', async (req, res) => {
     const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/clusters`, { timeout: 2000 });
     const clusters = response.data;
     status.globalOrchestrator = 'UP';
-    // Blockchain is intentionally bypassed in this simplified version
 
     clusters.forEach(c => {
         if (c.cluster_type === 'cpu' && c.status === 'UP') status.cpuCluster = 'UP';
@@ -115,17 +113,7 @@ app.get('/api/telemetry', async (req, res) => {
   }
 });
 
-// 5. Blockchain Balances (Direct Proxy)
-app.get('/api/balances', async (req, res) => {
-  try {
-    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/getBalances`);
-    res.json({ raw: response.data });
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch balances', details: error.message });
-  }
-});
-
-// 6. Registered Clusters (Dynamic discovery from GO)
+// 5. Registered Clusters (Dynamic discovery from GO)
 app.get('/api/clusters', async (req, res) => {
   try {
     const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/clusters`);
@@ -135,39 +123,14 @@ app.get('/api/clusters', async (req, res) => {
   }
 });
 
-// 6.0 Orchestrator Logs
-app.get('/api/logs', async (req, res) => {
-  try {
-    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/logs`);
-    res.json(response.data);
-  } catch (error) {
-    res.json([]);
-  }
-});
-
-// 6.0.1 Cluster Evaluations (Proxy from GO)
-app.get('/api/evaluations', async (req, res) => {
-  try {
-    const { workload_id } = req.query;
-    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/evaluations`, {
-      params: { workload_id }
-    });
-    res.json(response.data);
-  } catch (error) {
-    res.json([]);
-  }
-});
-
-// 6.0.2 Generic DB Explorer (Direct DB Access)
+// 6. Generic DB Explorer (Direct DB Access)
 app.get('/api/explorer/:db/:table', async (req, res) => {
   const { db, table } = req.params;
-  const config = dbConfigs[db];
-  if (!config) return res.status(404).json({ error: 'Database source not found' });
+  if (!dbDirs[db]) return res.status(404).json({ error: 'Database source not found' });
 
-  // Whitelist to prevent arbitrary SQL
+  // Whitelist to prevent arbitrary SQL/file access
   const allowedTables = [
-    'auctions', 'bids', 'orchestrator_logs', 'evaluations', 'registered_clusters', 'global_telemetry',
-    'task_logs', 'workload_averages', 'workload_metrics_history'
+    'auctions', 'global_telemetry', 'task_logs', 'workload_averages', 'workload_metrics_history'
   ];
   
   if (!allowedTables.includes(table)) {
@@ -175,7 +138,7 @@ app.get('/api/explorer/:db/:table', async (req, res) => {
   }
 
   try {
-    const rows = await queryDB(config, `SELECT * FROM ${table} ORDER BY 1 DESC LIMIT 100`);
+    const rows = await queryDB(db, table);
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: 'DB Query failed', details: err.message });

@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { Auction, OrchestratorLog } from '../types';
@@ -204,7 +206,7 @@ const AuctionView: React.FC = () => {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
                 {bids.length === 0 ? (
                   <p style={{ gridColumn: '1/-1', textAlign: 'center', padding: '2rem', color: 'var(--text-secondary)' }}>
-                    Waiting for clusters to submit bids via blockchain...
+                    Waiting for clusters to submit bids...
                   </p>
                 ) : (
                   bids.map((b, i) => {
@@ -370,10 +372,10 @@ const AuctionView: React.FC = () => {
              </div>
              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                {[
-                 { title: 'Broadcast', text: 'Workload spec published to blockchain ledger.' },
-                 { title: 'Calculate', text: 'Local nodes run Ollama models to find optimal bids.' },
-                 { title: 'Vickrey', text: 'Second-price sealed-bid ensures honest pricing.' },
-                 { title: 'Finalize', text: 'Winner executes; payment settled via smart contract.' }
+                 { title: 'Broadcast', text: 'Workload requirements published to clusters.' },
+                 { title: 'Calculate', text: 'Local nodes run AI models to find optimal configurations.' },
+                 { title: 'Auction', text: 'Competitive bidding process selects most efficient provider.' },
+                 { title: 'Finalize', text: 'Winner executes; performance metrics verified.' }
                ].map((item, idx) => (
                  <div key={idx} style={{ display: 'flex', gap: '0.75rem' }}>
                    <div style={{ 
@@ -456,14 +458,12 @@ const AuctionView: React.FC = () => {
           )}
           {logs.map((log, idx) => {
             const isGlobal = log.sender.includes('Global');
-            const isBlockchain = log.message.includes('🔗') || log.message.includes('Blockchain');
             const isWinner = log.message.includes('🏆');
             const isError = log.level === 'ERROR' || log.message.includes('❌') || log.message.includes('🚫');
             const isAction = log.message.includes('🎬') || log.message.includes('📡');
             
             let color = '#f8fafc'; // Default
             if (isGlobal) color = '#38bdf8';
-            if (isBlockchain) color = '#c084fc';
             if (isWinner) color = '#4ade80';
             if (isError) color = '#f87171';
             if (isAction) color = '#fb923c';
