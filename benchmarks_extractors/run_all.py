@@ -47,10 +47,11 @@ def run_all_benchmarks():
     
     # Consolidate results automatically
     try:
+        sys.path.append(base_dir)
         from consolidate_results import consolidate
         consolidate()
-    except ImportError:
-        print("Note: Could not import consolidate_results.py automatically.")
+    except Exception as e:
+        print(f"Note: Could not consolidate results: {e}")
         
     print(f"Consolidated results can be found in: {os.path.join(base_dir, 'results', 'all_benchmarks.csv')}")
 

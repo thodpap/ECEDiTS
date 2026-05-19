@@ -6,7 +6,7 @@ def consolidate():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     raw_dir = os.path.join(base_dir, "results", "raw")
     output_file = os.path.join(base_dir, "results", "all_benchmarks.csv")
-    
+    +
     if not os.path.exists(raw_dir):
         print(f"No raw results found in {raw_dir}")
         return

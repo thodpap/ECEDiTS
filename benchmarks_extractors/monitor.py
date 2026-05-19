@@ -6,6 +6,7 @@ import threading
 import json
 import platform
 import psutil
+from datetime import datetime
 
 class PowerMonitor:
     def __init__(self, benchmark_name, interval=10):
@@ -175,20 +176,24 @@ class PowerMonitor:
             "samples": self.results
         }
         
-        output_path = os.path.join(os.path.dirname(__file__), "results", f"{self.benchmark_name}_results.json")
+        results_dir = os.path.join(os.path.dirname(__file__), "results")
+        os.makedirs(results_dir, exist_ok=True)
+        
+        # Create a subfolder for the specific hardware
+        safe_cpu = "".join([c if c.isalnum() else "_" for c in self.hardware_info["cpu"]])
+        hardware_dir = os.path.join(results_dir, "raw", safe_cpu)
+        os.makedirs(hardware_dir, exist_ok=True)
+
+        # Save JSON result
+        output_path = os.path.join(hardware_dir, f"{self.benchmark_name}_results.json")
         with open(output_path, "w") as f:
             json.dump(summary, f, indent=4)
             
         # Save to a unique individual CSV to avoid Git merge conflicts
         # Format: raw/<cpu_model>/<benchmark>_<timestamp>.csv
-        safe_cpu = "".join([c if c.isalnum() else "_" for c in self.hardware_info["cpu"]])
         timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
         unique_csv_name = f"{self.benchmark_name}_{timestamp_str}.csv"
-        
-        # Create a subfolder for the specific hardware
-        csv_dir = os.path.join(os.path.dirname(__file__), "results", "raw", safe_cpu)
-        os.makedirs(csv_dir, exist_ok=True)
-        csv_path = os.path.join(csv_dir, unique_csv_name)
+        csv_path = os.path.join(hardware_dir, unique_csv_name)
         
         import csv
         with open(csv_path, mode='w', newline='') as f:
