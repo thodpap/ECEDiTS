@@ -522,6 +522,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             self.client_workload_type, _ = decode_resource_tagged_model(request.cpu_name)
             self.client_cpu = request.cpu_name # Keep the original tagged name for GetClientCpu
             self.client_time = request.time
+            self.client_memory = request.memory
             self.bids = []
             self.auction_active = True
             self.auction_result = None
@@ -709,7 +710,8 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             return test_pb2.CpuInfo(
                 cpu=tagged_model, 
                 time=self.client_time,
-                remaining_seconds=remaining
+                remaining_seconds=remaining,
+                memory=self.client_memory
             )
 
     def receiveBid(self, request, context):

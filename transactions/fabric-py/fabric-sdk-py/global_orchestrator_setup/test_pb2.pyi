@@ -31,26 +31,30 @@ class ClusterInfo(_message.Message):
     def __init__(self, cluster_id: _Optional[str] = ..., cluster_type: _Optional[str] = ..., orchestrator_ip: _Optional[str] = ..., port: _Optional[int] = ..., status: _Optional[str] = ...) -> None: ...
 
 class AuctionRequest(_message.Message):
-    __slots__ = ("workload_id", "cpu_name", "time", "ip")
+    __slots__ = ("workload_id", "cpu_name", "time", "ip", "memory")
     WORKLOAD_ID_FIELD_NUMBER: _ClassVar[int]
     CPU_NAME_FIELD_NUMBER: _ClassVar[int]
     TIME_FIELD_NUMBER: _ClassVar[int]
     IP_FIELD_NUMBER: _ClassVar[int]
+    MEMORY_FIELD_NUMBER: _ClassVar[int]
     workload_id: str
     cpu_name: str
     time: str
     ip: str
-    def __init__(self, workload_id: _Optional[str] = ..., cpu_name: _Optional[str] = ..., time: _Optional[str] = ..., ip: _Optional[str] = ...) -> None: ...
+    memory: str
+    def __init__(self, workload_id: _Optional[str] = ..., cpu_name: _Optional[str] = ..., time: _Optional[str] = ..., ip: _Optional[str] = ..., memory: _Optional[str] = ...) -> None: ...
 
 class CpuInfo(_message.Message):
-    __slots__ = ("cpu", "time", "remaining_seconds")
+    __slots__ = ("cpu", "time", "remaining_seconds", "memory")
     CPU_FIELD_NUMBER: _ClassVar[int]
     TIME_FIELD_NUMBER: _ClassVar[int]
     REMAINING_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    MEMORY_FIELD_NUMBER: _ClassVar[int]
     cpu: str
     time: str
     remaining_seconds: int
-    def __init__(self, cpu: _Optional[str] = ..., time: _Optional[str] = ..., remaining_seconds: _Optional[int] = ...) -> None: ...
+    memory: str
+    def __init__(self, cpu: _Optional[str] = ..., time: _Optional[str] = ..., remaining_seconds: _Optional[int] = ..., memory: _Optional[str] = ...) -> None: ...
 
 class AuctionResult(_message.Message):
     __slots__ = ("winner", "bid_price", "final_price", "msg")

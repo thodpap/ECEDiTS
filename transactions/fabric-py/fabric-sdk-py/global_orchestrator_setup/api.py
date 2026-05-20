@@ -207,16 +207,16 @@ def get_active_auction():
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/startAuction/{workload_id}")
-def start_auction(workload_id : str, cpu_name : str, time: str, ip: str, workload_type: str = "cpu"):
+def start_auction(workload_id : str, cpu_name : str, time: str, memory: str, ip: str, workload_type: str = "cpu"):
     try:
         normalized_type = workload_type.strip().lower()
         if normalized_type not in {"cpu", "gpu"}:
             raise HTTPException(status_code=400, detail="workload_type must be 'cpu' or 'gpu'")
 
-        print(f"[API] Starting auction for {workload_id} ({normalized_type})...", flush=True)
+        print(f"[API] Starting auction for {workload_id} ({normalized_type}) with {memory}MB memory...", flush=True)
         # Keep proto compatibility by embedding the requested execution type in cpu_name.
         tagged_model = f"GPU::{cpu_name}" if normalized_type == "gpu" else f"CPU::{cpu_name}"
-        result = startAuction_client.start_auction(workload_id, tagged_model, time, ip)
+        result = startAuction_client.start_auction(workload_id, tagged_model, time, memory, ip)
         return {"message": result}
     except Exception as e:
         print(f"[API] Error in start_auction: {e}", flush=True)

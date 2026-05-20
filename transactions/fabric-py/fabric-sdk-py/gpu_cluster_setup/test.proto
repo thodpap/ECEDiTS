@@ -49,11 +49,14 @@ message AuctionRequest {
   string cpu_name = 2;
   string time = 3;
   string ip = 4;
+  string memory = 5;
 }
 
 message CpuInfo {
   string cpu = 1;
   string time = 2;
+  int32 remaining_seconds = 3;
+  string memory = 4;
 }
 
 message AuctionResult {

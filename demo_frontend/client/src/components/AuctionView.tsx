@@ -17,6 +17,7 @@ const AuctionView: React.FC = () => {
     type: 'cpu',
     model: 'Intel Xeon Gold',
     time: '300',
+    memory: '1024',
     ip: '10.0.0.5'
   });
 
@@ -30,6 +31,7 @@ const AuctionView: React.FC = () => {
           workload_id: workloadId,
           cpu_name: form.model,
           time: form.time,
+          memory: form.memory,
           ip: form.ip,
           workload_type: form.type
         }
@@ -348,14 +350,24 @@ const AuctionView: React.FC = () => {
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Client IP</label>
+                  <label className="form-label">Memory Req (MB)</label>
                   <input 
-                    type="text" 
+                    type="number" 
                     className="form-input"
-                    value={form.ip}
-                    onChange={(e) => setForm({...form, ip: e.target.value})}
+                    value={form.memory}
+                    onChange={(e) => setForm({...form, memory: e.target.value})}
                   />
                 </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Client IP</label>
+                <input 
+                  type="text" 
+                  className="form-input"
+                  value={form.ip}
+                  onChange={(e) => setForm({...form, ip: e.target.value})}
+                />
               </div>
 
               <button 

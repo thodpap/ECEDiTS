@@ -69,6 +69,16 @@ class firstApiStub(object):
                 request_serializer=test__pb2.WorkloadRequest.SerializeToString,
                 response_deserializer=test__pb2.CpuInfo.FromString,
                 _registered_method=True)
+        self.RegisterCluster = channel.unary_unary(
+                '/firstApi.firstApi/RegisterCluster',
+                request_serializer=test__pb2.ClusterInfo.SerializeToString,
+                response_deserializer=test__pb2.Message.FromString,
+                _registered_method=True)
+        self.ListClusters = channel.unary_unary(
+                '/firstApi.firstApi/ListClusters',
+                request_serializer=test__pb2.Empty.SerializeToString,
+                response_deserializer=test__pb2.ClusterList.FromString,
+                _registered_method=True)
 
 
 class firstApiServicer(object):
@@ -118,6 +128,18 @@ class firstApiServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def RegisterCluster(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ListClusters(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_firstApiServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -155,6 +177,16 @@ def add_firstApiServicer_to_server(servicer, server):
                     servicer.GetClientCpu,
                     request_deserializer=test__pb2.WorkloadRequest.FromString,
                     response_serializer=test__pb2.CpuInfo.SerializeToString,
+            ),
+            'RegisterCluster': grpc.unary_unary_rpc_method_handler(
+                    servicer.RegisterCluster,
+                    request_deserializer=test__pb2.ClusterInfo.FromString,
+                    response_serializer=test__pb2.Message.SerializeToString,
+            ),
+            'ListClusters': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListClusters,
+                    request_deserializer=test__pb2.Empty.FromString,
+                    response_serializer=test__pb2.ClusterList.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -346,6 +378,60 @@ class firstApi(object):
             '/firstApi.firstApi/GetClientCpu',
             test__pb2.WorkloadRequest.SerializeToString,
             test__pb2.CpuInfo.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def RegisterCluster(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/firstApi.firstApi/RegisterCluster',
+            test__pb2.ClusterInfo.SerializeToString,
+            test__pb2.Message.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListClusters(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/firstApi.firstApi/ListClusters',
+            test__pb2.Empty.SerializeToString,
+            test__pb2.ClusterList.FromString,
             options,
             channel_credentials,
             insecure,

@@ -216,6 +216,7 @@ def perform_bidding(workload_id: str):
             workload_type = resp.get("workload_type", "cpu").lower()
             client_cpu_model = resp["client_cpu"]
             client_time = resp["client_time"]
+            client_memory = resp.get("client_memory", "1024")
             remaining_seconds = resp.get("remaining_seconds", 45)
         except Exception as e:
             log_to_global(f"❌ Failed to fetch workload info via REST: {e}", "ERROR")
@@ -254,7 +255,6 @@ def perform_bidding(workload_id: str):
                     target_model = gpu_model if gpu_model != "Unknown GPU" else cpu_model
                     
                     total_cores = w_resp.get("total_cores", 1)
-                    total_mem = w_resp.get("total_memory_mb", 1024)
                     num_gpus = 1 # GPU cluster always has 1 for prediction purposes
 
                     log_to_global(f"🟢 [OLLAMA] Worker {w_host} is FREE. Starting heavy Ollama calculation for {target_model}...")
@@ -265,7 +265,7 @@ def perform_bidding(workload_id: str):
                         client_time, 
                         w_resp["location"],
                         total_cores=total_cores,
-                        total_memory_mb=total_mem,
+                        total_memory_mb=int(client_memory),
                         num_gpus=num_gpus
                     )
                     calc_duration = time.time() - start_calc

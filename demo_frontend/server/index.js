@@ -158,9 +158,9 @@ app.get('/api/clusters/:cluster_id/workers', async (req, res) => {
 // 6.2 Start Auction (Proxy to GO)
 app.get('/api/start-auction', async (req, res) => {
   try {
-    const { workload_id, cpu_name, time, ip, workload_type } = req.query;
+    const { workload_id, cpu_name, time, memory, ip, workload_type } = req.query;
     const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/startAuction/${workload_id}`, {
-      params: { cpu_name, time, ip, workload_type }
+      params: { cpu_name, time, memory, ip, workload_type }
     });
     res.json(response.data);
   } catch (error) {

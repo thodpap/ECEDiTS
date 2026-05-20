@@ -30,6 +30,7 @@ def returnClientInformation(workload_id : str):
         return {
             "client_cpu": client_model,
             "client_time": client_info.time,
+            "client_memory": client_info.memory,
             "workload_type": workload_type,
             "remaining_seconds": client_info.remaining_seconds
         }
