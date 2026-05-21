@@ -13,7 +13,8 @@ echo "📂 Adjusting file system permissions..."
 # Exclude all node_modules and .git directories from bulk chmod to preserve binary execution bits
 # Use 'X' to only set executable bit on directories or files that already have it
 find . \( -name "node_modules" -o -name ".git" \) -prune -o -type d -exec chmod 775 {} +
-find . \( -name "node_modules" -o -name ".git" \) -prune -o -type f -not -name "*.sh" -not -name "*.py" -exec chmod 664 {} +
+# Only apply 664 to files that are NOT already executable to avoid breaking binaries/scripts
+find . \( -name "node_modules" -o -name ".git" \) -prune -o -type f -not -name "*.sh" -not -name "*.py" -not -perm /111 -exec chmod 664 {} +
 
 # Ensure scripts remain executable
 find . -name "*.sh" -o -name "run_all.py" -exec chmod +x {} +
@@ -41,7 +42,14 @@ fi
 echo "⚡ Enabling CPU power monitoring access (Intel/AMD RAPL)..."
 # RAPL counters often require root to read. We attempt to grant read access.
 if [ -d "/sys/class/powercap" ]; then
-    sudo find /sys/class/powercap -name "energy_uj" -exec chmod 444 {} + 2>/dev/null
+    # Some systems use symlinks in /sys/class/powercap. 
+    # We use a combination of globbing and find to ensure we hit all energy_uj files.
+    sudo chmod 444 /sys/class/powercap/*/energy_uj 2>/dev/null
+    sudo chmod 444 /sys/class/powercap/*/*/energy_uj 2>/dev/null
+    # Also try the direct path in case symlinks are tricky
+    if [ -d "/sys/devices/virtual/powercap" ]; then
+        sudo find /sys/devices/virtual/powercap -name "energy_uj" -exec chmod 444 {} + 2>/dev/null
+    fi
     echo "✅ Granted read access to available RAPL energy counters."
 else
     echo "⚠️  Powercap directory not found. CPU power monitoring might not be available."
