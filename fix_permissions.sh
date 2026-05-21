@@ -10,12 +10,13 @@ echo "🔧 Fixing permissions for ECEDiTS workspace..."
 # Grant read/write/execute to the current user and read/write to the group for all files
 # and directories in the workspace.
 echo "📂 Adjusting file system permissions..."
-# Exclude all node_modules directories from bulk chmod to preserve binary execution bits
-find . -name "node_modules" -prune -o -type d -exec chmod 775 {} +
-find . -name "node_modules" -prune -o -type f -exec chmod 664 {} +
+# Exclude all node_modules and .git directories from bulk chmod to preserve binary execution bits
+# Use 'X' to only set executable bit on directories or files that already have it
+find . \( -name "node_modules" -o -name ".git" \) -prune -o -type d -exec chmod 775 {} +
+find . \( -name "node_modules" -o -name ".git" \) -prune -o -type f -not -name "*.sh" -not -name "*.py" -exec chmod 664 {} +
 
-# Ensure shell scripts remain executable
-find . -name "*.sh" -exec chmod +x {} +
+# Ensure scripts remain executable
+find . -name "*.sh" -o -name "run_all.py" -exec chmod +x {} +
 
 # 2. Docker Permissions
 # Check if the current user is in the docker group.

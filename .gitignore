@@ -17,3 +17,4 @@ __pycache__/
 
 # Database data directories
 *_db_data/
+benchmarks_extractors/.venv/
