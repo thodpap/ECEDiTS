@@ -1,9 +1,15 @@
+#!/usr/bin/env python3
 import os
 import subprocess
 import sys
 import time
 import csv
 import glob
+
+# Ensure this script runs with Python 3
+if sys.version_info[0] < 3:
+    print("This script requires Python 3")
+    sys.exit(1)
 
 def consolidate_results(base_dir):
     raw_dir = os.path.join(base_dir, "results", "raw")
@@ -79,10 +85,22 @@ def run_all_benchmarks():
             
         print(f"\n[{i+1}/{len(benchmarks)}] Running {benchmark}...")
         
+        # Set hardware visibility based on benchmark type
+        current_env = env.copy()
+        if "cpu/" in benchmark:
+            # Hide GPU from CPU benchmarks to force CPU usage
+            current_env["CUDA_VISIBLE_DEVICES"] = ""
+            # Some other libs use these
+            current_env["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
+        elif "gpu/" in benchmark:
+            # Ensure GPU is visible (just in case it was hidden)
+            if "CUDA_VISIBLE_DEVICES" in current_env:
+                del current_env["CUDA_VISIBLE_DEVICES"]
+        
         try:
             # Run the benchmark script
             # We use sys.executable to ensure we use the same python interpreter (and its venv)
-            subprocess.run([sys.executable, script_path], env=env, check=True)
+            subprocess.run([sys.executable, script_path], env=current_env, check=True)
         except subprocess.CalledProcessError as e:
             print(f"Error running {benchmark}: {e}")
         except KeyboardInterrupt:

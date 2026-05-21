@@ -36,4 +36,14 @@ if [ -e /var/run/docker.sock ]; then
     sudo chmod 666 /var/run/docker.sock
 fi
 
+# 4. CPU Power Monitoring Permissions (RAPL)
+echo "⚡ Enabling CPU power monitoring access (Intel/AMD RAPL)..."
+# RAPL counters often require root to read. We attempt to grant read access.
+if [ -d "/sys/class/powercap" ]; then
+    sudo find /sys/class/powercap -name "energy_uj" -exec chmod 444 {} + 2>/dev/null
+    echo "✅ Granted read access to available RAPL energy counters."
+else
+    echo "⚠️  Powercap directory not found. CPU power monitoring might not be available."
+fi
+
 echo "✨ Permissions fixed! The ECEDiTS ecosystem should now run smoothly."

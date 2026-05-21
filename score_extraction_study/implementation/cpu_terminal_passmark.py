@@ -2,9 +2,13 @@ import csv
 import sys
 import re
 import json
+import os
 from difflib import SequenceMatcher
 from ollama import chat
 from ollama import ChatResponse
+
+# Force CPU usage for this study
+os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
 # Path to the CPU list CSV
 CPU_CSV_PATH = '../benchmarks_source/passmark/cpu_benchmark_list.csv'

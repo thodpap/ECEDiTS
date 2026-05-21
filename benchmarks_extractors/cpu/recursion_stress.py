@@ -1,5 +1,9 @@
 import os
 import sys
+
+# Force CPU usage for CPU benchmarks
+os.environ["CUDA_VISIBLE_DEVICES"] = ""
+
 import time
 
 # Add parent directory to path for monitor import

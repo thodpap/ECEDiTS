@@ -11,6 +11,8 @@ from datetime import datetime
 class PowerMonitor:
     def __init__(self, benchmark_name, interval=10):
         self.benchmark_name = benchmark_name
+        # Determine target component from name
+        self.target = "cpu" if "cpu" in benchmark_name.lower() else "gpu" if "gpu" in benchmark_name.lower() else "all"
         self.interval = interval
         self.results = []
         self.running = False
@@ -19,7 +21,36 @@ class PowerMonitor:
         self.hardware_info = self._get_hardware_info()
         self.os_type = platform.system()
         self.peak_ram_mb = 0.0
+        self.cpu_power_path = self._find_cpu_power_path()
         
+    def _find_cpu_power_path(self):
+        # 1. Try Intel/Generic RAPL
+        rapl_paths = [
+            "/sys/class/powercap/intel-rapl:0/energy_uj",
+            "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj",
+            "/sys/class/powercap/amd-rapl:0/energy_uj"
+        ]
+        for p in rapl_paths:
+            if os.path.exists(p):
+                return p
+                
+        # 2. Try AMD Energy via hwmon
+        try:
+            import glob
+            for d in glob.glob("/sys/class/hwmon/hwmon*"):
+                if os.path.exists(os.path.join(d, "name")):
+                    with open(os.path.join(d, "name"), "r") as f:
+                        name = f.read().strip()
+                        if name == "amd_energy":
+                            # Use package energy if available
+                            energy_file = os.path.join(d, "energy1_input")
+                            if os.path.exists(energy_file):
+                                return energy_file
+        except Exception:
+            pass
+            
+        return None
+
     def _get_hardware_info(self):
         info = {
             "cpu": "Unknown CPU",
@@ -99,13 +130,42 @@ class PowerMonitor:
         except Exception:
             return {"cpu_watts": 0.0, "gpu_watts": 0.0}
 
+    def _get_cpu_temp(self):
+        try:
+            temps = psutil.sensors_temperatures()
+            if not temps: return 0.0
+            for name in ['k10temp', 'coretemp', 'cpu_thermal', 'nct6775', 'acpitz']:
+                if name in temps and temps[name]:
+                    return temps[name][0].current
+            for name, entries in temps.items():
+                if entries:
+                    return entries[0].current
+        except Exception:
+            pass
+        return 0.0
+
+    def _get_gpu_temp(self):
+        try:
+            temp = subprocess.check_output(["nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader"]).decode().strip()
+            if temp:
+                return float(temp.split('\n')[0])
+        except Exception:
+            pass
+        return 0.0
+
     def _monitor_loop(self):
         last_rapl_energy = None
         last_rapl_time = None
         process = psutil.Process(os.getpid())
         
         while self.running:
-            sample = {"timestamp": time.time() - self.start_time, "cpu_watts": 0.0, "gpu_watts": 0.0}
+            sample = {
+                "timestamp": time.time() - self.start_time, 
+                "cpu_watts": 0.0, 
+                "gpu_watts": 0.0,
+                "cpu_temp": self._get_cpu_temp(),
+                "gpu_temp": self._get_gpu_temp()
+            }
             
             # Track Process Memory in MB
             try:
@@ -116,34 +176,38 @@ class PowerMonitor:
                 pass
 
             if self.os_type == "Linux":
-                # RAPL Delta for CPU
-                rapl_path = "/sys/class/powercap/intel-rapl:0/energy_uj"
-                if os.path.exists(rapl_path):
+                # CPU Power via RAPL or amd_energy
+                if self.cpu_power_path and (self.target == "cpu" or self.target == "all"):
                     try:
-                        with open(rapl_path, "r") as f:
+                        with open(self.cpu_power_path, "r") as f:
                             current_energy = int(f.read())
                         current_time = time.time()
                         if last_rapl_energy is not None:
                             # Watts = Joules / Seconds
                             joules = (current_energy - last_rapl_energy) / 1000000.0
                             seconds = current_time - last_rapl_time
-                            sample["cpu_watts"] = joules / seconds
+                            # Sanity check for div by zero and crazy values
+                            if seconds > 0:
+                                sample["cpu_watts"] = joules / seconds
                         last_rapl_energy = current_energy
                         last_rapl_time = current_time
-                    except Exception:
-                        pass
+                    except Exception as e:
+                        if not hasattr(self, "_cpu_warned"):
+                            print(f"[Monitor] Warning: Could not read CPU power ({e}). Try running 'fix_permissions.sh'.")
+                            self._cpu_warned = True
                 
                 # NVIDIA GPU
-                try:
-                    gpu_pwr = subprocess.check_output(["nvidia-smi", "--query-gpu=power.draw", "--format=csv,noheader,nounits"]).decode().strip()
-                    sample["gpu_watts"] = float(gpu_pwr)
-                except Exception:
-                    pass
+                if self.target == "gpu" or self.target == "all":
+                    try:
+                        gpu_pwr = subprocess.check_output(["nvidia-smi", "--query-gpu=power.draw", "--format=csv,noheader,nounits"]).decode().strip()
+                        sample["gpu_watts"] = float(gpu_pwr)
+                    except Exception:
+                        pass
                     
             elif self.os_type == "Darwin":
                 pwr = self._get_power_macos()
-                sample["cpu_watts"] = pwr["cpu_watts"]
-                sample["gpu_watts"] = pwr["gpu_watts"]
+                sample["cpu_watts"] = pwr["cpu_watts"] if (self.target == "cpu" or self.target == "all") else 0.0
+                sample["gpu_watts"] = pwr["gpu_watts"] if (self.target == "gpu" or self.target == "all") else 0.0
             
             self.results.append(sample)
             time.sleep(self.interval)
@@ -164,6 +228,8 @@ class PowerMonitor:
         
         avg_cpu = sum(r["cpu_watts"] for r in self.results) / len(self.results) if self.results else 0
         avg_gpu = sum(r["gpu_watts"] for r in self.results) / len(self.results) if self.results else 0
+        avg_cpu_temp = sum(r.get("cpu_temp", 0) for r in self.results) / len(self.results) if self.results else 0
+        avg_gpu_temp = sum(r.get("gpu_temp", 0) for r in self.results) / len(self.results) if self.results else 0
         
         summary = {
             "benchmark_name": self.benchmark_name,
@@ -172,6 +238,8 @@ class PowerMonitor:
             "average_cpu_watts": avg_cpu,
             "average_gpu_watts": avg_gpu,
             "total_average_watts": avg_cpu + avg_gpu,
+            "average_cpu_temp": avg_cpu_temp,
+            "average_gpu_temp": avg_gpu_temp,
             "peak_ram_mb": self.peak_ram_mb,
             "samples": self.results
         }
@@ -209,11 +277,17 @@ class PowerMonitor:
         with open(csv_path, mode='w', newline='') as f:
             writer = csv.writer(f)
             # Write header for this individual run
-            writer.writerow(["benchmark_name", "cpu_model", "gpu_model", "time_taken_s", "average_watts", "peak_ram_mb", "watts_history"])
+            writer.writerow(["benchmark_name", "cpu_model", "gpu_model", "time_taken_s", "average_watts", "average_cpu_temp", "average_gpu_temp", "peak_ram_mb", "watts_history", "cpu_temp_history", "gpu_temp_history"])
             
-            # watts_history is a semicolon-separated list of total watts per 10s sample
+            # watts_history is a semicolon-separated list of total watts per interval sample
             watts_history = [round(r["cpu_watts"] + r["gpu_watts"], 2) for r in self.results]
             history_str = ";".join(map(str, watts_history))
+            
+            cpu_temp_history = [round(r.get("cpu_temp", 0), 2) for r in self.results]
+            cpu_temp_str = ";".join(map(str, cpu_temp_history))
+            
+            gpu_temp_history = [round(r.get("gpu_temp", 0), 2) for r in self.results]
+            gpu_temp_str = ";".join(map(str, gpu_temp_history))
             
             writer.writerow([
                 self.benchmark_name,
@@ -221,14 +295,18 @@ class PowerMonitor:
                 self.hardware_info["gpu"],
                 f"{duration:.2f}",
                 f"{avg_cpu + avg_gpu:.2f}",
+                f"{avg_cpu_temp:.2f}",
+                f"{avg_gpu_temp:.2f}",
                 f"{self.peak_ram_mb:.2f}",
-                history_str
+                history_str,
+                cpu_temp_str,
+                gpu_temp_str
             ])
 
         print(f"\n[Monitor] Benchmark '{self.benchmark_name}' finished.")
         print(f"[Monitor] Total Time: {duration:.2f}s")
-        print(f"[Monitor] Avg CPU Power: {avg_cpu:.2f}W")
-        print(f"[Monitor] Avg GPU Power: {avg_gpu:.2f}W")
+        print(f"[Monitor] Avg CPU Power: {avg_cpu:.2f}W (Temp: {avg_cpu_temp:.1f}°C)")
+        print(f"[Monitor] Avg GPU Power: {avg_gpu:.2f}W (Temp: {avg_gpu_temp:.1f}°C)")
         print(f"[Monitor] Peak RAM Used: {self.peak_ram_mb:.2f} MB")
         print(f"[Monitor] Results saved to: {output_path} and {csv_path}")
         return summary
