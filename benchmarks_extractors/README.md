@@ -2,15 +2,53 @@
 
 This suite is a high-fidelity hardware profiling system used to capture telemetry data (power, RAM, execution time, and temperature) while running stress tests. It isolates CPU and GPU benchmarks to gather accurate signatures for ECEDiTS energy-aware modeling.
 
+## 🚀 Quick Start (Just Play)
+If you are on a new machine and want to run everything automatically (including permissions and environment setup), simply run:
+```bash
+./play.sh
+```
+
+## 🔬 Technical Details
+
+### Hardware Isolation
+To ensure clean energy signatures, the suite enforces strict isolation:
+- **CPU Benchmarks**: The GPU is hidden via `CUDA_VISIBLE_DEVICES=""`. The monitor logic hardcodes GPU power to `0.0W` to prevent background noise from polluting the CPU signature.
+- **GPU Benchmarks**: CPU power consumption is hardcoded to `0.0W` in the reporting, focusing the telemetry entirely on the GPU's impact.
+
+### Telemetry Sampling
+The `monitor.py` engine samples at high frequency (approx. 10Hz) to capture:
+- **Power**: RAPL (Intel/AMD) for CPU and `nvidia-smi` for NVIDIA GPUs.
+- **Thermal**: Package temperatures for CPU and Core temperatures for GPU.
+- **Memory**: Peak Resident Set Size (RSS) in MB for the benchmark process and its children.
+
+## 📊 Result Interpretation
+
+Outputs are stored in `results/raw/` and consolidated into `all_benchmarks.csv`.
+
+### CSV Column Reference
+| Column | Description |
+| :--- | :--- |
+| `benchmark_name` | Name of the benchmark (e.g., matrix_mul, gpu_fft). |
+| `time_taken_s` | Total execution time in seconds. |
+| `average_watts` | Mean power draw during the benchmark execution. |
+| `peak_ram_mb` | The maximum memory used by the process (RSS). |
+| `average_cpu_temp`| Average CPU temperature during the run. |
+| `average_gpu_temp`| Average GPU temperature during the run. |
+| `watts_history` | Semicolon-delimited list of all power samples. |
+| `cpu_temp_history`| Semicolon-delimited list of CPU thermal samples. |
+| `gpu_temp_history`| Semicolon-delimited list of GPU thermal samples. |
+
+> **Note**: History columns are designed for ECEDiTS time-series analysis and model training.
+
 ## 📋 Requirements
 - **OS**: Linux (recommended) or macOS.
 - **Python**: Python 3.7+
-- **Privileges**: On Linux, `sudo` access is needed to read RAPL power/energy counters.
+- **Privileges**: `sudo` access is required once to set hardware counter permissions.
 
-## 🚀 Setup & Execution
+## 🛠 Manual Setup (Optional)
 
-### 1. Fix Permissions (Crucial for Power Data)
-To allow the monitor to read CPU power counters (Intel/AMD RAPL) without running the entire suite as root, run the permission fixer from the project root:
+### 1. Fix Permissions
+To allow reading RAPL power counters without root:
 ```bash
 cd ..
 ./fix_permissions.sh
@@ -23,13 +61,7 @@ cd benchmarks_extractors
 ```
 
 ### 3. Run the Suite
-This will execute all benchmarks, enforce hardware isolation (hiding GPU for CPU tests), and automatically consolidate the results into `results/all_benchmarks.csv`.
 ```bash
 ./run_all.py
 ```
-
-## 📂 Output Structure
-- **Raw Data**: `results/raw/<CPU_Model>__<GPU_Model>/<benchmark>_<timestamp>.csv`
-- **Metadata**: `results/raw/<CPU_Model>__<GPU_Model>/<benchmark>_results.json`
-- **Consolidated Table**: `results/all_benchmarks.csv`
 
