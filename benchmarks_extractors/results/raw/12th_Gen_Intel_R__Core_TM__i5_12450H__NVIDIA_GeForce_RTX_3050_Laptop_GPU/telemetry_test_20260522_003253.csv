@@ -1,2 +1,0 @@
-benchmark_name,cpu_model,gpu_model,time_taken_s,average_watts,average_cpu_temp,average_gpu_temp,peak_ram_mb,watts_history,cpu_temp_history,gpu_temp_history
-telemetry_test,12th Gen Intel(R) Core(TM) i5-12450H,NVIDIA GeForce RTX 3050 Laptop GPU,10.00,21.88,83.33,47.67,14.55,3.49;29.91;32.25,73.0;88.0;89.0,47.0;48.0;48.0
