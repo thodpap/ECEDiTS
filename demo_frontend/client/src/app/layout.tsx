@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Link from 'next/link';
+import { API_BASE_URL } from "@/config";
 import { usePathname } from 'next/navigation';
 import { Network, Zap, Activity, Database } from 'lucide-react';
 import { SystemStatus } from '../types';
@@ -19,7 +20,7 @@ export default function RootLayout({
   useEffect(() => {
     const fetchStatus = async () => {
       try {
-        const res = await axios.get('http://localhost:4000/api/system-status');
+        const res = await axios.get(`${API_BASE_URL}/api/system-status`);
         setStatus(res.data);
       } catch (e) {
         console.error('Status check failed', e);

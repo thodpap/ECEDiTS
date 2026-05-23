@@ -1,0 +1,100 @@
+RTX 4090
+7900xtx
+rtx 4080
+radeon rx 7900 xt
+rtx 4070 ti
+AMD RX 7800 XT
+3090 ti
+6950 xt
+3090
+rx 6900 xt
+rtx 3080 ti
+6800 xt
+rtx 3080
+AMD RX 6800
+rtx 3070 ti
+rx 6750 xt
+3070
+rx 6700 xt
+RTX 3060Ti
+6650 xt
+Nvidia 3060
+AMD RX 6600 XT
+rtx 2080 ti
+5700 xt
+2080 super
+AMD RX 5700
+rtx 2080
+Radeon RX 5600 XT
+rtx 2070 super
+AMD RX 5500 XT
+rtx 2070
+Radeon RX 590
+rtx 2060 super
+rx 580
+rtx 2060
+rx 570
+1080 ti
+Radeon RX 480
+gtx 1080
+470
+1070 ti
+r9 fury x
+Nvidia 1070
+390x
+1060
+AMD R9 290X
+gtx 980 ti
+7970
+gtx 980
+AMD HD 7950
+970
+gtx 960
+GTX 780Ti
+gtx 780
+gtx 770
+Nvidia 760
+gtx 680
+Nvidia 670
+580
+Nvidia 570
+Nvidia 480
+1660 ti
+GTX 1660S
+gtx 1660
+1650 super
+1650
+arc a770
+A750
+arc a380
+3060m
+rtx 3070 mobile
+3080m
+rtx 4060 mobile
+4070 laptop
+4080m
+4090m
+radeon 680m
+780m
+Iris Xe
+UHD 630
+UHD 620
+nvidia mx150
+nvidia mx250
+MX350
+MX450
+rtx a2000
+rtx a4000
+rtx a5000
+a6000
+Nvidia Quadro P1000
+quadro p2000
+quadro p4000
+quadro rtx 4000
+rtx 5000 quadro
+1050 ti
+1050
+Nvidia GT 1030
+gt 710
+gt 730
+v100

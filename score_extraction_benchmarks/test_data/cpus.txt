@@ -1,0 +1,100 @@
+Core i9-14900K
+ryzen 9 7950x
+13700k
+ryzen 7 7800x3d
+12600k
+ryzen 5 5600x
+apple m2 max
+12900k intel
+AMD R9 5900X
+i7-12700k
+5800x
+i5-11400
+ryzen 5 3600
+i9 10900k
+3900x
+Intel 10700K
+AMD R7 3700X
+Core i5-10400F
+AMD R3 3100
+i9-9900k
+AMD R7 2700X
+i7 9700k
+2600
+9400f
+i7 8700k
+AMD R7 1700
+Core i5-8400
+1600
+7700k
+7500
+Intel 6700K
+6500
+4790k
+i5 4690k
+i7 4770k
+4460
+Ivy Bridge i7
+3570k
+i7 2600k
+Core i5-2500K
+920
+Q6600
+core 2 duo e8400
+AMD 965
+phenom ii x6 1100t
+fx8350
+AMD FX 6300
+athlon 64 x2 6000+
+pentium g4560
+celeron g4900
+ryzen 9 7900x
+Core i9-13900K
+ryzen 7 7700x
+Core i5-13600K
+R5 7600X
+Xeon 2670
+4210
+epyc 7742
+3990x
+i3 12100
+ryzen 3 3300x
+apple m1
+m1 pro
+M1 Max
+11900k
+ryzen 9 5950x
+Core i7-11700K
+R7 5700X
+11600k
+R5 5600G
+i3 10100
+3200g
+g6400
+Intel N4020
+athlon 3000g
+Snapdragon 8cx
+sq1
+1065g7
+4800u
+i5 1035g1
+R5 4500U
+8550u
+3700u
+Core i5-8250U
+R5 3500U
+i7 7500u
+7200u
+i7 6500u
+6200u
+5500u
+5200u
+i7 4500u
+Core i5-4200U
+3517u
+3317u
+2630qm
+2410m
+5800k
+AMD A8-3850
+9850

@@ -13,7 +13,7 @@ This directory contains programs that use LLM (Ollama) to normalize hardware mod
 ## ⚙️ Requirements
 - **Ollama**: Must be running locally.
 - **Model**: Default model is `ministral-3:3b`.
-- **Data**: These tools reference CSV files in `score_extraction_study/benchmarks_source/`.
+- **Data**: These tools reference CSV files in `score_extraction_benchmarks/benchmarks_source/`.
 
 ## 🚀 Usage
 ### CPU Guessing & Extraction

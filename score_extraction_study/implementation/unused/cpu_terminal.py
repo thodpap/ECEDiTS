@@ -7,8 +7,8 @@ from ollama import chat
 from ollama import ChatResponse
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-DESKTOP_CPU_CSV_PATH = os.path.join(SCRIPT_DIR, '../benchmarks_source/nanoreview/desktop_cpu_nanoreview.csv')
-LAPTOP_CPU_CSV_PATH = os.path.join(SCRIPT_DIR, '../benchmarks_source/nanoreview/laptop_processors_nanoreview.csv')
+DESKTOP_CPU_CSV_PATH = os.path.join(SCRIPT_DIR, '../../../score_extraction_benchmarks/benchmarks_source/nanoreview/desktop_cpu_nanoreview.csv')
+LAPTOP_CPU_CSV_PATH = os.path.join(SCRIPT_DIR, '../../../score_extraction_benchmarks/benchmarks_source/nanoreview/laptop_processors_nanoreview.csv')
 MAX_CANDIDATES_TO_LLM = 10
 
 

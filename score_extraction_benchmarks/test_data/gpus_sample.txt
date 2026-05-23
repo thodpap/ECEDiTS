@@ -1,0 +1,25 @@
+RTX 4090
+7900xtx
+rtx 4080
+radeon rx 7900 xt
+rtx 4070 ti
+AMD RX 7800 XT
+3090 ti
+6950 xt
+3090
+rx 6900 xt
+rtx 3080 ti
+6800 xt
+rtx 3080
+AMD RX 6800
+rtx 3070 ti
+rx 6750 xt
+3070
+rx 6700 xt
+RTX 3060Ti
+6650 xt
+Nvidia 3060
+AMD RX 6600 XT
+rtx 2080 ti
+5700 xt
+2080 super

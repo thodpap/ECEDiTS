@@ -131,8 +131,13 @@ def get_workers():
             workers.append({
                 "url": w_host,
                 "status": w_resp.get("status", "unknown"),
-                "model": w_resp.get("cpu_model", "unknown"),
-                "location": w_resp.get("location", "unknown")
+                "model": w_resp.get("model") or w_resp.get("gpu_model") or w_resp.get("cpu_model") or "unknown",
+                "cpu_model": w_resp.get("cpu_model"),
+                "gpu_model": w_resp.get("gpu_model"),
+                "location": w_resp.get("location", "unknown"),
+                "total_cores": w_resp.get("total_cores"),
+                "total_memory_mb": w_resp.get("total_memory_mb"),
+                "gpu_total_memory_mb": w_resp.get("gpu_total_memory_mb")
             })
         except Exception as e:
             workers.append({

@@ -17,10 +17,22 @@ BASE_DIR = Path(__file__).resolve().parent
 
 def _resolve_bench_config():
     cluster_type = os.getenv("CLUSTER_TYPE", "cpu").lower()
+    
+    # Try local directory first (works in Docker or when running from cluster folder)
+    local_bench_dir = BASE_DIR / "benchmarks_source"
+    
     if cluster_type == "gpu":
         # GPU Config
-        primary = BASE_DIR / "benchmarks_source" / "nanoreview"
-        bench_dir = primary if primary.exists() else (BASE_DIR / "score_extraction_study" / "benchmarks_source" / "nanoreview")
+        if (local_bench_dir / "nanoreview").exists():
+            bench_dir = local_bench_dir / "nanoreview"
+        else:
+            try:
+                # Fallback to project root if running from source (host machine)
+                bench_dir = BASE_DIR.parents[3] / "score_extraction_benchmarks" / "benchmarks_source" / "nanoreview"
+            except IndexError:
+                # Emergency fallback for restricted environments
+                bench_dir = Path("/app/benchmarks_source/nanoreview")
+                
         terminal_script = BASE_DIR / "implementation" / "gpu_terminal_nanoreview.py"
         csv_files = [bench_dir / "desktop_gpu_nanoreview.csv", bench_dir / "laptop_gpu_nanoreview.csv"]
         html_files = [bench_dir / "desktop_gpu_nanoreview.html", bench_dir / "laptop_gpu_nanoreview.html"]
@@ -28,7 +40,16 @@ def _resolve_bench_config():
         return "gpu", terminal_script, csv_files, html_files, extractor_script, bench_dir
     else:
         # CPU Config
-        bench_dir = BASE_DIR / "benchmarks_source" / "passmark"
+        if (local_bench_dir / "passmark").exists():
+            bench_dir = local_bench_dir / "passmark"
+        else:
+            try:
+                # Fallback to project root if running from source (host machine)
+                bench_dir = BASE_DIR.parents[3] / "score_extraction_benchmarks" / "benchmarks_source" / "passmark"
+            except IndexError:
+                # Emergency fallback for restricted environments
+                bench_dir = Path("/app/benchmarks_source/passmark")
+                
         terminal_script = BASE_DIR / "implementation" / "cpu_terminal_passmark.py"
         csv_files = [bench_dir / "cpu_benchmark_list.csv"]
         html_files = [bench_dir / "cpu_list.html"]

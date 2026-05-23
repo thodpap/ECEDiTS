@@ -85,6 +85,16 @@ app.get('/api/auctions', async (req, res) => {
   }
 });
 
+// 2.5 Real Logs Data (Proxy from GO)
+app.get('/api/logs', async (req, res) => {
+  try {
+    const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/logs`);
+    res.json(response.data);
+  } catch (error) {
+    res.json([]);
+  }
+});
+
 // 3. Real Bids for a Workload (Proxy from GO)
 app.get('/api/bids/:workload_id', async (req, res) => {
   try {

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from "@/config";
 import { Auction, OrchestratorLog } from '../types';
 import { Terminal, MessageSquare, History, PlayCircle, Cpu, Zap, Activity, ShieldCheck, ChevronRight, X } from 'lucide-react';
 
@@ -26,7 +27,7 @@ const AuctionView: React.FC = () => {
     const workloadId = `demo-${Math.floor(Math.random() * 10000)}`;
 
     try {
-      await axios.get(`http://localhost:4000/api/start-auction`, {
+      await axios.get(`${API_BASE_URL}/api/start-auction`, {
         params: {
           workload_id: workloadId,
           cpu_name: form.model,
@@ -47,8 +48,8 @@ const AuctionView: React.FC = () => {
   const fetchData = async () => {
     try {
       const [auctionRes, logRes] = await Promise.all([
-        axios.get('http://localhost:4000/api/auctions'),
-        axios.get('http://localhost:4000/api/logs')
+        axios.get(`${API_BASE_URL}/api/auctions`),
+        axios.get(`${API_BASE_URL}/api/logs`)
       ]);
       setAuctions(auctionRes.data);
       setLogs(logRes.data.reverse()); // Show newest at bottom for terminal feel
@@ -61,7 +62,7 @@ const AuctionView: React.FC = () => {
 
   const fetchBids = async (id: string) => {
     try {
-      const res = await axios.get(`http://localhost:4000/api/bids/${id}`);
+      const res = await axios.get(`${API_BASE_URL}/api/bids/${id}`);
       setBids(res.data);
       setSelectedAuction(id);
     } catch (e) {
@@ -76,7 +77,7 @@ const AuctionView: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [logs]);
 
   return (

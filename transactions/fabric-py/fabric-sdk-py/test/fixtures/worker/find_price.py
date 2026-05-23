@@ -19,8 +19,7 @@ def _resolve_bench_config():
     cluster_type = os.getenv("CLUSTER_TYPE", "cpu").lower()
     if cluster_type == "gpu":
         # GPU Config
-        primary = BASE_DIR / "benchmarks_source" / "nanoreview"
-        bench_dir = primary if primary.exists() else (BASE_DIR / "score_extraction_study" / "benchmarks_source" / "nanoreview")
+        bench_dir = BASE_DIR.parents[5] / "score_extraction_benchmarks" / "benchmarks_source" / "nanoreview"
         terminal_script = BASE_DIR / "implementation" / "gpu_terminal_nanoreview.py"
         csv_files = [bench_dir / "desktop_gpu_nanoreview.csv", bench_dir / "laptop_gpu_nanoreview.csv"]
         html_files = [bench_dir / "desktop_gpu_nanoreview.html", bench_dir / "laptop_gpu_nanoreview.html"]
@@ -28,7 +27,7 @@ def _resolve_bench_config():
         return "gpu", terminal_script, csv_files, html_files, extractor_script, bench_dir
     else:
         # CPU Config
-        bench_dir = BASE_DIR / "benchmarks_source" / "passmark"
+        bench_dir = BASE_DIR.parents[5] / "score_extraction_benchmarks" / "benchmarks_source" / "passmark"
         terminal_script = BASE_DIR / "implementation" / "cpu_terminal_passmark.py"
         csv_files = [bench_dir / "cpu_benchmark_list.csv"]
         html_files = [bench_dir / "cpu_list.html"]

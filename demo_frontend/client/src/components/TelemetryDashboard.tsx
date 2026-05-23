@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from "@/config";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Cpu, Zap, Activity, Monitor, MapPin, Database, Thermometer, BarChart3 } from 'lucide-react';
 
@@ -11,7 +12,7 @@ const TelemetryDashboard: React.FC = () => {
   useEffect(() => {
     const fetchTelemetry = async () => {
       try {
-        const res = await axios.get('http://localhost:4000/api/telemetry');
+        const res = await axios.get(`${API_BASE_URL}/api/telemetry`);
         setData(res.data);
       } catch (e) {
         console.error('Failed to fetch telemetry', e);

@@ -8,7 +8,7 @@ import os
 
 # Set paths relative to this script in llm_model_finder/gpu/
 SCRIPT_DIR = Path(__file__).resolve().parent
-DATA_DIR = SCRIPT_DIR / "../../score_extraction_study/benchmarks_source/nanoreview"
+DATA_DIR = SCRIPT_DIR / "../../score_extraction_benchmarks/benchmarks_source/nanoreview"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 SOURCE_PAGES = {

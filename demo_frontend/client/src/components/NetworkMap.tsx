@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from "@/config";
 import { Zap, Cpu, Server, Globe, MousePointer2, ZoomIn, ZoomOut, Maximize, Activity } from 'lucide-react';
 
 const NetworkMap: React.FC = () => {
@@ -19,15 +20,15 @@ const NetworkMap: React.FC = () => {
     const fetchData = async () => {
       try {
         const [clusterRes, auctionRes] = await Promise.all([
-          axios.get('http://localhost:4000/api/clusters').catch(() => ({ data: [] })),
-          axios.get('http://localhost:4000/api/auctions').catch(() => ({ data: [] }))
+          axios.get(`${API_BASE_URL}/api/clusters`).catch(() => ({ data: [] })),
+          axios.get(`${API_BASE_URL}/api/auctions`).catch(() => ({ data: [] }))
         ]);
         setClusters(clusterRes.data);
         setAuctions(auctionRes.data);
         
         clusterRes.data.forEach(async (cluster: any) => {
           try {
-            const wRes = await axios.get(`http://localhost:4000/api/clusters/${cluster.cluster_id}/workers`);
+            const wRes = await axios.get(`${API_BASE_URL}/api/clusters/${cluster.cluster_id}/workers`);
             setRealWorkers(prev => ({ ...prev, [cluster.cluster_id]: wRes.data }));
           } catch (e) {
             console.error(`Failed to fetch workers for ${cluster.cluster_id}`, e);
@@ -113,9 +114,17 @@ const NetworkMap: React.FC = () => {
     workers.forEach((worker, wIdx) => {
       const workerId = `worker-${cluster.cluster_id}-${wIdx}`;
       if (nodePositions[workerId]) {
+        // Determine the best label for the worker
+        let displayLabel = worker.model;
+        if (cluster.cluster_type === 'gpu' && worker.gpu_model && worker.gpu_model !== 'Unknown-GPU') {
+          displayLabel = worker.gpu_model;
+        } else if (worker.cpu_model && worker.cpu_model !== 'Unknown-CPU') {
+          displayLabel = worker.cpu_model;
+        }
+
         computedNodes.push({
           id: workerId,
-          label: worker.model,
+          label: displayLabel || 'Unknown Node',
           x: nodePositions[workerId].x,
           y: nodePositions[workerId].y,
           type: 'worker',

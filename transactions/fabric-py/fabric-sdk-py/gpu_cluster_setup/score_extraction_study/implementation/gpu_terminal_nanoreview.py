@@ -7,8 +7,8 @@ from ollama import chat
 from ollama import ChatResponse
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-DESKTOP_GPU_CSV_PATH = os.path.join(SCRIPT_DIR, '../benchmarks_source/nanoreview/desktop_gpu_nanoreview.csv')
-LAPTOP_GPU_CSV_PATH = os.path.join(SCRIPT_DIR, '../benchmarks_source/nanoreview/laptop_gpu_nanoreview.csv')
+DESKTOP_GPU_CSV_PATH = os.path.join(SCRIPT_DIR, '../../../../../../score_extraction_benchmarks/benchmarks_source/nanoreview/desktop_gpu_nanoreview.csv')
+LAPTOP_GPU_CSV_PATH = os.path.join(SCRIPT_DIR, '../../../../../../score_extraction_benchmarks/benchmarks_source/nanoreview/laptop_gpu_nanoreview.csv')
 MAX_CANDIDATES_TO_LLM = 10
 
 
@@ -78,50 +78,32 @@ def _strip_code_fences(text):
 
 
 def normalize_gpu_name_with_llm(user_input):
-	"""
-	Ask LLM to normalize GPU name to canonical form for filtering.
-	
-	Role: You are a GPU name normalization expert. Your job is to take informal,
-	incomplete, or misspelled GPU names and convert them into a standardized canonical
-	form that matches how GPUs are officially named in benchmark databases.
-	"""
-	prompt = f"""
-Input: {user_input}
-
-Goal: Output a standardized GPU name that can be searched in benchmark databases.
-
-Output Rules:
-- Output ONLY the canonical GPU name in plain text format.
-- NO markdown, code fences, or extra quotes.
-- Keep ONLY the most identifying model/series parts.
-- You must not change the numbers of the model i typed even though you may not know it.
-- Use official naming conventions:
-  * NVIDIA: format like "rtx 4090", "gtx 1080ti", "a100 pcie"
-  * AMD: format like "radeon rx 7900 xtx", "radeon 6800 xt"
-  * Intel: format like "arc a770"
-  * Mobile: "rtx 3060 mobile", "radeon 6800m"
-- PRESERVE any generation/series indicators (4090, 3080, 7900, etc. are essential)
-- REMOVE generic/unnecessary words: "graphics", "card", "gpu", "nvidia", "amd", "intel", "benchmark", "desktop", "laptop"
-  * Exception: Keep model identifiers like "mobile", "pcie", "xtx", "ti"
-- If input is incomplete, reconstruct what you can from information given
-- PRIORITIZE numbers and model names - they are key identifiers
+    model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+    system_content = """You are a strict GPU model name extractor.
+Your ONLY job is to extract the core model identifier from the user input.
+1. DO NOT change generation numbers (e.g., '4070' must stay '4070').
+2. DO NOT substitute brands (e.g., do not turn '7900' into '4090').
+3. Output ONLY the model ID.
 
 Examples:
-- "nvidia graphics card 4090" -> "rtx 4090"
-- "amd graphics 6000 series" -> "radeon rx 6800"
-- "intel arc" -> "arc a770"
+- Input: 'nvidia rtx 4090 card' -> Output: '4090'
+- Input: '7900xtx' -> Output: '7900xtx'
+- Input: 'laptop 3060 mobile' -> Output: '3060 mobile'
 """
-	response: ChatResponse = chat(
-		model='ministral-3:3b',
-		messages=[
-			{'role': 'system','content': "You are an expert in gpu names of different brands.You need to take note of what user tries to type and make it formal and sort. Take note that the name he gives might represent a model you may not know yet. You are not allowed to change any numbers that user types as we assume he knows at least the numbers typed."},
-			{'role': 'user','content': prompt}
-		]
-	)
-	print(response.message.content)
-	return _strip_code_fences(response.message.content)
-
-
+    prompt = f"Input: '{user_input}'\nOutput:"
+    try:
+        response = chat(
+            model=model_name,
+            messages=[
+                {'role': 'system', 'content': system_content},
+                {'role': 'user', 'content': prompt}
+            ]
+        )
+        result = _strip_code_fences(response.message.content.strip())
+        result = result.split('\n')[0].replace('Output:', '').strip()
+        return result
+    except Exception as e:
+        return user_input
 def _score_gpu_match(query_text, query_tokens, gpu_name):
 	"""
 	Score how well a GPU name matches the normalized query.
@@ -271,15 +253,8 @@ def convert_filtered_to_csv(filtered_gpus):
 
 
 def query_ollama_for_score(gpu_name, normalized_query, filtered_csv):
-	"""
-	Query LLM to find the best matching GPU and its score from filtered results.
-	
-	Role: You are a GPU benchmark matcher. Given filtered GPU candidates and a user's
-	GPU name query, you must intelligently identify which GPU the user meant and retrieve
-	its benchmark scores, even if the exact model isn't present.
-	"""
-	prompt = f"""
-
+    model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+    prompt = f"""
 Context:
 - User asked for: '{gpu_name}'
 - Normalized search key: '{normalized_query}'
@@ -287,37 +262,54 @@ Context:
 {filtered_csv}
 
 Your task:
-1. Find the GPU in the list that best matches what the user was asking for
-2. Return ONLY valid data from the benchmark list (do not make up scores)
-3. If exact match exists, use it
-4. If exact match doesn't exist:
-   - Pick the closest GPU by generation and name similarity
-   - Example: User asks for "rtx 4070" but you only have "rtx 4060ti" and "rtx 4080" → pick the closer one
-   - Example: User asks for "amd 6800" but you have "6800 xt" and "6800 non-xt" → either is acceptable
-5. If multiple similar options exist, prefer:
-   - closest name , if there are multiple choices assume the gpu wanted is the worse one and dont assume higher gpus 
-   - Same generation 
-   - Closer performance tier
-   - Same form factor (mobile vs desktop)
-6. Only use score of -1 if you cannot reasonably match the user's request to ANY GPU in the list
+1. Find the GPU in the list that best matches what the user was asking for.
+2. CRITICAL: Return ONLY the exact 'geekbench_opencl' score from the list. Do not invent scores.
+3. If exact match exists, use it.
+4. If multiple similar options exist, prefer the closest name similarity.
 
-Output format (ONLY valid JSON, no markdown, no explanation):
+Return ONLY valid JSON:
+{{\"comment\": \"<brief explanation>\", \"score\": <geekbench_opencl score from list>, \"name\": \"<picked name from list>\"}}
 """
-	prompt += """{comment: (brief explanation of why you selected this GPU - max 1 sentence),
-				  score: (geekbench_opencl score from benchmark list)}"""
-	try:
-		response: ChatResponse = chat(
-			model='ministral-3:3b',
-			messages=[
-				{'role': 'system','content': "You are a GPU benchmark database matcher expert. You need to read the provided list from the user and find the score for the gpu of the user. Take note that if in the list the exact gpu is not found, you need to think and choose the next most relative gpu first in generation and later on in performance."},
-				{'role': 'user','content': prompt}
-			]
-		)
-		return response.message.content
-	except Exception as e:
-		return f"Error querying LLM: {e}"
+    try:
+        response = chat(
+            model=model_name,
+            messages=[
+                {'role': 'system','content': "You are a GPU benchmark database matcher expert. Your job is to find the correct score for the gpu from the provided list."},
+                {'role': 'user','content': prompt}
+            ]
+        )
+        result = _strip_code_fences(response.message.content.strip())
+        
+        parsed = {}
+        try:
+            parsed = json.loads(result)
+        except:
+            match = re.search(r'-?\d+', result)
+            if match:
+                return json.dumps({'comment': 'extracted from text', 'score': int(match.group())})
 
+        if parsed and 'name' in parsed:
+            picked_name = str(parsed['name']).strip().lower()
+            lines = filtered_csv.strip().split('\n')
+            if len(lines) > 1:
+                for line in lines[1:]:
+                    parts = line.split(',')
+                    if len(parts) >= 2:
+                        cand_name = parts[0].strip()
+                        cand_score = parts[1].strip()
+                        if picked_name == cand_name.lower() or cand_name.lower() in picked_name:
+                            return json.dumps({
+                                'comment': parsed.get('comment', 'matched and validated'),
+                                'score': int(float(cand_score.replace(',', ''))),
+                                'name': cand_name
+                            })
+        
+        if 'score' in parsed:
+             return json.dumps(parsed)
 
+        return json.dumps({'comment': 'failed to validate', 'score': -1})
+    except Exception as e:
+        return json.dumps({'comment': f'Error: {e}', 'score': -1})
 def main():
 	"""Single-run minimal CLI."""
 	try:

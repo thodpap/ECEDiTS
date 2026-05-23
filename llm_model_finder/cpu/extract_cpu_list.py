@@ -7,7 +7,7 @@ import requests
 
 # Set paths relative to this script in llm_model_finder/cpu/
 SCRIPT_DIR = Path(__file__).resolve().parent
-DATA_DIR = SCRIPT_DIR / "../../score_extraction_study/benchmarks_source/passmark"
+DATA_DIR = SCRIPT_DIR / "../../score_extraction_benchmarks/benchmarks_source/passmark"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 HTML_FILE = DATA_DIR / "cpu_list.html"

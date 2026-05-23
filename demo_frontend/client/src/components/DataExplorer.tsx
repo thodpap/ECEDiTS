@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from "@/config";
 import { Database, Search, RefreshCw, BarChart3, ListChecks, Activity, ShieldCheck } from 'lucide-react';
 
 const DataExplorer: React.FC = () => {
@@ -37,7 +38,7 @@ const DataExplorer: React.FC = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const res = await axios.get(`http://localhost:4000/api/explorer/${activeSource}/${activeTable}`);
+      const res = await axios.get(`${API_BASE_URL}/api/explorer/${activeSource}/${activeTable}`);
       setData(res.data);
     } catch (e) {
       console.error('Failed to fetch explorer content', e);

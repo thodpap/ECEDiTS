@@ -2,12 +2,13 @@ import csv
 import sys
 import re
 import json
+import os
 from difflib import SequenceMatcher
 from ollama import chat
 from ollama import ChatResponse
 
-# Path to the CPU list CSV
-CPU_CSV_PATH = '../benchmarks_source/passmark/cpu_benchmark_list.csv'
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+CPU_CSV_PATH = os.path.join(SCRIPT_DIR, '../../../../../../score_extraction_benchmarks/benchmarks_source/passmark/cpu_benchmark_list.csv')
 MAX_CANDIDATES_TO_LLM = 10
 
 def load_cpu_list(csv_path):
@@ -39,24 +40,34 @@ def _strip_code_fences(text):
 
 
 def normalize_cpu_name_with_llm(user_input):
-    """
-    Ask LLM to normalize CPU name to canonical form for filtering.
-    Minimal prompt for weak models.
-    """
-    prompt = f"Convert this to a CPU model name and not alter the numbers as you must assume the user typed it correct (no explanation, just the model): {user_input}"
+    model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+    system_content = """You are a strict CPU model name extractor. 
+Your ONLY job is to extract the core model identifier from the user input.
+1. DO NOT change numbers (e.g., if user says '13700', do not change to '13900').
+2. DO NOT add brands like 'Intel', 'AMD', or 'Ryzen' if they are not in the input.
+3. Output ONLY the core model ID.
+
+Examples:
+- Input: 'i7 13700k' -> Output: '13700k'
+- Input: 'ryzen 5 3600' -> Output: '3600'
+- Input: 'my cpu is a 12900k intel' -> Output: '12900k'
+"""
+    prompt = f"Input: '{user_input}'\nOutput:"
     try:
-        response: ChatResponse = chat(
-            model='ministral-3:3b',
+        print(f"🤖 [Ollama] Normalizing CPU name using {model_name}...", file=sys.stderr)
+        response = chat(
+            model=model_name,
             messages=[
-                {'role': 'system', 'content': "You are a Cpu name specialist and your role is to normalize the user's input and fix any error they may have(keep numbers the same as it might be a model you may not be informed yet)."},
+                {'role': 'system', 'content': system_content},
                 {'role': 'user', 'content': prompt}]
         )
         result = _strip_code_fences(response.message.content.strip())
+        result = result.split('\n')[0].replace('Output:', '').strip()
+        print(f"✅ [Ollama] Normalized to: {result}", file=sys.stderr)
         return result if result else user_input
-    except Exception:
+    except Exception as e:
+        print(f"⚠️ [Ollama] Normalization failed: {e}", file=sys.stderr)
         return user_input
-
-
 def _score_cpu_match(query_text, query_tokens, cpu_name):
     """
     Score how well a CPU name matches the normalized query.
@@ -203,57 +214,73 @@ def convert_filtered_to_csv(filtered_cpus):
     return csv_content
 
 def query_ollama_for_score(cpu_name, normalized_query, filtered_csv, top_fallback_cpu):
-    """
-    Query LLM to find the best matching CPU and its score from filtered results.
-    If LLM fails, fallback to top filtered candidate.
-    """
+    model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
     prompt = f"""
-Find the benchmark score for the exact CPU or the closest one for: '{cpu_name}'.Please pick the closest one to the name that the user typed. Dont make logical jumps, and pick the closest model name. Please choose according to name similarity.
-Use ONLY the list below. Return ONLY valid JSON with a single score:
-{{"comment":"<short reason>","score":<CPU Mark number>}}
+Pick the best match for: '{cpu_name}' from the candidates list below.
+CRITICAL: You MUST select the 'CPU Mark' score exactly as it appears in the list.
+Do not invent or estimate scores.
+If multiple similar names exist, pick the one that matches the user's input most closely.
+
+Return ONLY valid JSON:
+{{\"comment\":\"<why you picked this>\",\"score\":<exact CPU Mark from list>, \"name\": \"<picked name from list>\"}}
 
 Candidates:
 {filtered_csv}
 """
     try:
-        response: ChatResponse = chat(
-            model='ministral-3:3b',
+        print(f"🤖 [Ollama] Querying score for {cpu_name} using {model_name}...", file=sys.stderr)
+        response = chat(
+            model=model_name,
             messages=[
-                {'role': 'system', 'content':"You are a CPU benchmark specialist and your job is to help user with finding their's cpu score from the provided list"},
+                {'role': 'system', 'content':"You are a hardware benchmark database matcher. Your job is to return the correct score from the provided candidate list."},
                 {'role': 'user', 'content': prompt}]
         )
         result = _strip_code_fences(response.message.content.strip())
         
-        # Try to parse JSON
+        # Parse JSON
+        parsed = {}
         try:
             parsed = json.loads(result)
-            if isinstance(parsed, dict) and 'score' in parsed:
-                return json.dumps({
-                    'comment': parsed.get('comment', 'matched by LLM'),
-                    'score': parsed['score']
-                })
         except (json.JSONDecodeError, ValueError):
-            pass
+            match = re.search(r'-?\d+', result)
+            if match:
+                return json.dumps({'comment': 'extracted from text', 'score': int(match.group())})
+
+        if parsed and 'name' in parsed:
+            picked_name = str(parsed['name']).strip().lower()
+            lines = filtered_csv.strip().split('\n')
+            if len(lines) > 1:
+                for line in lines[1:]:
+                    parts = line.split(',')
+                    if len(parts) >= 2:
+                        cand_name = parts[0].strip()
+                        cand_score = parts[1].strip()
+                        if picked_name == cand_name.lower() or cand_name.lower() in picked_name:
+                            return json.dumps({
+                                'comment': parsed.get('comment', 'matched and validated'),
+                                'score': int(float(cand_score.replace(',', ''))),
+                                'name': cand_name
+                            })
         
-        # Fallback: extract any number from response
-        match = re.search(r'-?\d+', result)
-        if match:
-            return json.dumps({
-                'comment': 'score extracted from llm response',
-                'score': int(match.group())
-            })
-    except Exception:
-        pass
+        if 'score' in parsed:
+             return json.dumps(parsed)
+
+    except Exception as e:
+        print(f"⚠️ [Ollama] Query failed: {e}", file=sys.stderr)
     
-    # Ultimate fallback: use top filtered candidate
     if top_fallback_cpu:
-        return json.dumps({
-            'comment': 'fallback to top candidate',
-            'score': int(top_fallback_cpu['CPU Mark']) if top_fallback_cpu['CPU Mark'].isdigit() else -1
-        })
+        try:
+            score_str = str(top_fallback_cpu['CPU Mark']).replace(',', '')
+            score_val = int(float(score_str))
+            return json.dumps({
+                'comment': 'fallback to top candidate',
+                'score': score_val,
+                'name': top_fallback_cpu['CPU Name']
+            })
+        except:
+            pass
     
     return json.dumps({'comment': 'no match found', 'score': -1})
-
 def main():
     """Single-run minimal CLI."""
     try:
