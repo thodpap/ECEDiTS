@@ -30,13 +30,19 @@ Outputs are stored in `results/raw/` and consolidated into `all_benchmarks.csv`.
 | :--- | :--- |
 | `benchmark_name` | Name of the benchmark (e.g., matrix_mul, gpu_fft). |
 | `time_taken_s` | Total execution time in seconds. |
-| `average_watts` | Mean power draw during the benchmark execution. |
+| `average_watts` | Mean power draw (Filtered to the target component). |
 | `peak_ram_mb` | The maximum memory used by the process (RSS). |
 | `average_cpu_temp`| Average CPU temperature during the run. |
 | `average_gpu_temp`| Average GPU temperature during the run. |
-| `watts_history` | Semicolon-delimited list of all power samples. |
+| `watts_history` | Semicolon-delimited list of filtered power samples. |
 | `cpu_temp_history`| Semicolon-delimited list of CPU thermal samples. |
 | `gpu_temp_history`| Semicolon-delimited list of GPU thermal samples. |
+| `average_raw_cpu_watts`| Mean unfiltered CPU power draw. |
+| `average_raw_gpu_watts`| Mean unfiltered GPU power draw. |
+| `average_system_watts`| Mean total system power (Available only on battery). |
+| `raw_cpu_history` | Semicolon-delimited unfiltered CPU power samples. |
+| `raw_gpu_history` | Semicolon-delimited unfiltered GPU power samples. |
+| `system_watts_history`| Semicolon-delimited total system power samples. |
 
 > **Note**: History columns are designed for ECEDiTS time-series analysis and model training.
 

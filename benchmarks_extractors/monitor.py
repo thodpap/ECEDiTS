@@ -90,17 +90,14 @@ class PowerMonitor:
         return info
 
     def _get_power_linux(self):
-        power_data = {"cpu_watts": 0.0, "gpu_watts": 0.0, "other_watts": 0.0}
+        power_data = {"cpu_watts": 0.0, "gpu_watts": 0.0}
         
         # Try Intel RAPL
-        rapl_path = "/sys/class/powercap/intel-rapl:0/energy_uj"
-        if os.path.exists(rapl_path):
+        if self.cpu_power_path:
             try:
-                with open(rapl_path, "r") as f:
-                    energy_start = int(f.read())
-                time.sleep(1) # Sample for 1 second for precision if needed, but we interval 10s
-                # For a 10s interval, we'll just take the delta between intervals
-                return energy_start # We'll handle delta in the loop
+                # We'll just return the raw energy here, delta is handled in the loop
+                with open(self.cpu_power_path, "r") as f:
+                    power_data["cpu_watts"] = float(f.read())
             except Exception:
                 pass
         
@@ -113,22 +110,52 @@ class PowerMonitor:
             
         return power_data
 
+    def _get_system_power_linux(self):
+        """Attempts to read total system power via battery discharge rate (laptop only)."""
+        try:
+            import glob
+            for battery in glob.glob("/sys/class/power_supply/BAT*"):
+                status_path = os.path.join(battery, "status")
+                if os.path.exists(status_path):
+                    with open(status_path, "r") as f:
+                        if f.read().strip() != "Discharging":
+                            continue
+                
+                # Try power_now (microwatts)
+                power_path = os.path.join(battery, "power_now")
+                if os.path.exists(power_path):
+                    with open(power_path, "r") as f:
+                        return float(f.read()) / 1000000.0
+                
+                # Fallback to voltage_now * current_now
+                voltage_path = os.path.join(battery, "voltage_now")
+                current_path = os.path.join(battery, "current_now")
+                if os.path.exists(voltage_path) and os.path.exists(current_path):
+                    with open(voltage_path, "r") as fv, open(current_path, "r") as fc:
+                        v = float(fv.read())
+                        c = float(fc.read())
+                        return (v * c) / 1e12 # microvolts * microamps -> watts
+        except Exception:
+            pass
+        return 0.0
+
     def _get_power_macos(self):
-        # powermetrics requires sudo. We'll try to run it and parse.
-        # This is a bit complex as it returns a lot of info.
+        # powermetrics requires sudo.
         try:
             cmd = ["sudo", "powermetrics", "-i", "1000", "-n", "1", "--samplers", "cpu_power,gpu_power"]
             output = subprocess.check_output(cmd).decode()
             
-            res = {"cpu_watts": 0.0, "gpu_watts": 0.0}
+            res = {"cpu_watts": 0.0, "gpu_watts": 0.0, "system_watts": 0.0}
             for line in output.split("\n"):
                 if "CPU Power:" in line:
                     res["cpu_watts"] = float(line.split(":")[1].strip().replace("mW", "")) / 1000.0
                 if "GPU Power:" in line:
                     res["gpu_watts"] = float(line.split(":")[1].strip().replace("mW", "")) / 1000.0
+                if "Combined Power (CPU+GPU+Others):" in line:
+                    res["system_watts"] = float(line.split(":")[1].strip().replace("mW", "")) / 1000.0
             return res
         except Exception:
-            return {"cpu_watts": 0.0, "gpu_watts": 0.0}
+            return {"cpu_watts": 0.0, "gpu_watts": 0.0, "system_watts": 0.0}
 
     def _get_cpu_temp(self):
         try:
@@ -159,10 +186,14 @@ class PowerMonitor:
         process = psutil.Process(os.getpid())
         
         while self.running:
+            current_time = time.time()
             sample = {
-                "timestamp": time.time() - self.start_time, 
+                "timestamp": current_time - self.start_time, 
                 "cpu_watts": 0.0, 
                 "gpu_watts": 0.0,
+                "raw_cpu_watts": 0.0,
+                "raw_gpu_watts": 0.0,
+                "system_watts": 0.0,
                 "cpu_temp": self._get_cpu_temp(),
                 "gpu_temp": self._get_gpu_temp()
             }
@@ -177,37 +208,51 @@ class PowerMonitor:
 
             if self.os_type == "Linux":
                 # CPU Power via RAPL or amd_energy
-                if self.cpu_power_path and (self.target == "cpu" or self.target == "all"):
+                if self.cpu_power_path:
                     try:
                         with open(self.cpu_power_path, "r") as f:
                             current_energy = int(f.read())
-                        current_time = time.time()
                         if last_rapl_energy is not None:
                             # Watts = Joules / Seconds
                             joules = (current_energy - last_rapl_energy) / 1000000.0
                             seconds = current_time - last_rapl_time
-                            # Sanity check for div by zero and crazy values
                             if seconds > 0:
-                                sample["cpu_watts"] = joules / seconds
+                                val = joules / seconds
+                                sample["raw_cpu_watts"] = val
+                                # Apply legacy filtering logic
+                                if self.target == "cpu" or self.target == "all":
+                                    sample["cpu_watts"] = val
                         last_rapl_energy = current_energy
                         last_rapl_time = current_time
                     except Exception as e:
                         if not hasattr(self, "_cpu_warned"):
-                            print(f"[Monitor] Warning: Could not read CPU power ({e}). Try running 'fix_permissions.sh'.")
+                            print(f"[Monitor] Warning: Could not read CPU power ({e}).")
                             self._cpu_warned = True
                 
                 # NVIDIA GPU
-                if self.target == "gpu" or self.target == "all":
-                    try:
-                        gpu_pwr = subprocess.check_output(["nvidia-smi", "--query-gpu=power.draw", "--format=csv,noheader,nounits"]).decode().strip()
-                        sample["gpu_watts"] = float(gpu_pwr)
-                    except Exception:
-                        pass
+                try:
+                    gpu_pwr = subprocess.check_output(["nvidia-smi", "--query-gpu=power.draw", "--format=csv,noheader,nounits"]).decode().strip()
+                    val = float(gpu_pwr)
+                    sample["raw_gpu_watts"] = val
+                    if self.target == "gpu" or self.target == "all":
+                        sample["gpu_watts"] = val
+                except Exception:
+                    pass
+                
+                # System Power (Battery)
+                sample["system_watts"] = self._get_system_power_linux()
                     
             elif self.os_type == "Darwin":
                 pwr = self._get_power_macos()
-                sample["cpu_watts"] = pwr["cpu_watts"] if (self.target == "cpu" or self.target == "all") else 0.0
-                sample["gpu_watts"] = pwr["gpu_watts"] if (self.target == "gpu" or self.target == "all") else 0.0
+                sample["raw_cpu_watts"] = pwr["cpu_watts"]
+                sample["raw_gpu_watts"] = pwr["gpu_watts"]
+                sample["system_watts"] = pwr["system_watts"]
+                
+                # Apply legacy filtering
+                if self.target == "cpu" or self.target == "all":
+                    sample["cpu_watts"] = pwr["cpu_watts"]
+                if self.target == "gpu" or self.target == "all":
+                    sample["gpu_watts"] = pwr["gpu_watts"]
             
             self.results.append(sample)
             time.sleep(self.interval)
@@ -231,6 +276,11 @@ class PowerMonitor:
         avg_cpu_temp = sum(r.get("cpu_temp", 0) for r in self.results) / len(self.results) if self.results else 0
         avg_gpu_temp = sum(r.get("gpu_temp", 0) for r in self.results) / len(self.results) if self.results else 0
         
+        # New Metrics
+        avg_raw_cpu = sum(r.get("raw_cpu_watts", 0) for r in self.results) / len(self.results) if self.results else 0
+        avg_raw_gpu = sum(r.get("raw_gpu_watts", 0) for r in self.results) / len(self.results) if self.results else 0
+        avg_system = sum(r.get("system_watts", 0) for r in self.results) / len(self.results) if self.results else 0
+
         summary = {
             "benchmark_name": self.benchmark_name,
             "hardware": self.hardware_info,
@@ -241,6 +291,9 @@ class PowerMonitor:
             "average_cpu_temp": avg_cpu_temp,
             "average_gpu_temp": avg_gpu_temp,
             "peak_ram_mb": self.peak_ram_mb,
+            "average_raw_cpu_watts": avg_raw_cpu,
+            "average_raw_gpu_watts": avg_raw_gpu,
+            "average_system_watts": avg_system,
             "samples": self.results
         }
         
@@ -276,10 +329,16 @@ class PowerMonitor:
         import csv
         with open(csv_path, mode='w', newline='') as f:
             writer = csv.writer(f)
-            # Write header for this individual run
-            writer.writerow(["benchmark_name", "cpu_model", "gpu_model", "time_taken_s", "average_watts", "average_cpu_temp", "average_gpu_temp", "peak_ram_mb", "watts_history", "cpu_temp_history", "gpu_temp_history"])
+            # Write header with new columns at the end to preserve compatibility
+            writer.writerow([
+                "benchmark_name", "cpu_model", "gpu_model", "time_taken_s", 
+                "average_watts", "average_cpu_temp", "average_gpu_temp", "peak_ram_mb", 
+                "watts_history", "cpu_temp_history", "gpu_temp_history",
+                "average_raw_cpu_watts", "average_raw_gpu_watts", "average_system_watts",
+                "raw_cpu_history", "raw_gpu_history", "system_watts_history"
+            ])
             
-            # watts_history is a semicolon-separated list of total watts per interval sample
+            # Legacy watts_history (filtered)
             watts_history = [round(r["cpu_watts"] + r["gpu_watts"], 2) for r in self.results]
             history_str = ";".join(map(str, watts_history))
             
@@ -288,6 +347,11 @@ class PowerMonitor:
             
             gpu_temp_history = [round(r.get("gpu_temp", 0), 2) for r in self.results]
             gpu_temp_str = ";".join(map(str, gpu_temp_history))
+            
+            # New Raw Histories
+            raw_cpu_hist = ";".join(map(str, [round(r.get("raw_cpu_watts", 0), 2) for r in self.results]))
+            raw_gpu_hist = ";".join(map(str, [round(r.get("raw_gpu_watts", 0), 2) for r in self.results]))
+            system_hist = ";".join(map(str, [round(r.get("system_watts", 0), 2) for r in self.results]))
             
             writer.writerow([
                 self.benchmark_name,
@@ -300,13 +364,22 @@ class PowerMonitor:
                 f"{self.peak_ram_mb:.2f}",
                 history_str,
                 cpu_temp_str,
-                gpu_temp_str
+                gpu_temp_str,
+                # New Fields
+                f"{avg_raw_cpu:.2f}",
+                f"{avg_raw_gpu:.2f}",
+                f"{avg_system:.2f}",
+                raw_cpu_hist,
+                raw_gpu_hist,
+                system_hist
             ])
 
         print(f"\n[Monitor] Benchmark '{self.benchmark_name}' finished.")
         print(f"[Monitor] Total Time: {duration:.2f}s")
-        print(f"[Monitor] Avg CPU Power: {avg_cpu:.2f}W (Temp: {avg_cpu_temp:.1f}°C)")
-        print(f"[Monitor] Avg GPU Power: {avg_gpu:.2f}W (Temp: {avg_gpu_temp:.1f}°C)")
+        print(f"[Monitor] Avg CPU Power: {avg_cpu:.2f}W (Filtered) | Raw: {avg_raw_cpu:.2f}W")
+        print(f"[Monitor] Avg GPU Power: {avg_gpu:.2f}W (Filtered) | Raw: {avg_raw_gpu:.2f}W")
+        if avg_system > 0:
+            print(f"[Monitor] Avg System Power (Battery): {avg_system:.2f}W")
         print(f"[Monitor] Peak RAM Used: {self.peak_ram_mb:.2f} MB")
         print(f"[Monitor] Results saved to: {output_path} and {csv_path}")
         return summary
