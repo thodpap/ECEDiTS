@@ -29,17 +29,19 @@ Outputs are stored in `results/raw/` and consolidated into `all_benchmarks.csv`.
 | Column | Description |
 | :--- | :--- |
 | `benchmark_name` | Name of the benchmark (e.g., matrix_mul, gpu_fft). |
+| `cpu_model` | The specific CPU model name identified. |
+| `gpu_model` | The specific GPU model name identified. |
 | `time_taken_s` | Total execution time in seconds. |
-| `average_watts` | Mean power draw (Filtered to the target component). |
-| `peak_ram_mb` | The maximum memory used by the process (RSS). |
-| `average_cpu_temp`| Average CPU temperature during the run. |
-| `average_gpu_temp`| Average GPU temperature during the run. |
-| `watts_history` | Semicolon-delimited list of filtered power samples. |
+| `average_watts` | Mean power draw (Filtered to the target component: CPU+GPU). |
+| `average_cpu_temp`| Average CPU temperature during the run (°C). |
+| `average_gpu_temp`| Average GPU temperature during the run (°C). |
+| `peak_ram_mb` | The maximum memory used by the process (RSS) in MB. |
+| `watts_history` | Semicolon-delimited list of filtered power samples (CPU+GPU). |
 | `cpu_temp_history`| Semicolon-delimited list of CPU thermal samples. |
 | `gpu_temp_history`| Semicolon-delimited list of GPU thermal samples. |
-| `average_raw_cpu_watts`| Mean unfiltered CPU power draw. |
-| `average_raw_gpu_watts`| Mean unfiltered GPU power draw. |
-| `average_system_watts`| Mean total system power (Available only on battery). |
+| `average_raw_cpu_watts`| Mean unfiltered CPU power draw (RAPL). |
+| `average_raw_gpu_watts`| Mean unfiltered GPU power draw (NVIDIA). |
+| `average_system_watts`| Mean total system power (Battery discharge - Laptops only). |
 | `raw_cpu_history` | Semicolon-delimited unfiltered CPU power samples. |
 | `raw_gpu_history` | Semicolon-delimited unfiltered GPU power samples. |
 | `system_watts_history`| Semicolon-delimited total system power samples. |

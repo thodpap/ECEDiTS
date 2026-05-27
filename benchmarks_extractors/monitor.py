@@ -312,7 +312,9 @@ class PowerMonitor:
         else:
             hardware_folder = safe_cpu
 
-        hardware_dir = os.path.join(results_dir, "raw", hardware_folder)
+        # Determine subfolder based on target (cpu/gpu/all)
+        target_subfolder = "cpu" if self.target == "cpu" else "gpu" if self.target == "gpu" else "other"
+        hardware_dir = os.path.join(results_dir, "raw", hardware_folder, target_subfolder)
         os.makedirs(hardware_dir, exist_ok=True)
 
         # Save JSON result
