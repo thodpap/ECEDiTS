@@ -189,6 +189,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
         self.client_time = None
         self.client_ip = None
         self.client_workload_type = "cpu"
+        self.client_workload_name = None # New
 
         # CsvDb setup is handled globally in csv_db.py
 
@@ -369,7 +370,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             return {
                 cluster.orchestrator_ip 
                 for cluster in self.active_clusters.values() 
-                if cluster.cluster_type.lower() == self.client_workload_type.lower()
+                if cluster.cluster_type.lower() == self.client_workload_type.lower() and getattr(cluster, 'status', 'UP') == 'UP'
             }
 
     def _get_unique_bid_addresses_locked(self) -> set[str]:
@@ -443,14 +444,15 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             for bid in self.bids:
                 bid_resource_type, bid_cpu_model = decode_resource_tagged_model(bid.cpu_model)
                 cursor.execute("""
-                    INSERT INTO bids (workload_id, bidder_ip, price, expected_watts, expected_time, cpu_model, resource_type, location)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                    INSERT INTO bids (workload_id, bidder_ip, price, expected_watts, expected_time, expected_memory, cpu_model, resource_type, location)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """, (
                     self.current_workload_id,
                     bid.server.address,
                     bid.price,
                     bid.expected_watts,
                     bid.expected_time,
+                    bid.expected_memory,
                     bid_cpu_model,
                     bid_resource_type,
                     bid.location
@@ -523,6 +525,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             self.client_cpu = request.cpu_name # Keep the original tagged name for GetClientCpu
             self.client_time = request.time
             self.client_memory = request.memory
+            self.client_workload_name = request.workload_name # New
             self.bids = []
             self.auction_active = True
             self.auction_result = None
@@ -532,7 +535,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             try:
                 conn = self._get_db_connection()
                 cursor = conn.cursor()
-                cursor.execute("INSERT INTO auctions (workload_id, status) VALUES (%s, %s)", (self.current_workload_id, 'active'))
+                cursor.execute("INSERT INTO auctions (workload_id, status, workload_name) VALUES (%s, %s, %s)", (self.current_workload_id, 'active', self.client_workload_name))
                 conn.commit()
                 cursor.close()
                 conn.close()
@@ -711,7 +714,8 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
                 cpu=tagged_model, 
                 time=self.client_time,
                 remaining_seconds=remaining,
-                memory=self.client_memory
+                memory=self.client_memory,
+                workload_name=self.client_workload_name or ""
             )
 
     def receiveBid(self, request, context):

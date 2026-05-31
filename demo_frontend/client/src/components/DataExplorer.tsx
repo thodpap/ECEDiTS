@@ -11,6 +11,7 @@ const DataExplorer: React.FC = () => {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [selectedResult, setSelectedResult] = useState<any | null>(null);
 
   const sources = [
     { id: 'global', label: 'Global Marketplace', icon: <ShieldCheck size={16} /> },
@@ -69,7 +70,117 @@ const DataExplorer: React.FC = () => {
     );
   });
 
+  const renderResultPage = (record: any) => {
+    const timeError = parseFloat(record.time_error_pct || "0");
+    const energyError = parseFloat(record.energy_error_pct || "0");
+    const memoryError = parseFloat(record.memory_error_pct || "0");
+
+    return (
+      <div className="card animate-fade-in" style={{ padding: '2rem', border: '2px solid var(--accent-yellow)', backgroundColor: 'rgba(250, 204, 21, 0.02)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div style={{ padding: '0.75rem', borderRadius: '1rem', backgroundColor: 'var(--accent-yellow)', color: 'var(--bg-primary)' }}>
+                    <BarChart3 size={24} />
+                </div>
+                <div>
+                    <h2 style={{ fontSize: '1.5rem', fontWeight: 800 }}>Workload Benchmark Results</h2>
+                    <p style={{ color: 'var(--text-secondary)' }}>ID: {record.workload_id} | Name: {record.workload_name || 'Unknown'}</p>
+                </div>
+            </div>
+            <button onClick={() => setSelectedResult(null)} className="btn-secondary">Back to Table</button>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+            {/* Time Comparison */}
+            <div className="card" style={{ padding: '1.5rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                    <span style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>EXECUTION TIME</span>
+                    <span style={{ color: timeError > 15 ? 'var(--accent-red)' : 'var(--accent-green)', fontWeight: 800 }}>
+                        {timeError}% ERROR
+                    </span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: '2rem' }}>
+                    <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>PREDICTED</div>
+                        <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)' }}>{record.predicted_time_s}s</div>
+                    </div>
+                    <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>ACTUAL</div>
+                        <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--accent-yellow)' }}>{record.actual_time_s}s</div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Power Comparison */}
+            <div className="card" style={{ padding: '1.5rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                    <span style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>POWER CONSUMPTION</span>
+                    <span style={{ color: energyError > 15 ? 'var(--accent-red)' : 'var(--accent-green)', fontWeight: 800 }}>
+                        {energyError}% ERROR (Wh)
+                    </span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: '2rem' }}>
+                    <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>PRED. AVG</div>
+                        <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)' }}>{record.bid_price ? (parseFloat(record.bid_price) / 10).toFixed(1) : '0'}W</div>
+                    </div>
+                    <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>ACTUAL AVG</div>
+                        <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--accent-green)' }}>{record.actual_avg_watts}W</div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Memory Comparison */}
+            <div className="card" style={{ padding: '1.5rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                    <span style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>MEMORY USAGE (RAM)</span>
+                    <span style={{ color: memoryError > 20 ? 'var(--accent-red)' : 'var(--accent-green)', fontWeight: 800 }}>
+                        {memoryError}% ERROR
+                    </span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: '2rem' }}>
+                    <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>PREDICTED</div>
+                        <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)' }}>{record.predicted_memory_mb}MB</div>
+                    </div>
+                    <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>ACTUAL (PEAK)</div>
+                        <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--accent-blue)' }}>{record.actual_memory_mb}MB</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div className="card" style={{ marginTop: '1.5rem', padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '2rem', flexWrap: 'wrap' }}>
+            <div style={{ flex: 1, minWidth: '200px' }}>
+                <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Winner Cluster</h4>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <ShieldCheck size={16} color="var(--accent-yellow)" />
+                    <span>{record.winner} ({record.winner_location})</span>
+                </div>
+            </div>
+            <div style={{ flex: 1, minWidth: '200px' }}>
+                <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Hardware Used</h4>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <Activity size={16} color="var(--accent-yellow)" />
+                    <span>{record.initiator_cpu}</span>
+                </div>
+            </div>
+            <div style={{ flex: 1, minWidth: '150px' }}>
+                <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Final Cost</h4>
+                <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--accent-green)' }}>
+                    {record.final_price} EC
+                </div>
+            </div>
+        </div>
+      </div>
+    );
+  };
+
   const renderTable = () => {
+    if (selectedResult) return renderResultPage(selectedResult);
+
     if (filteredData.length === 0) {
       return (
         <div style={{ padding: '4rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
@@ -89,6 +200,7 @@ const DataExplorer: React.FC = () => {
               {columns.map(col => (
                 <th key={col}>{col.replace('_', ' ').toUpperCase()}</th>
               ))}
+              {activeTable === 'auctions' && <th>ACTIONS</th>}
             </tr>
           </thead>
           <tbody>
@@ -99,6 +211,23 @@ const DataExplorer: React.FC = () => {
                     const isPrice = col.includes('price') || col.includes('watts');
                     const isId = col.includes('id');
                     
+                    if (col === 'status') {
+                        const statusColor = val === 'executed' ? 'var(--accent-green)' : val === 'active' ? 'var(--accent-yellow)' : 'var(--text-secondary)';
+                        return (
+                            <td key={col}>
+                                <span style={{ 
+                                    padding: '0.25rem 0.625rem', 
+                                    borderRadius: '1rem', 
+                                    fontSize: '0.75rem', 
+                                    fontWeight: 800, 
+                                    backgroundColor: `rgba(${val === 'executed' ? '34, 197, 94' : '234, 179, 8'}, 0.15)`,
+                                    color: statusColor,
+                                    textTransform: 'uppercase'
+                                }}>{val}</span>
+                            </td>
+                        );
+                    }
+
                     return (
                       <td key={col} style={{ 
                         fontFamily: isId || isPrice ? 'monospace' : 'inherit',
@@ -108,6 +237,21 @@ const DataExplorer: React.FC = () => {
                       </td>
                     );
                 })}
+                {activeTable === 'auctions' && (
+                    <td>
+                        {row.status === 'executed' ? (
+                            <button 
+                                onClick={() => setSelectedResult(row)}
+                                className="btn-small"
+                                style={{ backgroundColor: 'var(--accent-yellow)', color: 'black', fontWeight: 800 }}
+                            >
+                                View Results
+                            </button>
+                        ) : (
+                            <span style={{ fontSize: '0.75rem', opacity: 0.5 }}>-</span>
+                        )}
+                    </td>
+                )}
               </tr>
             ))}
           </tbody>

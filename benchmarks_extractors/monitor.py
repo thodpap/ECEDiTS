@@ -9,7 +9,7 @@ import psutil
 from datetime import datetime
 
 class PowerMonitor:
-    def __init__(self, benchmark_name, interval=10):
+    def __init__(self, benchmark_name, interval=1):
         self.benchmark_name = benchmark_name
         # Determine target component from name
         self.target = "cpu" if "cpu" in benchmark_name.lower() else "gpu" if "gpu" in benchmark_name.lower() else "all"
@@ -21,35 +21,52 @@ class PowerMonitor:
         self.hardware_info = self._get_hardware_info()
         self.os_type = platform.system()
         self.peak_ram_mb = 0.0
-        self.cpu_power_path = self._find_cpu_power_path()
+        self.cpu_energy_sources = self._find_cpu_energy_sources()
         
-    def _find_cpu_power_path(self):
-        # 1. Try Intel/Generic RAPL
-        rapl_paths = [
-            "/sys/class/powercap/intel-rapl:0/energy_uj",
-            "/sys/devices/virtual/powercap/intel-rapl/intel-rapl:0/energy_uj",
-            "/sys/class/powercap/amd-rapl:0/energy_uj"
-        ]
-        for p in rapl_paths:
-            if os.path.exists(p):
-                return p
+    def _find_cpu_energy_sources(self):
+        """Finds all distinct RAPL energy sources (Package, DRAM, etc.) without double-counting."""
+        import glob
+        sources = []
+        
+        # RAPL paths
+        rapl_base = "/sys/class/powercap/intel-rapl:*"
+        # Top level domains are intel-rapl:0, intel-rapl:1, etc.
+        for domain_path in glob.glob(rapl_base):
+            # Check if this domain has an energy file
+            energy_file = os.path.join(domain_path, "energy_uj")
+            if os.path.exists(energy_file):
+                # Get domain name
+                with open(os.path.join(domain_path, "name"), "r") as f:
+                    name = f.read().strip()
                 
-        # 2. Try AMD Energy via hwmon
-        try:
-            import glob
-            for d in glob.glob("/sys/class/hwmon/hwmon*"):
-                if os.path.exists(os.path.join(d, "name")):
-                    with open(os.path.join(d, "name"), "r") as f:
-                        name = f.read().strip()
-                        if name == "amd_energy":
-                            # Use package energy if available
-                            energy_file = os.path.join(d, "energy1_input")
-                            if os.path.exists(energy_file):
-                                return energy_file
-        except Exception:
-            pass
-            
-        return None
+                # We want to capture 'package' (which includes cores/uncore) 
+                # and 'dram' (which is often separate or a sibling).
+                # To avoid double counting, we only take top-level intel-rapl:N domains.
+                # However, on some systems, DRAM is a sub-domain.
+                sources.append({"path": energy_file, "name": name, "last_energy": None})
+                
+                # Also check for DRAM sub-domains if they are not included in package
+                # (This varies by BIOS/Kernel, but summing sub-domains usually leads to double counting)
+                # For high-fidelity, we stick to top-level domains.
+        
+        # AMD Energy via hwmon
+        for d in glob.glob("/sys/class/hwmon/hwmon*/name"):
+            try:
+                with open(d, "r") as f:
+                    if f.read().strip() == "amd_energy":
+                        hwmon_dir = os.path.dirname(d)
+                        for energy_file in glob.glob(os.path.join(hwmon_dir, "energy*_input")):
+                            # Try to get label
+                            label_file = energy_file.replace("input", "label")
+                            label = "AMD Energy"
+                            if os.path.exists(label_file):
+                                with open(label_file, "r") as fl:
+                                    label = fl.read().strip()
+                            sources.append({"path": energy_file, "name": label, "last_energy": None})
+            except Exception:
+                pass
+                
+        return sources
 
     def _get_hardware_info(self):
         info = {
@@ -75,12 +92,12 @@ class PowerMonitor:
         try:
             nvidia_info = subprocess.check_output(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"]).decode().strip()
             if nvidia_info:
-                info["gpu"] = nvidia_info
+                # Handle multi-GPU names
+                info["gpu"] = nvidia_info.split('\n')[0]
         except Exception:
             # Apple Silicon GPU or other
             if platform.system() == "Darwin":
                 try:
-                    # Very basic check for Apple Silicon
                     is_apple_silicon = subprocess.check_output(["sysctl", "-n", "hw.optional.arm64"]).decode().strip() == "1"
                     if is_apple_silicon:
                         info["gpu"] = "Apple Integrated GPU"
@@ -90,25 +107,186 @@ class PowerMonitor:
         return info
 
     def _get_power_linux(self):
-        power_data = {"cpu_watts": 0.0, "gpu_watts": 0.0}
+        data = {"cpu_watts": 0.0, "gpu_watts": 0.0}
         
-        # Try Intel RAPL
-        if self.cpu_power_path:
+        # 1. Update CPU Energy
+        total_cpu_joules = 0.0
+        current_time = time.time()
+        
+        for src in self.cpu_energy_sources:
             try:
-                # We'll just return the raw energy here, delta is handled in the loop
-                with open(self.cpu_power_path, "r") as f:
-                    power_data["cpu_watts"] = float(f.read())
+                with open(src["path"], "r") as f:
+                    curr = float(f.read())
+                
+                if src["last_energy"] is not None:
+                    delta_uj = curr - src["last_energy"]
+                    # Handle RAPL counter rollover
+                    if delta_uj < 0: delta_uj = 0
+                    
+                    # Convert to Joules
+                    joules = delta_uj / 1000000.0
+                    # If it's the 1-second interval, Watts = Joules / time_delta
+                    dt = current_time - (self._last_poll_time if hasattr(self, "_last_poll_time") else self.start_time)
+                    if dt > 0:
+                        total_cpu_joules += joules / dt
+                
+                src["last_energy"] = curr
             except Exception:
                 pass
         
-        # Try NVIDIA GPU
+        data["cpu_watts"] = total_cpu_joules
+        self._last_poll_time = current_time
+        
+        # 2. Update GPU Power (Total Board Power)
         try:
             gpu_pwr = subprocess.check_output(["nvidia-smi", "--query-gpu=power.draw", "--format=csv,noheader,nounits"]).decode().strip()
-            power_data["gpu_watts"] = float(gpu_pwr)
+            # Sum up if multiple GPUs, but usually we isolate one
+            data["gpu_watts"] = sum(float(p) for p in gpu_pwr.split('\n'))
         except Exception:
             pass
             
-        return power_data
+        return data
+
+    def _monitor_loop(self):
+        process = psutil.Process(os.getpid())
+        # Initial poll to prime counters
+        if self.os_type == "Linux":
+            self._get_power_linux()
+        
+        while self.running:
+            current_time = time.time()
+            sample = {
+                "timestamp": current_time - self.start_time, 
+                "cpu_watts": 0.0, 
+                "gpu_watts": 0.0,
+                "competitive_watts": 0.0, # Idle power of the non-target component
+                "system_watts": 0.0,
+                "cpu_temp": self._get_cpu_temp(),
+                "gpu_temp": self._get_gpu_temp()
+            }
+            
+            # Track Process Memory in MB
+            current_ram_mb = 0.0
+            try:
+                current_ram_mb = process.memory_info().rss / (1024 * 1024)
+                if current_ram_mb > self.peak_ram_mb:
+                    self.peak_ram_mb = current_ram_mb
+            except Exception:
+                pass
+
+            if self.os_type == "Linux":
+                pwr = self._get_power_linux()
+                
+                sample.update({
+                    "ram_mb": current_ram_mb,
+                    "cpu_watts": pwr["cpu_watts"] if self.target in ["cpu", "all"] else 0.0,
+                    "gpu_watts": pwr["gpu_watts"] if self.target in ["gpu", "all"] else 0.0,
+                    "competitive_watts": pwr["gpu_watts"] if self.target == "cpu" else pwr["cpu_watts"] if self.target == "gpu" else 0.0
+                })
+                
+                # System Power (Battery discharge if laptop)
+                sample["system_watts"] = self._get_system_power_linux()
+                    
+            elif self.os_type == "Darwin":
+                pwr = self._get_power_macos()
+                if self.target == "cpu":
+                    sample["cpu_watts"] = pwr["cpu_watts"]
+                    sample["competitive_watts"] = pwr["gpu_watts"]
+                elif self.target == "gpu":
+                    sample["gpu_watts"] = pwr["gpu_watts"]
+                    sample["competitive_watts"] = pwr["cpu_watts"]
+                else:
+                    sample["cpu_watts"] = pwr["cpu_watts"]
+                    sample["gpu_watts"] = pwr["gpu_watts"]
+                sample["system_watts"] = pwr["system_watts"]
+            
+            self.results.append(sample)
+            time.sleep(self.interval)
+
+    def stop(self):
+        self.running = False
+        self.end_time = time.time()
+        self.thread.join()
+        duration = self.end_time - self.start_time
+        
+        # Valid samples (exclude first one if it's zero from priming)
+        valid_results = self.results[1:] if len(self.results) > 1 else self.results
+        
+        avg_cpu = sum(r["cpu_watts"] for r in valid_results) / len(valid_results) if valid_results else 0
+        avg_gpu = sum(r["gpu_watts"] for r in valid_results) / len(valid_results) if valid_results else 0
+        avg_comp = sum(r["competitive_watts"] for r in valid_results) / len(valid_results) if valid_results else 0
+        avg_cpu_temp = sum(r.get("cpu_temp", 0) for r in valid_results) / len(valid_results) if valid_results else 0
+        avg_gpu_temp = sum(r.get("gpu_temp", 0) for r in valid_results) / len(valid_results) if valid_results else 0
+        avg_system = sum(r.get("system_watts", 0) for r in valid_results) / len(valid_results) if valid_results else 0
+
+        # The "Full System Signature" for this workload
+        # Pure Target + Competitive Idle
+        total_sig_watts = avg_cpu + avg_gpu + avg_comp
+
+        summary = {
+            "benchmark_name": self.benchmark_name,
+            "target": self.target,
+            "hardware": self.hardware_info,
+            "duration_seconds": duration,
+            "pure_target_watts": avg_cpu if self.target == "cpu" else avg_gpu,
+            "competitive_idle_watts": avg_comp,
+            "total_system_signature_watts": total_sig_watts,
+            "average_cpu_temp": avg_cpu_temp,
+            "average_gpu_temp": avg_gpu_temp,
+            "peak_ram_mb": self.peak_ram_mb,
+            "samples": self.results
+        }
+        
+        # Legacy compatibility and file saving
+        results_dir = os.path.join(os.path.dirname(__file__), "results")
+        os.makedirs(results_dir, exist_ok=True)
+        
+        cpu_name = self.hardware_info.get("cpu", "UnknownCPU")
+        gpu_name = self.hardware_info.get("gpu", "UnknownGPU")
+        safe_cpu = "".join([c if c.isalnum() else "_" for c in cpu_name])
+        safe_gpu = "".join([c if c.isalnum() else "_" for c in gpu_name])
+        hardware_folder = f"{safe_cpu}__{safe_gpu}" if "Unknown" not in gpu_name else safe_cpu
+        
+        target_subfolder = self.target
+        hardware_dir = os.path.join(results_dir, "raw", hardware_folder, target_subfolder)
+        os.makedirs(hardware_dir, exist_ok=True)
+
+        output_path = os.path.join(hardware_dir, f"{self.benchmark_name}_results.json")
+        with open(output_path, "w") as f:
+            json.dump(summary, f, indent=4)
+            
+        timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+        csv_path = os.path.join(hardware_dir, f"{self.benchmark_name}_{timestamp_str}.csv")
+        
+        import csv
+        with open(csv_path, mode='w', newline='') as f:
+            writer = csv.writer(f)
+            writer.writerow([
+                "benchmark_name", "cpu_model", "gpu_model", "time_taken_s", 
+                "average_watts", "average_cpu_temp", "average_gpu_temp", "peak_ram_mb", 
+                "pure_target_watts", "competitive_idle_watts", "total_signature_watts"
+            ])
+            writer.writerow([
+                self.benchmark_name,
+                self.hardware_info["cpu"],
+                self.hardware_info["gpu"],
+                f"{duration:.2f}",
+                f"{total_sig_watts:.2f}", # Store total signature as average_watts for legacy
+                f"{avg_cpu_temp:.2f}",
+                f"{avg_gpu_temp:.2f}",
+                f"{self.peak_ram_mb:.2f}",
+                f"{summary['pure_target_watts']:.2f}",
+                f"{avg_comp:.2f}",
+                f"{total_sig_watts:.2f}"
+            ])
+
+        print(f"\n[Monitor] Benchmark '{self.benchmark_name}' finished.")
+        print(f"[Monitor] Pure {self.target.upper()} Power: {summary['pure_target_watts']:.2f}W")
+        print(f"[Monitor] Competitive Idle ({'GPU' if self.target=='cpu' else 'CPU'}): {avg_comp:.2f}W")
+        print(f"[Monitor] Total System Signature: {total_sig_watts:.2f}W")
+        print(f"[Monitor] Peak RAM Used: {self.peak_ram_mb:.2f} MB")
+        
+        return summary
 
     def _get_system_power_linux(self):
         """Attempts to read total system power via battery discharge rate (laptop only)."""

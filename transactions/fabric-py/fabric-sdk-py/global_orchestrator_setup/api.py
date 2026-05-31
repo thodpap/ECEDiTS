@@ -196,10 +196,15 @@ def get_active_auction():
         cursor.close()
         conn.close()
         
+        def to_iso(val):
+            if isinstance(val, datetime):
+                return val.isoformat()
+            return val
+
         return {
             "active": True,
             "workload_id": active['workload_id'],
-            "start_time": active['start_time'].isoformat() if active['start_time'] else None,
+            "start_time": to_iso(active.get('start_time')),
             "bids": bids
         }
     except Exception as e:
@@ -207,16 +212,16 @@ def get_active_auction():
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/startAuction/{workload_id}")
-def start_auction(workload_id : str, cpu_name : str, time: str, memory: str, ip: str, workload_type: str = "cpu"):
+def start_auction(workload_id : str, cpu_name : str, time: str, memory: str, ip: str, workload_type: str = "cpu", workload_name: str = ""):
     try:
         normalized_type = workload_type.strip().lower()
         if normalized_type not in {"cpu", "gpu"}:
             raise HTTPException(status_code=400, detail="workload_type must be 'cpu' or 'gpu'")
 
-        print(f"[API] Starting auction for {workload_id} ({normalized_type}) with {memory}MB memory...", flush=True)
+        print(f"[API] Starting auction for {workload_id} ({normalized_type}) with {memory}MB memory and workload {workload_name}...", flush=True)
         # Keep proto compatibility by embedding the requested execution type in cpu_name.
         tagged_model = f"GPU::{cpu_name}" if normalized_type == "gpu" else f"CPU::{cpu_name}"
-        result = startAuction_client.start_auction(workload_id, tagged_model, time, memory, ip)
+        result = startAuction_client.start_auction(workload_id, tagged_model, time, memory, ip, workload_name)
         return {"message": result}
     except Exception as e:
         print(f"[API] Error in start_auction: {e}", flush=True)
@@ -232,9 +237,9 @@ def getWorkloadInformation(workload_id : str):
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/submitBids/{workload_id}")
-def submit_bids(workload_id : str, ip: str, cpu_model: str, location: str, total_price: float, watts_execution: float, execution_time: float):
+def submit_bids(workload_id : str, ip: str, cpu_model: str, location: str, total_price: float, watts_execution: float, execution_time: float, expected_memory: float = 0.0):
     try:
-        result = client.submit_bid(workload_id, ip, cpu_model, location, total_price, watts_execution, execution_time)
+        result = client.submit_bid(workload_id, ip, cpu_model, location, total_price, watts_execution, execution_time, expected_memory)
         if result.startswith("❌"):
             raise HTTPException(status_code=400, detail=result)
         return {"status": "ok", "message": result}
@@ -253,7 +258,7 @@ def checkWinner():
 
 
 @app.post("/workload-completion")
-def report_completion(workload_id: str, actual_watts: float, actual_time: float):
+def report_completion(workload_id: str, actual_watts: float, actual_time: float, actual_memory: float = 0.0):
     """
     Called by worker nodes upon completion to report actual metrics.
     Calculates errors and updates the global orchestrator's CSV record.
@@ -278,9 +283,11 @@ def report_completion(workload_id: str, actual_watts: float, actual_time: float)
             # Fallback to general auction metrics if bid missing
             predicted_watts = 0.0
             predicted_time = 0.0
+            predicted_memory = 0.0
         else:
             predicted_watts = float(bid.get('expected_watts', 0))
             predicted_time = float(bid.get('expected_time', 0))
+            predicted_memory = float(bid.get('expected_memory', 0))
 
         # 2. Calculate Energy (Wh)
         # Wh = (Watts * Seconds) / 3600
@@ -297,6 +304,10 @@ def report_completion(workload_id: str, actual_watts: float, actual_time: float)
         if predicted_wh > 0:
             energy_error = abs(actual_wh - predicted_wh) / predicted_wh * 100.0
 
+        memory_error = 0.0
+        if predicted_memory > 0:
+            memory_error = abs(actual_memory - predicted_memory) / predicted_memory * 100.0
+
         # 4. Update the auctions record with detailed telemetry
         cursor.execute("""
             UPDATE auctions 
@@ -307,7 +318,10 @@ def report_completion(workload_id: str, actual_watts: float, actual_time: float)
                 predicted_wh = %s,
                 actual_wh = %s,
                 energy_error_pct = %s,
-                actual_avg_watts = %s
+                actual_avg_watts = %s,
+                predicted_memory_mb = %s,
+                actual_memory_mb = %s,
+                memory_error_pct = %s
             WHERE workload_id = %s
         """, (
             round(predicted_time, 2),
@@ -317,6 +331,9 @@ def report_completion(workload_id: str, actual_watts: float, actual_time: float)
             round(actual_wh, 4),
             round(energy_error, 2),
             round(actual_watts, 2),
+            round(predicted_memory, 2),
+            round(actual_memory, 2),
+            round(memory_error, 2),
             workload_id
         ))
         

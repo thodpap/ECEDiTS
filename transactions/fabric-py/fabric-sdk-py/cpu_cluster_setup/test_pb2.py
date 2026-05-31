@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\ntest.proto\x12\x08\x66irstApi\"\x07\n\x05\x45mpty\"6\n\x0b\x43lusterList\x12\'\n\x08\x63lusters\x18\x01 \x03(\x0b\x32\x15.firstApi.ClusterInfo\"n\n\x0b\x43lusterInfo\x12\x12\n\ncluster_id\x18\x01 \x01(\t\x12\x14\n\x0c\x63luster_type\x18\x02 \x01(\t\x12\x17\n\x0forchestrator_ip\x18\x03 \x01(\t\x12\x0c\n\x04port\x18\x04 \x01(\x05\x12\x0e\n\x06status\x18\x05 \x01(\t\"a\n\x0e\x41uctionRequest\x12\x13\n\x0bworkload_id\x18\x01 \x01(\t\x12\x10\n\x08\x63pu_name\x18\x02 \x01(\t\x12\x0c\n\x04time\x18\x03 \x01(\t\x12\n\n\x02ip\x18\x04 \x01(\t\x12\x0e\n\x06memory\x18\x05 \x01(\t\"O\n\x07\x43puInfo\x12\x0b\n\x03\x63pu\x18\x01 \x01(\t\x12\x0c\n\x04time\x18\x02 \x01(\t\x12\x19\n\x11remaining_seconds\x18\x03 \x01(\x05\x12\x0e\n\x06memory\x18\x04 \x01(\t\"T\n\rAuctionResult\x12\x0e\n\x06winner\x18\x01 \x01(\t\x12\x11\n\tbid_price\x18\x02 \x01(\x02\x12\x13\n\x0b\x66inal_price\x18\x03 \x01(\x02\x12\x0b\n\x03msg\x18\x04 \x01(\t\"\x1b\n\x07Message\x12\x10\n\x08\x63ontents\x18\x01 \x01(\t\"\x1a\n\nWalletAddr\x12\x0c\n\x04\x61\x64\x64r\x18\x01 \x01(\t\"t\n\x0bTransaction\x12\x0e\n\x06\x61mount\x18\x01 \x01(\x05\x12(\n\nsenderAddr\x18\x02 \x01(\x0b\x32\x14.firstApi.WalletAddr\x12+\n\rrecepientAddr\x18\x03 \x01(\x0b\x32\x14.firstApi.WalletAddr\"\x19\n\x06IpAddr\x12\x0f\n\x07\x61\x64\x64ress\x18\x01 \x01(\t\"\x9f\x01\n\x03\x42id\x12\r\n\x05price\x18\x01 \x01(\x02\x12\x16\n\x0e\x65xpected_watts\x18\x02 \x01(\x02\x12\x15\n\rexpected_time\x18\x03 \x01(\x02\x12 \n\x06server\x18\x04 \x01(\x0b\x32\x10.firstApi.IpAddr\x12\x13\n\x0bworkload_id\x18\x05 \x01(\t\x12\x11\n\tcpu_model\x18\x06 \x01(\t\x12\x10\n\x08location\x18\x07 \x01(\t\"&\n\x0fWorkloadRequest\x12\x13\n\x0bworkload_id\x18\x01 \x01(\t\"\x8b\x01\n\x08\x42idEntry\x12\r\n\x05price\x18\x01 \x01(\x02\x12\x16\n\x0e\x65xpected_watts\x18\x02 \x01(\x02\x12\x15\n\rexpected_time\x18\x03 \x01(\x02\x12\x0f\n\x07\x61\x64\x64ress\x18\x04 \x01(\t\x12\x11\n\ttimestamp\x18\x05 \x01(\t\x12\x0b\n\x03\x63pu\x18\x06 \x01(\t\x12\x10\n\x08location\x18\x07 \x01(\t\"\xc6\x01\n\x0fWorkloadHistory\x12\x13\n\x0bworkload_id\x18\x01 \x01(\t\x12\x15\n\rinitiator_cpu\x18\x02 \x01(\t\x12\x11\n\tserver_ip\x18\x03 \x01(\t\x12\x1a\n\x12initiator_location\x18\x04 \x01(\t\x12 \n\x04\x62ids\x18\x05 \x03(\x0b\x32\x12.firstApi.BidEntry\x12\x0e\n\x06winner\x18\x06 \x01(\t\x12\x11\n\tbid_price\x18\x07 \x01(\x02\x12\x13\n\x0b\x66inal_price\x18\x08 \x01(\x02\x32\xc5\x04\n\x08\x66irstApi\x12?\n\x0eGetTransaction\x12\x14.firstApi.WalletAddr\x1a\x15.firstApi.Transaction\"\x00\x12\x43\n\x10ListTransactions\x12\x14.firstApi.WalletAddr\x1a\x15.firstApi.Transaction\"\x00\x30\x01\x12\x30\n\nreceiveBid\x12\r.firstApi.Bid\x1a\x11.firstApi.Message\"\x00\x12?\n\x10GetAuctionResult\x12\x10.firstApi.IpAddr\x1a\x17.firstApi.AuctionResult\"\x00\x12J\n\x12GetWorkloadHistory\x12\x19.firstApi.WorkloadRequest\x1a\x19.firstApi.WorkloadHistory\x12;\n\x0cStartAuction\x12\x18.firstApi.AuctionRequest\x1a\x11.firstApi.Message\x12>\n\x0cGetClientCpu\x12\x19.firstApi.WorkloadRequest\x1a\x11.firstApi.CpuInfo\"\x00\x12=\n\x0fRegisterCluster\x12\x15.firstApi.ClusterInfo\x1a\x11.firstApi.Message\"\x00\x12\x38\n\x0cListClusters\x12\x0f.firstApi.Empty\x1a\x15.firstApi.ClusterList\"\x00\x42\x32\n\x19io.grpc.examples.firstApiB\rFirstApiProtoP\x01\xa2\x02\x03\x41PIb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\ntest.proto\x12\x08\x66irstApi\"\x07\n\x05\x45mpty\"6\n\x0b\x43lusterList\x12\'\n\x08\x63lusters\x18\x01 \x03(\x0b\x32\x15.firstApi.ClusterInfo\"n\n\x0b\x43lusterInfo\x12\x12\n\ncluster_id\x18\x01 \x01(\t\x12\x14\n\x0c\x63luster_type\x18\x02 \x01(\t\x12\x17\n\x0forchestrator_ip\x18\x03 \x01(\t\x12\x0c\n\x04port\x18\x04 \x01(\x05\x12\x0e\n\x06status\x18\x05 \x01(\t\"x\n\x0e\x41uctionRequest\x12\x13\n\x0bworkload_id\x18\x01 \x01(\t\x12\x10\n\x08\x63pu_name\x18\x02 \x01(\t\x12\x0c\n\x04time\x18\x03 \x01(\t\x12\n\n\x02ip\x18\x04 \x01(\t\x12\x0e\n\x06memory\x18\x05 \x01(\t\x12\x15\n\rworkload_name\x18\x06 \x01(\t\"f\n\x07\x43puInfo\x12\x0b\n\x03\x63pu\x18\x01 \x01(\t\x12\x0c\n\x04time\x18\x02 \x01(\t\x12\x19\n\x11remaining_seconds\x18\x03 \x01(\x05\x12\x0e\n\x06memory\x18\x04 \x01(\t\x12\x15\n\rworkload_name\x18\x05 \x01(\t\"T\n\rAuctionResult\x12\x0e\n\x06winner\x18\x01 \x01(\t\x12\x11\n\tbid_price\x18\x02 \x01(\x02\x12\x13\n\x0b\x66inal_price\x18\x03 \x01(\x02\x12\x0b\n\x03msg\x18\x04 \x01(\t\"\x1b\n\x07Message\x12\x10\n\x08\x63ontents\x18\x01 \x01(\t\"\x1a\n\nWalletAddr\x12\x0c\n\x04\x61\x64\x64r\x18\x01 \x01(\t\"t\n\x0bTransaction\x12\x0e\n\x06\x61mount\x18\x01 \x01(\x05\x12(\n\nsenderAddr\x18\x02 \x01(\x0b\x32\x14.firstApi.WalletAddr\x12+\n\rrecepientAddr\x18\x03 \x01(\x0b\x32\x14.firstApi.WalletAddr\"\x19\n\x06IpAddr\x12\x0f\n\x07\x61\x64\x64ress\x18\x01 \x01(\t\"\xb8\x01\n\x03\x42id\x12\r\n\x05price\x18\x01 \x01(\x02\x12\x16\n\x0e\x65xpected_watts\x18\x02 \x01(\x02\x12\x15\n\rexpected_time\x18\x03 \x01(\x02\x12\x17\n\x0f\x65xpected_memory\x18\x08 \x01(\x02\x12 \n\x06server\x18\x04 \x01(\x0b\x32\x10.firstApi.IpAddr\x12\x13\n\x0bworkload_id\x18\x05 \x01(\t\x12\x11\n\tcpu_model\x18\x06 \x01(\t\x12\x10\n\x08location\x18\x07 \x01(\t\"&\n\x0fWorkloadRequest\x12\x13\n\x0bworkload_id\x18\x01 \x01(\t\"\xa4\x01\n\x08\x42idEntry\x12\r\n\x05price\x18\x01 \x01(\x02\x12\x16\n\x0e\x65xpected_watts\x18\x02 \x01(\x02\x12\x15\n\rexpected_time\x18\x03 \x01(\x02\x12\x17\n\x0f\x65xpected_memory\x18\x08 \x01(\x02\x12\x0f\n\x07\x61\x64\x64ress\x18\x04 \x01(\t\x12\x11\n\ttimestamp\x18\x05 \x01(\t\x12\x0b\n\x03\x63pu\x18\x06 \x01(\t\x12\x10\n\x08location\x18\x07 \x01(\t\"\xc6\x01\n\x0fWorkloadHistory\x12\x13\n\x0bworkload_id\x18\x01 \x01(\t\x12\x15\n\rinitiator_cpu\x18\x02 \x01(\t\x12\x11\n\tserver_ip\x18\x03 \x01(\t\x12\x1a\n\x12initiator_location\x18\x04 \x01(\t\x12 \n\x04\x62ids\x18\x05 \x03(\x0b\x32\x12.firstApi.BidEntry\x12\x0e\n\x06winner\x18\x06 \x01(\t\x12\x11\n\tbid_price\x18\x07 \x01(\x02\x12\x13\n\x0b\x66inal_price\x18\x08 \x01(\x02\x32\xc5\x04\n\x08\x66irstApi\x12?\n\x0eGetTransaction\x12\x14.firstApi.WalletAddr\x1a\x15.firstApi.Transaction\"\x00\x12\x43\n\x10ListTransactions\x12\x14.firstApi.WalletAddr\x1a\x15.firstApi.Transaction\"\x00\x30\x01\x12\x30\n\nreceiveBid\x12\r.firstApi.Bid\x1a\x11.firstApi.Message\"\x00\x12?\n\x10GetAuctionResult\x12\x10.firstApi.IpAddr\x1a\x17.firstApi.AuctionResult\"\x00\x12J\n\x12GetWorkloadHistory\x12\x19.firstApi.WorkloadRequest\x1a\x19.firstApi.WorkloadHistory\x12;\n\x0cStartAuction\x12\x18.firstApi.AuctionRequest\x1a\x11.firstApi.Message\x12>\n\x0cGetClientCpu\x12\x19.firstApi.WorkloadRequest\x1a\x11.firstApi.CpuInfo\"\x00\x12=\n\x0fRegisterCluster\x12\x15.firstApi.ClusterInfo\x1a\x11.firstApi.Message\"\x00\x12\x38\n\x0cListClusters\x12\x0f.firstApi.Empty\x1a\x15.firstApi.ClusterList\"\x00\x42\x32\n\x19io.grpc.examples.firstApiB\rFirstApiProtoP\x01\xa2\x02\x03\x41PIb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -39,27 +39,27 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_CLUSTERINFO']._serialized_start=89
   _globals['_CLUSTERINFO']._serialized_end=199
   _globals['_AUCTIONREQUEST']._serialized_start=201
-  _globals['_AUCTIONREQUEST']._serialized_end=298
-  _globals['_CPUINFO']._serialized_start=300
-  _globals['_CPUINFO']._serialized_end=379
-  _globals['_AUCTIONRESULT']._serialized_start=381
-  _globals['_AUCTIONRESULT']._serialized_end=465
-  _globals['_MESSAGE']._serialized_start=467
-  _globals['_MESSAGE']._serialized_end=494
-  _globals['_WALLETADDR']._serialized_start=496
-  _globals['_WALLETADDR']._serialized_end=522
-  _globals['_TRANSACTION']._serialized_start=524
-  _globals['_TRANSACTION']._serialized_end=640
-  _globals['_IPADDR']._serialized_start=642
-  _globals['_IPADDR']._serialized_end=667
-  _globals['_BID']._serialized_start=670
-  _globals['_BID']._serialized_end=829
-  _globals['_WORKLOADREQUEST']._serialized_start=831
-  _globals['_WORKLOADREQUEST']._serialized_end=869
-  _globals['_BIDENTRY']._serialized_start=872
-  _globals['_BIDENTRY']._serialized_end=1011
-  _globals['_WORKLOADHISTORY']._serialized_start=1014
-  _globals['_WORKLOADHISTORY']._serialized_end=1212
-  _globals['_FIRSTAPI']._serialized_start=1215
-  _globals['_FIRSTAPI']._serialized_end=1796
+  _globals['_AUCTIONREQUEST']._serialized_end=321
+  _globals['_CPUINFO']._serialized_start=323
+  _globals['_CPUINFO']._serialized_end=425
+  _globals['_AUCTIONRESULT']._serialized_start=427
+  _globals['_AUCTIONRESULT']._serialized_end=511
+  _globals['_MESSAGE']._serialized_start=513
+  _globals['_MESSAGE']._serialized_end=540
+  _globals['_WALLETADDR']._serialized_start=542
+  _globals['_WALLETADDR']._serialized_end=568
+  _globals['_TRANSACTION']._serialized_start=570
+  _globals['_TRANSACTION']._serialized_end=686
+  _globals['_IPADDR']._serialized_start=688
+  _globals['_IPADDR']._serialized_end=713
+  _globals['_BID']._serialized_start=716
+  _globals['_BID']._serialized_end=900
+  _globals['_WORKLOADREQUEST']._serialized_start=902
+  _globals['_WORKLOADREQUEST']._serialized_end=940
+  _globals['_BIDENTRY']._serialized_start=943
+  _globals['_BIDENTRY']._serialized_end=1107
+  _globals['_WORKLOADHISTORY']._serialized_start=1110
+  _globals['_WORKLOADHISTORY']._serialized_end=1308
+  _globals['_FIRSTAPI']._serialized_start=1311
+  _globals['_FIRSTAPI']._serialized_end=1892
 # @@protoc_insertion_point(module_scope)

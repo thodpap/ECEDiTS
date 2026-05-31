@@ -168,14 +168,30 @@ app.get('/api/clusters/:cluster_id/workers', async (req, res) => {
 // 6.2 Start Auction (Proxy to GO)
 app.get('/api/start-auction', async (req, res) => {
   try {
-    const { workload_id, cpu_name, time, memory, ip, workload_type } = req.query;
+    const { workload_id, cpu_name, time, memory, ip, workload_type, workload_name } = req.query;
     const response = await axios.get(`${GLOBAL_ORCHESTRATOR_URL}/startAuction/${workload_id}`, {
-      params: { cpu_name, time, memory, ip, workload_type }
+      params: { cpu_name, time, memory, ip, workload_type, workload_name }
     });
     res.json(response.data);
   } catch (error) {
     res.status(500).json({ error: 'Failed to start auction', details: error.response?.data || error.message });
   }
+});
+
+// 6.3 List Available Benchmarks
+app.get('/api/benchmarks', (req, res) => {
+  const cpuDir = path.join(__dirname, '../../benchmarks_extractors/cpu');
+  const gpuDir = path.join(__dirname, '../../benchmarks_extractors/gpu');
+  
+  const getFiles = (dir) => {
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir).filter(f => f.endsWith('.py'));
+  };
+
+  res.json({
+    cpu: getFiles(cpuDir),
+    gpu: getFiles(gpuDir)
+  });
 });
 
 // 7. Unified "Everything" Dashboard Data

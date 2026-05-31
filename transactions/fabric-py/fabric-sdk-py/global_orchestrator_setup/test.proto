@@ -50,6 +50,7 @@ message AuctionRequest {
   string time = 3;
   string ip = 4;
   string memory = 5;
+  string workload_name = 6;
 }
 
 message CpuInfo {
@@ -57,6 +58,7 @@ message CpuInfo {
   string time = 2;
   int32 remaining_seconds = 3;
   string memory = 4;
+  string workload_name = 5;
 }
 
 message AuctionResult {
@@ -96,6 +98,7 @@ message Bid {
   float price = 1;
   float expected_watts = 2;
   float expected_time = 3;
+  float expected_memory = 8;
   IpAddr server = 4;
   string workload_id = 5;
   string cpu_model = 6;
@@ -111,6 +114,7 @@ message BidEntry {
   float price = 1;
   float expected_watts = 2;
   float expected_time = 3;
+  float expected_memory = 8;
   string address = 4;
   string timestamp = 5;
   string cpu = 6;

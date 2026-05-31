@@ -258,6 +258,7 @@ def perform_bidding(workload_id: str):
             client_cpu_model = resp["client_cpu"]
             client_time = resp["client_time"]
             client_memory = resp.get("client_memory", "1024")
+            workload_name = resp.get("workload_name", "") # New
             remaining_seconds = resp.get("remaining_seconds", 45)
         except Exception as e:
             log_to_global(f"❌ Failed to fetch workload info via REST: {e}", "ERROR")
@@ -318,6 +319,9 @@ def perform_bidding(workload_id: str):
                     )
                     log_to_global(eval_msg)
 
+                    # Mock expected memory prediction for now
+                    expected_memory = 512.0 
+
                     # Report evaluation to Global central table
                     try:
                         requests.post(f"{FASTAPI_URL}/evaluations", params={
@@ -338,7 +342,8 @@ def perform_bidding(workload_id: str):
                         "location": w_resp["location"],
                         "total_price": total_price,
                         "watts_execution": watts_execution,
-                        "execution_time": execution_time
+                        "execution_time": execution_time,
+                        "expected_memory": expected_memory
                     })
                 else:
                     log_to_global(f"⏭️ Worker {w_host} is BUSY, skipping.")
@@ -372,7 +377,8 @@ def perform_bidding(workload_id: str):
                 "location": best_worker['location'],
                 "total_price": best_worker['total_price'],
                 "watts_execution": best_worker['watts_execution'],
-                "execution_time": best_worker['execution_time']
+                "execution_time": best_worker['execution_time'],
+                "expected_memory": best_worker['expected_memory']
             }
             resp = requests.get(f"{FASTAPI_URL}/submitBids/{workload_id}", params=bid_params, timeout=5)
             if resp.status_code == 200:
@@ -405,7 +411,7 @@ def perform_bidding(workload_id: str):
                 result = stub.GetAuctionResult(test_pb2.IpAddr(address=my_ip))
                 if result.winner == my_ip:
                     log_to_global(f"🏆 Cluster WON {workload_id}! Final price: {result.final_price} EC. Dispatching to {best_worker['url']}")
-                    requests.post(f"{best_worker['url']}/run_workload/{workload_id}")
+                    requests.post(f"{best_worker['url']}/run_workload/{workload_id}", params={"workload_name": workload_name})
                 else:
                     log_to_global(f"📉 Cluster LOST auction for {workload_id}. Winner: {result.winner}")
         except Exception as e:

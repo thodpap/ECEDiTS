@@ -15,23 +15,30 @@ from api_llm.api_llm_benchmark import benchmark_api_llm
 def load_ground_truth(path):
     return pd.read_csv(path)
 
-def calculate_metrics(results, gt, name_col, score_col):
+def calculate_metrics(results, gt_df):
     count = len(results)
     if count == 0:
-        return {"Exact Score Match": 0, "Name Match (Top-1)": 0, "Top-3": 0, "Mean score error": 0, "Latency": 0}
+        return {"Score Finding Accuracy": 0, "Name Finding Accuracy": 0, "Top-3": 0, "Mean score error": 0, "Latency": 0}
         
-    top1_correct = 0
+    # Create lookup map from ground truth
+    gt_map = {row['User Input']: row for _, row in gt_df.iterrows()}
+    
+    top1_name_correct = 0
     score_exact_match = 0
     top3_correct = 0
     score_errors = []
     latencies = []
     
-    for i, res in enumerate(results):
-        actual_name = gt.iloc[i]['Ground Truth Name']
-        actual_score = gt.iloc[i]['Ground Truth Score']
+    for res in results:
+        q = res['query']
+        if q not in gt_map:
+            continue
+            
+        actual_name = gt_map[q]['Ground Truth Name']
+        actual_score = float(gt_map[q]['Ground Truth Score'])
             
         if res['top1_name'] == actual_name:
-            top1_correct += 1
+            top1_name_correct += 1
         
         if actual_name in res['top3_names']:
             top3_correct += 1
@@ -49,12 +56,15 @@ def calculate_metrics(results, gt, name_col, score_col):
             score_errors.append(abs(pred_score - actual_score))
         latencies.append(res['latency'])
         
+    valid_count = len([r for r in results if r['query'] in gt_map])
+    if valid_count == 0: return {"Score Finding Accuracy": 0, "Name Finding Accuracy": 0, "Top-3": 0, "Mean score error": 0, "Latency": 0}
+    
     return {
-        "Exact Score Match": score_exact_match / count,
-        "Name Match (Top-1)": top1_correct / count,
-        "Top-3": top3_correct / count,
+        "Score Finding Accuracy": score_exact_match / valid_count,
+        "Name Finding Accuracy": top1_name_correct / valid_count,
+        "Top-3": top3_correct / valid_count,
         "Mean score error": sum(score_errors) / len(score_errors) if score_errors else 0,
-        "Latency": sum(latencies) / count
+        "Latency": sum(latencies) / valid_count
     }
 
 def save_individual_results(results, folder, method_name):
@@ -103,8 +113,8 @@ def main():
     cpu_res = benchmark_fuzzy(cpu_test, cpu_csv, "CPU Name", "CPU Mark")
     gpu_res = benchmark_fuzzy(gpu_test, gpu_csv, "gpu_name", "geekbench_opencl")
     save_individual_results(cpu_res + gpu_res, "fuzzy_matching", "fuzzy")
-    cpu_metrics = calculate_metrics(cpu_res, cpu_gt, "CPU Name", "CPU Mark")
-    gpu_metrics = calculate_metrics(gpu_res, gpu_gt, "gpu_name", "geekbench_opencl")
+    cpu_metrics = calculate_metrics(cpu_res, cpu_gt)
+    gpu_metrics = calculate_metrics(gpu_res, gpu_gt)
     # Average CPU and GPU metrics
     combined = {k: (cpu_metrics[k] + gpu_metrics[k]) / 2 for k in cpu_metrics}
     all_metrics.append({"Method": "Fuzzy string matching", "External API": "No", **combined})
@@ -114,8 +124,8 @@ def main():
     cpu_res = benchmark_local_llm(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
     gpu_res = benchmark_local_llm(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
     save_individual_results(cpu_res + gpu_res, "local_llm", "local_llm")
-    cpu_metrics = calculate_metrics(cpu_res, cpu_gt, "CPU Name", "CPU Mark")
-    gpu_metrics = calculate_metrics(gpu_res, gpu_gt, "gpu_name", "geekbench_opencl")
+    cpu_metrics = calculate_metrics(cpu_res, cpu_gt)
+    gpu_metrics = calculate_metrics(gpu_res, gpu_gt)
     combined = {k: (cpu_metrics[k] + gpu_metrics[k]) / 2 for k in cpu_metrics}
     all_metrics.append({"Method": "Local LLM", "External API": "No", **combined})
 
@@ -124,8 +134,8 @@ def main():
     cpu_res = benchmark_api_llm(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
     gpu_res = benchmark_api_llm(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
     save_individual_results(cpu_res + gpu_res, "api_llm", "api_llm")
-    cpu_metrics = calculate_metrics(cpu_res, cpu_gt, "CPU Name", "CPU Mark")
-    gpu_metrics = calculate_metrics(gpu_res, gpu_gt, "gpu_name", "geekbench_opencl")
+    cpu_metrics = calculate_metrics(cpu_res, cpu_gt)
+    gpu_metrics = calculate_metrics(gpu_res, gpu_gt)
     combined = {k: (cpu_metrics[k] + gpu_metrics[k]) / 2 for k in cpu_metrics}
     all_metrics.append({"Method": "API LLM", "External API": "Yes", **combined})
 
@@ -151,8 +161,8 @@ def main():
         cpu_res = run_embedding_benchmark(cpu_matcher, emb_type, cpu_test, "CPU Name", "CPU Mark")
         gpu_res = run_embedding_benchmark(gpu_matcher, emb_type, gpu_test, "gpu_name", "geekbench_opencl")
         save_individual_results(cpu_res + gpu_res, "embeddings", emb_type)
-        cpu_metrics = calculate_metrics(cpu_res, cpu_gt, "CPU Name", "CPU Mark")
-        gpu_metrics = calculate_metrics(gpu_res, gpu_gt, "gpu_name", "geekbench_opencl")
+        cpu_metrics = calculate_metrics(cpu_res, cpu_gt)
+        gpu_metrics = calculate_metrics(gpu_res, gpu_gt)
         combined = {k: (cpu_metrics[k] + gpu_metrics[k]) / 2 for k in cpu_metrics}
         all_metrics.append({"Method": f"Embeddings ({emb_type})", "External API": "Optional", **combined})
 
@@ -168,7 +178,7 @@ def main():
     # Plotting
     plt.figure(figsize=(12, 6))
     df_plot = df.set_index("Method")
-    df_plot[["Exact Score Match", "Name Match (Top-1)", "Top-3"]].plot(kind="bar", ax=plt.gca())
+    df_plot[["Score Finding Accuracy", "Name Finding Accuracy", "Top-3"]].plot(kind="bar", ax=plt.gca())
     plt.title("Score and Name Extraction Accuracy by Method")
     plt.ylabel("Accuracy")
     plt.xticks(rotation=45)

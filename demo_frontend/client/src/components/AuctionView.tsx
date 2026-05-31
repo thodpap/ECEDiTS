@@ -12,6 +12,7 @@ const AuctionView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [selectedAuction, setSelectedAuction] = useState<string | null>(null);
   const [bids, setBids] = useState<any[]>([]);
+  const [benchmarks, setBenchmarks] = useState<{cpu: string[], gpu: string[]}>({cpu: [], gpu: []});
   const logEndRef = useRef<HTMLDivElement>(null);
 
   const [form, setForm] = useState({
@@ -19,11 +20,17 @@ const AuctionView: React.FC = () => {
     model: 'Intel Xeon Gold',
     time: '300',
     memory: '1024',
-    ip: '10.0.0.5'
+    ip: '10.0.0.5',
+    workload: ''
   });
 
   const handleInitiateAuction = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.workload) {
+      alert("Please select a benchmark workload.");
+      return;
+    }
+
     const workloadId = `demo-${Math.floor(Math.random() * 10000)}`;
 
     try {
@@ -34,7 +41,8 @@ const AuctionView: React.FC = () => {
           time: form.time,
           memory: form.memory,
           ip: form.ip,
-          workload_type: form.type
+          workload_type: form.type,
+          workload_name: form.workload
         }
       });
       fetchData();
@@ -60,6 +68,15 @@ const AuctionView: React.FC = () => {
     }
   };
 
+  const fetchBenchmarks = async () => {
+    try {
+      const res = await axios.get(`${API_BASE_URL}/api/benchmarks`);
+      setBenchmarks(res.data);
+    } catch (e) {
+      console.error('Failed to fetch benchmarks', e);
+    }
+  };
+
   const fetchBids = async (id: string) => {
     try {
       const res = await axios.get(`${API_BASE_URL}/api/bids/${id}`);
@@ -72,6 +89,7 @@ const AuctionView: React.FC = () => {
 
   useEffect(() => {
     fetchData();
+    fetchBenchmarks();
     const interval = setInterval(fetchData, 3000);
     return () => clearInterval(interval);
   }, []);
@@ -292,7 +310,7 @@ const AuctionView: React.FC = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                   <button 
                     type="button"
-                    onClick={() => setForm({...form, type: 'cpu'})}
+                    onClick={() => setForm({...form, type: 'cpu', workload: ''})}
                     style={{ 
                       padding: '0.625rem', 
                       borderRadius: '0.5rem', 
@@ -310,7 +328,7 @@ const AuctionView: React.FC = () => {
                   </button>
                   <button 
                     type="button"
-                    onClick={() => setForm({...form, type: 'gpu'})}
+                    onClick={() => setForm({...form, type: 'gpu', workload: ''})}
                     style={{ 
                       padding: '0.625rem', 
                       borderRadius: '0.5rem', 
@@ -327,6 +345,22 @@ const AuctionView: React.FC = () => {
                     <Zap size={14} /> GPU
                   </button>
                 </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Benchmark Workload</label>
+                <select 
+                  className="form-input"
+                  value={form.workload}
+                  onChange={(e) => setForm({...form, workload: e.target.value})}
+                  required
+                  style={{ appearance: 'none', cursor: 'pointer' }}
+                >
+                  <option value="" disabled>Select a benchmark...</option>
+                  {(form.type === 'cpu' ? benchmarks.cpu : benchmarks.gpu).map(b => (
+                    <option key={b} value={b}>{b}</option>
+                  ))}
+                </select>
               </div>
 
               <div className="form-group">

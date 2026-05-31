@@ -311,7 +311,7 @@ const NetworkMap: React.FC = () => {
             const from = computedNodes.find(n => n.id === 'go');
             if (!from) return null;
             
-            return activeClusters.map(cluster => {
+            return activeClusters.filter(c => c.cluster_type.toLowerCase() === auction.initiator_resource?.toLowerCase()).map(cluster => {
               const to = computedNodes.find(n => n.id === `cluster-${cluster.cluster_id}`);
               if (!to) return null;
 
@@ -327,35 +327,114 @@ const NetworkMap: React.FC = () => {
                    >
                      <animate attributeName="stroke-dashoffset" from="30" to="0" dur="0.6s" repeatCount="indefinite" />
                    </line>
+
+                   {/* Signal Packets: Request (GO -> Cluster) */}
+                   <circle r="4" fill="var(--accent-yellow)" filter="url(#glow)">
+                      <animateMotion 
+                        path={`M ${from.x} ${from.y} L ${to.x} ${to.y}`} 
+                        dur="1.5s" 
+                        repeatCount="indefinite" 
+                        begin="0s"
+                      />
+                   </circle>
+
+                   {/* Signal Packets: Bid (Cluster -> GO) */}
+                   <circle r="3" fill="white" filter="url(#glow)">
+                      <animateMotion 
+                        path={`M ${to.x} ${to.y} L ${from.x} ${from.y}`} 
+                        dur="2s" 
+                        repeatCount="indefinite" 
+                        begin="0.5s"
+                      />
+                   </circle>
                 </g>
               );
             });
           })}
 
-          {/* Node Elements */}
-          {computedNodes.map(node => (
-            <g 
-              key={node.id} 
-              transform={`translate(${node.x}, ${node.y})`} 
-              style={{ cursor: draggingNode === node.id ? 'grabbing' : 'pointer' }}
-              onMouseDown={(e) => handleNodeMouseDown(e, node.id)}
-              onClick={() => handleNodeClick(node)}
-            >
-              
-              {node.status === 'UP' && (
-                <circle r={node.type === 'go' ? 55 : 40} fill="none" stroke={node.type === 'go' ? 'var(--accent-yellow)' : node.type === 'cluster' ? 'var(--accent-green)' : 'var(--accent-orange)'} strokeWidth="1.5" opacity="0.4">
-                    <animate attributeName="r" from={node.type === 'go' ? 40 : 30} to={node.type === 'go' ? 65 : 55} dur="2.5s" repeatCount="indefinite" />
-                    <animate attributeName="opacity" from="0.6" to="0" dur="2.5s" repeatCount="indefinite" />
-                </circle>
-              )}
+          {/* Execution Data Flow (Winner to Clusters) */}
+          {auctions.filter(a => a.status === 'executed' || a.status === 'completed').slice(0, 1).map((auction) => {
+            const winnerIp = auction.winner;
+            if (!winnerIp) return null;
 
-              {/* Enhanced active auction glow on Marketplace node */}
-              {node.type === 'go' && activeAuctionCount > 0 && (
-                <circle r={48} fill="none" stroke="var(--accent-yellow)" strokeWidth="4" filter="url(#yellow-glow)">
-                    <animate attributeName="opacity" values="0.3;1;0.3" dur="1s" repeatCount="indefinite" />
-                    <animate attributeName="r" values="45;52;45" dur="1s" repeatCount="indefinite" />
-                </circle>
-              )}
+            const cluster = clusters.find(c => c.orchestrator_ip === winnerIp);
+            if (!cluster) return null;
+
+            const from = computedNodes.find(n => n.id === 'go');
+            const to = computedNodes.find(n => n.id === `cluster-${cluster.cluster_id}`);
+            if (!from || !to) return null;
+
+            return (
+              <g key={`execution-${auction.workload_id}`}>
+                <line
+                  x1={from.x} y1={from.y} x2={to.x} y2={to.y}
+                  stroke="var(--accent-green)"
+                  strokeWidth="3"
+                  strokeDasharray="10, 10"
+                  opacity="0.8"
+                >
+                  <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1s" repeatCount="indefinite" />
+                </line>
+
+                {/* Dispatch Packets (GO -> Winner) */}
+                {[0, 0.4, 0.8].map(delay => (
+                  <circle key={delay} r="5" fill="var(--accent-green)" filter="url(#glow)">
+                    <animateMotion 
+                      path={`M ${from.x} ${from.y} L ${to.x} ${to.y}`} 
+                      dur="1.2s" 
+                      repeatCount="indefinite" 
+                      begin={`${delay}s`}
+                    />
+                  </circle>
+                ))}
+              </g>
+            );
+          })}
+
+          {/* Node Elements */}
+          {computedNodes.map(node => {
+            const isActiveBidding = auctions.some(a => a.status === 'active' && a.initiator_resource?.toLowerCase() === node.clusterType?.toLowerCase());
+            const isWinner = auctions.some(a => (a.status === 'executed' || a.status === 'completed' || a.status === 'active') && clusters.find(c => c.orchestrator_ip === a.winner)?.cluster_id === node.label);
+            const isExecutingWorker = node.type === 'worker' && node.realStatus === 'busy';
+
+            return (
+              <g 
+                key={node.id} 
+                transform={`translate(${node.x}, ${node.y})`} 
+                style={{ cursor: draggingNode === node.id ? 'grabbing' : 'pointer' }}
+                onMouseDown={(e) => handleNodeMouseDown(e, node.id)}
+                onClick={() => handleNodeClick(node)}
+              >
+                
+                {node.status === 'UP' && (
+                  <circle r={node.type === 'go' ? 55 : 40} fill="none" stroke={node.type === 'go' ? 'var(--accent-yellow)' : node.type === 'cluster' ? 'var(--accent-green)' : 'var(--accent-orange)'} strokeWidth="1.5" opacity="0.4">
+                      <animate attributeName="r" from={node.type === 'go' ? 40 : 30} to={node.type === 'go' ? 65 : 55} dur="2.5s" repeatCount="indefinite" />
+                      <animate attributeName="opacity" from="0.6" to="0" dur="2.5s" repeatCount="indefinite" />
+                  </circle>
+                )}
+
+                {/* Bidding Pulse */}
+                {node.type === 'cluster' && isActiveBidding && (
+                  <circle r={35} fill="none" stroke="var(--accent-yellow)" strokeWidth="3" opacity="0.8">
+                    <animate attributeName="r" values="26;40;26" dur="1.5s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.8;0.2;0.8" dur="1.5s" repeatCount="indefinite" />
+                  </circle>
+                )}
+
+                {/* Winner Glow */}
+                {node.type === 'cluster' && isWinner && (
+                  <circle r={32} fill="none" stroke="var(--accent-green)" strokeWidth="5" filter="url(#glow)">
+                    <animate attributeName="opacity" values="1;0.5;1" dur="2s" repeatCount="indefinite" />
+                  </circle>
+                )}
+
+                {/* Executing Worker Pulse */}
+                {isExecutingWorker && (
+                  <circle r={28} fill="none" stroke="var(--accent-red)" strokeWidth="3">
+                    <animate attributeName="r" values="20;30;20" dur="0.8s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="1;0.3;1" dur="0.8s" repeatCount="indefinite" />
+                  </circle>
+                )}
 
               <circle
                 r={node.type === 'go' ? 36 : node.type === 'cluster' ? 26 : 20}
@@ -402,7 +481,7 @@ const NetworkMap: React.FC = () => {
                 {node.label}
               </text>
             </g>
-          ))}
+          );})}
         </svg>
 
         {clusters.length === 0 && (

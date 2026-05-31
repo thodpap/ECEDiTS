@@ -38,6 +38,8 @@ services:
       - "8002:8002"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - /sys/class/powercap:/sys/class/powercap
+      - /sys/devices/virtual/powercap:/sys/devices/virtual/powercap
     deploy:
       resources:
         reservations:
@@ -63,6 +65,8 @@ services:
       - local_orchestrator
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - /sys/class/powercap:/sys/class/powercap
+      - /sys/devices/virtual/powercap:/sys/devices/virtual/powercap
     deploy:
       resources:
         reservations:
@@ -88,6 +92,8 @@ services:
       - local_orchestrator
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - /sys/class/powercap:/sys/class/powercap
+      - /sys/devices/virtual/powercap:/sys/devices/virtual/powercap
     deploy:
       resources:
         reservations:
@@ -113,6 +119,8 @@ services:
       - local_orchestrator
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - /sys/class/powercap:/sys/class/powercap
+      - /sys/devices/virtual/powercap:/sys/devices/virtual/powercap
     deploy:
       resources:
         reservations:

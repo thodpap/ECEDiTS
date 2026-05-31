@@ -32,10 +32,11 @@ def returnClientInformation(workload_id : str):
             "client_time": client_info.time,
             "client_memory": client_info.memory,
             "workload_type": workload_type,
-            "remaining_seconds": client_info.remaining_seconds
+            "remaining_seconds": client_info.remaining_seconds,
+            "workload_name": client_info.workload_name
         }
 
-def submit(workload_id, ip, cpu_model, location, total_price, watts_execution, execution_time):
+def submit(workload_id, ip, cpu_model, location, total_price, watts_execution, execution_time, expected_memory=0.0):
     """
     Each client sends a few bids, then polls until auction ends
     """
@@ -49,6 +50,7 @@ def submit(workload_id, ip, cpu_model, location, total_price, watts_execution, e
             price=float(total_price),
             expected_watts=float(watts_execution),
             expected_time=float(execution_time),
+            expected_memory=float(expected_memory),
             server=test_pb2.IpAddr(address=ip),
             workload_id=workload_id,
             cpu_model=cpu_model,
