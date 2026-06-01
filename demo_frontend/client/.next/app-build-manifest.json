@@ -1,0 +1,60 @@
+{
+  "pages": {
+    "/_not-found/page": [
+      "static/chunks/webpack-ad3ccc1e9012aeca.js",
+      "static/chunks/4bd1b696-409494caf8c83275.js",
+      "static/chunks/255-e881f48ae1d2333a.js",
+      "static/chunks/main-app-aae9c6c04cd70962.js",
+      "static/chunks/app/_not-found/page-5619cd51fec51c67.js"
+    ],
+    "/layout": [
+      "static/chunks/webpack-ad3ccc1e9012aeca.js",
+      "static/chunks/4bd1b696-409494caf8c83275.js",
+      "static/chunks/255-e881f48ae1d2333a.js",
+      "static/chunks/main-app-aae9c6c04cd70962.js",
+      "static/css/4ac820d0f9766bfc.css",
+      "static/chunks/291-0e6f1f484ec5ff50.js",
+      "static/chunks/app/layout-edfe395666b83fab.js"
+    ],
+    "/auctions/page": [
+      "static/chunks/webpack-ad3ccc1e9012aeca.js",
+      "static/chunks/4bd1b696-409494caf8c83275.js",
+      "static/chunks/255-e881f48ae1d2333a.js",
+      "static/chunks/main-app-aae9c6c04cd70962.js",
+      "static/chunks/291-0e6f1f484ec5ff50.js",
+      "static/chunks/app/auctions/page-a7b8469d635af9f0.js"
+    ],
+    "/database/page": [
+      "static/chunks/webpack-ad3ccc1e9012aeca.js",
+      "static/chunks/4bd1b696-409494caf8c83275.js",
+      "static/chunks/255-e881f48ae1d2333a.js",
+      "static/chunks/main-app-aae9c6c04cd70962.js",
+      "static/chunks/291-0e6f1f484ec5ff50.js",
+      "static/chunks/app/database/page-87527163f1c3aaad.js"
+    ],
+    "/page": [
+      "static/chunks/webpack-ad3ccc1e9012aeca.js",
+      "static/chunks/4bd1b696-409494caf8c83275.js",
+      "static/chunks/255-e881f48ae1d2333a.js",
+      "static/chunks/main-app-aae9c6c04cd70962.js",
+      "static/chunks/app/page-15465bd79e47e46e.js"
+    ],
+    "/telemetry/page": [
+      "static/chunks/webpack-ad3ccc1e9012aeca.js",
+      "static/chunks/4bd1b696-409494caf8c83275.js",
+      "static/chunks/255-e881f48ae1d2333a.js",
+      "static/chunks/main-app-aae9c6c04cd70962.js",
+      "static/chunks/291-0e6f1f484ec5ff50.js",
+      "static/chunks/14-56b8fcc1d60e34b5.js",
+      "static/chunks/app/telemetry/page-60de4c33824b1263.js"
+    ],
+    "/topology/page": [
+      "static/chunks/webpack-ad3ccc1e9012aeca.js",
+      "static/chunks/4bd1b696-409494caf8c83275.js",
+      "static/chunks/255-e881f48ae1d2333a.js",
+      "static/chunks/main-app-aae9c6c04cd70962.js",
+      "static/chunks/291-0e6f1f484ec5ff50.js",
+      "static/chunks/app/topology/page-834ac0a1f834d7a1.js"
+    ]
+  }
+}
