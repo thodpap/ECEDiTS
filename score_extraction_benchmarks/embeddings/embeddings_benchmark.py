@@ -68,27 +68,35 @@ class EmbeddingMatcher:
         indices = np.argsort(similarities)[::-1][:top_k]
         return [(similarities[i], self.candidates[i]) for i in indices]
 
-def run_benchmark(matcher, method_name, test_file, name_col, score_col):
+def run_benchmark(matcher, method_name, test_file, name_col, score_col, candidates):
     with open(test_file, 'r') as f:
         queries = [line.strip() for line in f if line.strip()]
     
     results = []
     match_func = getattr(matcher, f"match_{method_name}")
     
+    # Create a lookup map for the full candidate list to retrieve scores by canonical name
+    score_lookup = {str(c[name_col]).lower(): c[score_col] for c in candidates}
+    
     for q in queries:
         start = time.time()
-        matches = match_func(q)
+        # Predicting Top-k names using vector similarity
+        matches = match_func(q, top_k=15) 
         latency = (time.time() - start) * 1000
         
+        # Blindly select the first (highest similarity) predicted name
         top1_name = matches[0][1][name_col] if matches else "N/A"
-        top1_score = matches[0][1][score_col] if matches else -1
-        top3_names = [m[1][name_col] for m in matches]
+        
+        # Retrieve the score associated with that canonical name from the trusted list
+        top1_score = score_lookup.get(top1_name.lower(), -1)
+        
+        top3_names = [m[1][name_col] for m in matches[:3]]
         
         results.append({
             "query": q,
             "top1_name": top1_name,
             "top1_score": top1_score,
-            "comment": f"Matched using {method_name} embeddings",
+            "comment": f"Matched using {method_name} vector similarity; score retrieved from DB",
             "top3_names": top3_names,
             "latency": latency
         })

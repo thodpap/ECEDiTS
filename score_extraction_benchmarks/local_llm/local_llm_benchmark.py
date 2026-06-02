@@ -60,7 +60,11 @@ def benchmark_local_llm(test_file, csv_path, hardware_type, name_col, score_col)
             prompt_score = f"Pick the best match for '{q}' from this list and return its score:\n{filtered_csv}\nReturn ONLY JSON: {{\"comment\": \"<brief thinking process>\", \"score\": <number>, \"name\": \"<canonical name>\"}}"
             comment = ""
             try:
-                response = chat(model=model_name, messages=[{'role': 'user', 'content': prompt_score}])
+                response = chat(
+                    model=model_name, 
+                    messages=[{'role': 'user', 'content': prompt_score}],
+                    options={'temperature': 0.0}
+                )
                 # Extract JSON
                 match = re.search(r'\{.*\}', response.message.content, re.DOTALL)
                 if match:

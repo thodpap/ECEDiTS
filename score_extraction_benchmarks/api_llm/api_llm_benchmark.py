@@ -46,7 +46,11 @@ def call_gemini_generative(prompt, system_prompt=None):
         model_name=GEN_MODEL_NAME,
         system_instruction=system_prompt
     )
-    response = model.generate_content(prompt)
+    # Use temperature 0.0 to enforce precision and prevent "creativity" or hallucinations
+    response = model.generate_content(
+        prompt, 
+        generation_config=genai.types.GenerationConfig(temperature=0.0)
+    )
     return response.text
 
 def benchmark_api_llm(test_file, csv_path, hardware_type, name_col, score_col):
@@ -56,7 +60,7 @@ def benchmark_api_llm(test_file, csv_path, hardware_type, name_col, score_col):
     with open(test_file, 'r') as f:
         queries = [line.strip() for line in f if line.strip()]
 
-    print(f"🧠 Benchmarking {len(queries)} queries using {GEN_MODEL_NAME} (Reasoning mode)...")
+    print(f"🧠 Benchmarking {len(queries)} queries using {GEN_MODEL_NAME} (Strict Match Mode)...")
     print(f"⚠️  Note: Respecting 15 RPM limit (4s delay between queries).")
     
     for q in queries:
@@ -82,20 +86,30 @@ def benchmark_api_llm(test_file, csv_path, hardware_type, name_col, score_col):
             for item in filtered[:15]:
                 candidates_str += f"{item[name_col]},{item[score_col]}\n"
             
-            sys_msg = "You are a hardware benchmark specialist. Your task is to match a messy user input to the correct canonical entry in a provided database."
+            sys_msg = (
+                "You are an elite hardware benchmark specialist. "
+                "Your task is to precisely map user hardware queries to the correct canonical entry in a provided database. "
+                "STRATEGY: \n"
+                "1. Analyze the input for specific model numbers, suffixes (K, X, X3D), and mobile/laptop indicators.\n"
+                "2. Look for exact matches in the provided candidate list first.\n"
+                "3. If an exact match is not found, select the entry that shares the same generation and performance tier.\n"
+                "4. CRITICAL: Distinguish between desktop and laptop/mobile versions. If the query says 'mobile', 'm', or 'laptop', you MUST pick a 'Mobile' or 'Laptop' entry from the list.\n"
+                "5. NEVER use internal knowledge of scores; only return scores provided in the list.\n"
+                "MANDATORY: Return the EXACT canonical name and score from the provided list in JSON format."
+            )
+            
             prompt = f"""
-I am looking for the benchmark score for: '{q}'
+Target Query: '{q}'
 
-Here is a list of the 15 most likely candidates from my database:
+Database Candidates (Top 15 likely matches):
 {candidates_str}
 
-Your task:
-1. Identify which entry in the list is the absolute best match for '{q}'.
-2. Note the EXACT score associated with that entry.
-3. Return ONLY valid JSON.
+Instruction:
+Identify which entry from the list above represents the hardware in the Target Query. 
+Note: If the user input is a partial ID (like '13700k'), match it to the full canonical name (like 'Intel Core i7-13700K').
 
-Structure:
-{{"comment": "<your reasoning>", "name": "<clean name from list>", "score": <number from list>}}
+Return ONLY JSON:
+{{"name": "<exact name from list>", "score": <exact number from list>, "comment": "<brief reason>"}}
 """
             resp_raw = call_gemini_generative(prompt, sys_msg)
             
@@ -109,15 +123,17 @@ Structure:
                 picked_score = parsed.get('score', -1)
                 comment = parsed.get('comment', 'Success')
                 
-                # Double-check that Gemini didn't invent a score
+                # Validation: Force-sync with actual CSV record to prevent ANY hallucination
                 actual_record = next((i for i in filtered[:15] if i[name_col].lower() == picked_name.lower()), None)
+                
                 if actual_record:
                     top1_name = actual_record[name_col]
                     top1_score = actual_record[score_col]
                 else:
-                    top1_name = picked_name
-                    top1_score = picked_score
-                    comment += " (Manual override: Picked entry outside string-match list)"
+                    # If LLM failed to pick a name exactly as spelled, fallback to the #1 heuristic match
+                    top1_name = filtered[0][name_col]
+                    top1_score = filtered[0][score_col]
+                    comment = f"LLM picked '{picked_name}' which was not in list. Falling back to heuristic #1."
             else:
                 raise ValueError("Response was not JSON")
 

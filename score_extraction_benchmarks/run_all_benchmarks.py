@@ -3,7 +3,9 @@ import os
 import time
 import pandas as pd
 import matplotlib.pyplot as plt
+import seaborn as sns
 import sys
+import numpy as np
 
 # Add subfolders to path for imports
 sys.path.append(os.path.dirname(__file__))
@@ -37,10 +39,10 @@ def calculate_metrics(results, gt_df):
         actual_name = gt_map[q]['Ground Truth Name']
         actual_score = float(gt_map[q]['Ground Truth Score'])
             
-        if res['top1_name'] == actual_name:
+        if str(res['top1_name']).lower() == str(actual_name).lower():
             top1_name_correct += 1
         
-        if actual_name in res['top3_names']:
+        if str(actual_name).lower() in [str(n).lower() for n in res['top3_names']]:
             top3_correct += 1
             
         try:
@@ -67,21 +69,98 @@ def calculate_metrics(results, gt_df):
         "Latency": sum(latencies) / valid_count
     }
 
-def save_individual_results(results, folder, method_name):
+def save_individual_results(results, folder, method_name, gt_df=None):
     df = pd.DataFrame(results)
-    # Ensure top3_names is saved as a string/list properly
+    
+    if gt_df is not None:
+        gt_map = {row['User Input']: row for _, row in gt_df.iterrows()}
+        df['ground_truth_name'] = df['query'].apply(lambda x: gt_map.get(x, {}).get('Ground Truth Name', 'N/A'))
+        df['ground_truth_score'] = df['query'].apply(lambda x: gt_map.get(x, {}).get('Ground Truth Score', -1))
+        
+        def check_correct(row):
+            try:
+                pred_s = float(str(row['top1_score']).replace(',', ''))
+                gt_s = float(str(row['ground_truth_score']).replace(',', ''))
+                return pred_s == gt_s
+            except:
+                return False
+        
+        df['score_correct'] = df.apply(check_correct, axis=1)
+        df['name_correct'] = df.apply(lambda row: str(row['top1_name']).lower() == str(row['ground_truth_name']).lower(), axis=1)
+
     if 'top3_names' in df.columns:
         df['top3_names'] = df['top3_names'].apply(lambda x: "|".join(x) if isinstance(x, list) else x)
-    path = os.path.join(os.path.dirname(__file__), folder, f"{method_name}_results.csv")
+    
+    out_dir = os.path.join(os.path.dirname(__file__), folder)
+    os.makedirs(out_dir, exist_ok=True)
+    
+    path = os.path.join(out_dir, f"{method_name}_results.csv")
     df.to_csv(path, index=False)
-    print(f"📄 Saved detailed results to {path}")
+    
+    # Save a small markdown report
+    report_path = os.path.join(out_dir, f"{method_name}_report.md")
+    with open(report_path, 'w') as f:
+        f.write(f"# Analytical Report: {method_name}\n\n")
+        if 'score_correct' in df.columns:
+            acc = df['score_correct'].mean() * 100
+            name_acc = df['name_correct'].mean() * 100
+            f.write(f"- **Score Accuracy**: {acc:.2f}%\n")
+            f.write(f"- **Name Accuracy**: {name_acc:.2f}%\n")
+        f.write(f"- **Avg Latency**: {df['latency'].mean():.2f}ms\n\n")
+        f.write("## Sample Failures (Top 5)\n\n")
+        if 'score_correct' in df.columns:
+            failures = df[~df['score_correct']].head(5)
+            if not failures.empty:
+                f.write("| Query | Predicted | Ground Truth | Comment |\n")
+                f.write("| :--- | :--- | :--- | :--- |\n")
+                for _, row in failures.iterrows():
+                    f.write(f"| {row['query']} | {row['top1_name']} ({row['top1_score']}) | {row['ground_truth_name']} ({row['ground_truth_score']}) | {row.get('comment', 'N/A')} |\n")
+            else:
+                f.write("No failures found! 🎉\n")
+
+    print(f"📄 Saved detailed results and report to {out_dir}")
+    return df
+
+def generate_heatmap(all_results_data, base_dir):
+    """
+    Generates a heatmap showing success/failure per entry and method.
+    all_results_data: list of (method_name, dataframe)
+    """
+    if not all_results_data:
+        return
+        
+    # Combine data for plotting
+    plot_data = []
+    for method, df in all_results_data:
+        temp = df[['query', 'score_correct']].copy()
+        temp['Method'] = method
+        plot_data.append(temp)
+        
+    combined = pd.concat(plot_data)
+    
+    # Pivot for heatmap
+    pivot_df = combined.pivot(index='Method', columns='query', values='score_correct')
+    
+    # Convert to numeric for plotting
+    pivot_df = pivot_df.astype(float)
+    
+    plt.figure(figsize=(20, 8))
+    sns.heatmap(pivot_df, cmap='RdYlGn', cbar=False, linewidths=.5)
+    plt.title('Score Extraction Accuracy: Method vs Query Entry (Green=Correct, Red=Incorrect)')
+    plt.xlabel('Hardware Queries')
+    plt.ylabel('Benchmarking Method')
+    plt.xticks(rotation=90, fontsize=8)
+    
+    plot_path = os.path.join(base_dir, "results/accuracy_heatmap.png")
+    os.makedirs(os.path.dirname(plot_path), exist_ok=True)
+    plt.tight_layout()
+    plt.savefig(plot_path)
+    print(f"📈 Generated accuracy heatmap at {plot_path}")
 
 def main():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     
     cpu_csv = os.path.join(base_dir, "benchmarks_source/passmark/cpu_benchmark_list.csv")
-    
-    # Merge GPU lists for comprehensive coverage
     desktop_gpu_csv = os.path.join(base_dir, "benchmarks_source/nanoreview/desktop_gpu_nanoreview.csv")
     laptop_gpu_csv = os.path.join(base_dir, "benchmarks_source/nanoreview/laptop_gpu_nanoreview.csv")
     gpu_csv = os.path.join(base_dir, "benchmarks_source/nanoreview/combined_gpu_benchmarks.csv")
@@ -93,55 +172,56 @@ def main():
         combined_gpu.to_csv(gpu_csv, index=False)
         print(f"📊 Created combined GPU benchmark list at {gpu_csv}")
     else:
-        gpu_csv = desktop_gpu_csv # Fallback
+        gpu_csv = desktop_gpu_csv
     
-    cpu_test = os.path.join(base_dir, "test_data/cpus_sample.txt")
-    gpu_test = os.path.join(base_dir, "test_data/gpus_sample.txt")
+    cpu_test = os.path.join(base_dir, "test_data/cpus.txt")
+    gpu_test = os.path.join(base_dir, "test_data/gpus.txt")
     cpu_gt_path = os.path.join(base_dir, "test_data/cpus_ground_truth.csv")
     gpu_gt_path = os.path.join(base_dir, "test_data/gpus_ground_truth.csv")
     
     cpu_gt = load_ground_truth(cpu_gt_path)
     gpu_gt = load_ground_truth(gpu_gt_path)
+    combined_gt = pd.concat([cpu_gt, gpu_gt])
     
-    methods = ["Fuzzy Matching", "Local LLM", "API LLM", "Embeddings-TFIDF", "Embeddings-Word2Vec", "Embeddings-BERT"]
     all_metrics = []
-    
+    all_results_data = []
     print("🚀 Starting Benchmarks...")
     
     # 1. Fuzzy Matching
     print("--- Running Fuzzy Matching ---")
     cpu_res = benchmark_fuzzy(cpu_test, cpu_csv, "CPU Name", "CPU Mark")
     gpu_res = benchmark_fuzzy(gpu_test, gpu_csv, "gpu_name", "geekbench_opencl")
-    save_individual_results(cpu_res + gpu_res, "fuzzy_matching", "fuzzy")
-    cpu_metrics = calculate_metrics(cpu_res, cpu_gt)
-    gpu_metrics = calculate_metrics(gpu_res, gpu_gt)
-    # Average CPU and GPU metrics
-    combined = {k: (cpu_metrics[k] + gpu_metrics[k]) / 2 for k in cpu_metrics}
+    df = save_individual_results(cpu_res + gpu_res, "fuzzy_matching", "fuzzy", combined_gt)
+    all_results_data.append(("Fuzzy", df))
+    cpu_m = calculate_metrics(cpu_res, cpu_gt)
+    gpu_m = calculate_metrics(gpu_res, gpu_gt)
+    combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
     all_metrics.append({"Method": "Fuzzy string matching", "External API": "No", **combined})
     
     # 2. Local LLM
     print("--- Running Local LLM ---")
     cpu_res = benchmark_local_llm(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
     gpu_res = benchmark_local_llm(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
-    save_individual_results(cpu_res + gpu_res, "local_llm", "local_llm")
-    cpu_metrics = calculate_metrics(cpu_res, cpu_gt)
-    gpu_metrics = calculate_metrics(gpu_res, gpu_gt)
-    combined = {k: (cpu_metrics[k] + gpu_metrics[k]) / 2 for k in cpu_metrics}
+    df = save_individual_results(cpu_res + gpu_res, "local_llm", "local_llm", combined_gt)
+    all_results_data.append(("Local LLM", df))
+    cpu_m = calculate_metrics(cpu_res, cpu_gt)
+    gpu_m = calculate_metrics(gpu_res, gpu_gt)
+    combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
     all_metrics.append({"Method": "Local LLM", "External API": "No", **combined})
 
     # 3. API LLM
     print("--- Running API LLM ---")
     cpu_res = benchmark_api_llm(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
     gpu_res = benchmark_api_llm(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
-    save_individual_results(cpu_res + gpu_res, "api_llm", "api_llm")
-    cpu_metrics = calculate_metrics(cpu_res, cpu_gt)
-    gpu_metrics = calculate_metrics(gpu_res, gpu_gt)
-    combined = {k: (cpu_metrics[k] + gpu_metrics[k]) / 2 for k in cpu_metrics}
+    df = save_individual_results(cpu_res + gpu_res, "api_llm", "api_llm", combined_gt)
+    all_results_data.append(("API LLM", df))
+    cpu_m = calculate_metrics(cpu_res, cpu_gt)
+    gpu_m = calculate_metrics(gpu_res, gpu_gt)
+    combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
     all_metrics.append({"Method": "API LLM", "External API": "Yes", **combined})
 
     # 4. Embeddings
     print("--- Running Embeddings (TF-IDF, Word2Vec, BERT) ---")
-    # CPU
     cpu_candidates = []
     with open(cpu_csv, 'r') as f: cpu_candidates = list(csv.DictReader(f))
     cpu_matcher = EmbeddingMatcher(cpu_candidates, "CPU Name")
@@ -149,7 +229,6 @@ def main():
     cpu_matcher.prepare_word2vec()
     cpu_matcher.prepare_bert()
     
-    # GPU
     gpu_candidates = []
     with open(gpu_csv, 'r') as f: gpu_candidates = list(csv.DictReader(f))
     gpu_matcher = EmbeddingMatcher(gpu_candidates, "gpu_name")
@@ -158,44 +237,21 @@ def main():
     gpu_matcher.prepare_bert()
     
     for emb_type in ["tfidf", "word2vec", "bert"]:
-        cpu_res = run_embedding_benchmark(cpu_matcher, emb_type, cpu_test, "CPU Name", "CPU Mark")
-        gpu_res = run_embedding_benchmark(gpu_matcher, emb_type, gpu_test, "gpu_name", "geekbench_opencl")
-        save_individual_results(cpu_res + gpu_res, "embeddings", emb_type)
-        cpu_metrics = calculate_metrics(cpu_res, cpu_gt)
-        gpu_metrics = calculate_metrics(gpu_res, gpu_gt)
-        combined = {k: (cpu_metrics[k] + gpu_metrics[k]) / 2 for k in cpu_metrics}
+        cpu_res = run_embedding_benchmark(cpu_matcher, emb_type, cpu_test, "CPU Name", "CPU Mark", cpu_candidates)
+        gpu_res = run_embedding_benchmark(gpu_matcher, emb_type, gpu_test, "gpu_name", "geekbench_opencl", gpu_candidates)
+        df = save_individual_results(cpu_res + gpu_res, "embeddings", emb_type, combined_gt)
+        all_results_data.append((f"Embeddings ({emb_type})", df))
+        cpu_m = calculate_metrics(cpu_res, cpu_gt)
+        gpu_m = calculate_metrics(gpu_res, gpu_gt)
+        combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
         all_metrics.append({"Method": f"Embeddings ({emb_type})", "External API": "Optional", **combined})
 
-    # Create Final Table
-    df = pd.DataFrame(all_metrics)
-    results_path = os.path.join(base_dir, "results/benchmark_results.csv")
-    df.to_csv(results_path, index=False)
+    df_final = pd.DataFrame(all_metrics)
+    df_final.to_csv(os.path.join(base_dir, "results/benchmark_results.csv"), index=False)
+    print("\n=== Final Benchmark Results ===\n", df_final.to_string(index=False))
     
-    # Print Table
-    print("\n=== Final Benchmark Results ===")
-    print(df.to_string(index=False))
-    
-    # Plotting
-    plt.figure(figsize=(12, 6))
-    df_plot = df.set_index("Method")
-    df_plot[["Score Finding Accuracy", "Name Finding Accuracy", "Top-3"]].plot(kind="bar", ax=plt.gca())
-    plt.title("Score and Name Extraction Accuracy by Method")
-    plt.ylabel("Accuracy")
-    plt.xticks(rotation=45)
-    plt.tight_layout()
-    plot_accuracy_path = os.path.join(base_dir, "results/accuracy_plot.png")
-    plt.savefig(plot_accuracy_path)
-    
-    plt.figure(figsize=(12, 6))
-    df_plot["Latency"].plot(kind="bar", color='orange')
-    plt.title("Average Latency by Method (ms)")
-    plt.ylabel("Latency (ms)")
-    plt.xticks(rotation=45)
-    plt.tight_layout()
-    plot_latency_path = os.path.join(base_dir, "results/latency_plot.png")
-    plt.savefig(plot_latency_path)
-
-    print(f"\n✅ Benchmarking complete. Results saved in {os.path.join(base_dir, 'results/')}")
+    # Generate heatmap plot
+    generate_heatmap(all_results_data, base_dir)
 
 if __name__ == "__main__":
     main()
