@@ -170,11 +170,11 @@ JSON STRUCTURE:
         parsed = {}
         try: parsed = json.loads(result)
         except:
-            match = re.search(r'-?\\d+', result)
+            match = re.search(r'-?\d+', result)
             if match: return json.dumps({'comment': 'extracted', 'score': int(match.group())})
         if parsed and 'name' in parsed:
             picked_name = str(parsed['name']).strip().lower()
-            lines = filtered_csv.strip().split('\\n')
+            lines = filtered_csv.strip().split('\n')
             if len(lines) > 1:
                 for line in lines[1:]:
                     parts = line.split(',')

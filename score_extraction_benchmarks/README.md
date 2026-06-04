@@ -27,21 +27,21 @@ There is a clear trade-off between intelligence and speed. While embeddings are 
 
 | Extraction Method | CPU Source | GPU Source | Accuracy | Latency |
 | :--- | :--- | :--- | :--- | :--- |
-| **Local LLM (Qwen-2.5:7b)** | **PassMark** | **NanoReview** | **85.0%** | 940ms |
-| **Local LLM (Ministral-3:3b)** | PassMark | NanoReview | 79.3% | 848ms |
+| **Local LLM (Ministral-3:3b)** | **PassMark** | **NanoReview** | **79.3%** | **848ms** |
+| **Local LLM (Qwen-2.5:7b)** | PassMark | NanoReview | 85.0% | 940ms |
 | **Embeddings (BERT)** | PassMark | NanoReview | 62.7% | 4.3ms |
 | **Fuzzy Matching** | PassMark | NanoReview | 62.3% | 0.4ms |
 | **Embeddings (TF-IDF)** | PassMark | NanoReview | 60.0% | 0.5ms |
 
 ## 💡 Strategic Conclusion: Why Ollama Wins
 
-Our research concludes that **Local LLMs via Ollama** are the only viable solution for high-accuracy score extraction in a production environment:
+Our research concludes that **Local LLMs via Ollama** are the only viable solution for high-accuracy score extraction in a production environment. While **Qwen-2.5:7b** offers the highest raw accuracy (85%), **Ministral-3:3b** serves as the repository default due to its superior balance of performance (lower latency) and strong reliability (80% accuracy) on resource-constrained nodes.
 
-1.  **The "Semantic Repair" Edge**: Mathematical methods drop to **~60% accuracy** under extreme noise. **Qwen-2.5:7b** maintains **85% reliability**.
-2.  **Cost-Zero Scalability**: API LLMs charge per query. Ollama provides near-API intelligence at **zero per-query cost**, saving thousands of dollars in operating expenses.
-3.  **Cross-Database Robustness**: Our transition to **PassMark for CPUs** proved that the LLM's repair logic is universal and "future-proof."
+1.  **The "Semantic Repair" Edge**: Mathematical methods drop to **~60% accuracy** under extreme noise. LLMs maintain high reliability by "repairing" noisy identifiers.
+2.  **Cost-Zero Scalability**: Ollama provides near-API intelligence at **zero per-query cost**, saving significant operating expenses compared to paid APIs.
+3.  **Cross-Database Robustness**: The repair logic is universal across both **PassMark** and **NanoReview** databases.
 
 ---
 **Status**: Finalized & Pushed  
-**Primary Configuration**: `qwen2.5:7b` via Ollama  
+**Primary Configuration**: `ministral-3:3b` via Ollama  
 **Dataset**: 300 Samples (150 PassMark CPU / 150 NanoReview GPU)

@@ -25,7 +25,7 @@ if not os.path.exists(CPU_CSV_PATH):
             CPU_CSV_PATH = p
             break
 
-MAX_CANDIDATES_TO_LLM = 15
+MAX_CANDIDATES_TO_LLM = 40
 
 def load_cpu_list(csv_path):
     cpus = []
@@ -54,19 +54,18 @@ def _strip_code_fences(text):
     return cleaned.strip()
 
 def normalize_cpu_name_with_llm(user_input):
-    model_name = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
-    system_content = """You are a strict CPU model name extractor. 
-Your ONLY job is to extract the core model identifier from the user input.
-1. DO NOT change numbers (e.g., if user says '13700', do not change to '13900').
-2. DO NOT add brands like 'Intel', 'AMD', or 'Ryzen' if they are not in the input.
-3. Output ONLY the core model ID.
-
-Examples:
-- Input: 'i7 13700k' -> Output: '13700k'
-- Input: 'ryzen 5 3600' -> Output: '3600'
-- Input: 'my cpu is a 12900k intel' -> Output: '12900k'
+    model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+    system_content = """You are an expert hardware nomenclature specialist.
+Your task is to isolate the core model identifier from a hardware query.
+GUIDELINES:
+1. Strip brand names (Intel, AMD) and generic terms (CPU, processor, core).
+2. Keep generation and performance tier identifiers (e.g., i7, Ryzen 9, Ultra 7).
+3. Preserve all suffixes (K, KF, X, X3D, G) as they are critical for benchmarking.
+4. If a brand like 'Apple' is mentioned, keep the 'M' series designation (e.g., M2 Max).
+5. If the query is descriptive (e.g. '14th gen flagship'), return the most likely specific model identifier (e.g. '14900K').
+6. Output ONLY the cleaned, canonical-style model string.
 """
-    prompt = f"Input: '{user_input}'\nOutput:"
+    prompt = f"Extract model from: '{user_input}'"
     try:
         response = chat(
             model=model_name,
@@ -85,28 +84,23 @@ def _score_cpu_match(query_text, query_tokens, cpu_name):
     if not name_text: return 0
     name_tokens = name_text.split()
     name_token_set = set(name_tokens)
-    score = 0.0
-    matched = False
-    if query_text == name_text:
-        score += 300
-        matched = True
-    if query_text and query_text in name_text:
-        score += 120
-        matched = True
+    
+    # Keyword match score
+    keyword_score = 0
     for token in query_tokens:
         if token in name_token_set:
-            score += 40
-            matched = True
-            continue
-        if any(name_token.startswith(token) for name_token in name_tokens):
-            score += 22
-            matched = True
-            continue
-        if any(token in name_token for name_token in name_tokens):
-            score += 12
-            matched = True
-    score += SequenceMatcher(None, query_text, name_text).ratio() * 60
-    return score if matched else 0
+            keyword_score += 50
+        elif any(token in nt for nt in name_tokens):
+            keyword_score += 20
+            
+    # Fuzzy match score
+    fuzzy_score = SequenceMatcher(None, query_text, name_text).ratio() * 100
+    
+    # Bonus for exact start
+    if name_text.startswith(query_text) or query_text.startswith(name_text):
+        keyword_score += 30
+
+    return keyword_score + fuzzy_score
 
 def filter_cpus(cpus, normalized_query):
     if not normalized_query: return []
@@ -116,7 +110,7 @@ def filter_cpus(cpus, normalized_query):
     scored_cpus = []
     for cpu in cpus:
         score = _score_cpu_match(query_text, query_tokens, cpu['CPU Name'])
-        if score > 0: scored_cpus.append((score, cpu))
+        scored_cpus.append((score, cpu))
     scored_cpus.sort(key=lambda item: (-item[0], len(item[1]['CPU Name']), item[1]['CPU Name']))
     return [cpu for _, cpu in scored_cpus[:MAX_CANDIDATES_TO_LLM]]
 
@@ -177,8 +171,7 @@ JSON STRUCTURE:
             parsed = json.loads(result)
         except:
             match = re.search(r'-?\d+', result)
-            if match: return json.dumps({'comment': 'extracted from text', 'score': int(match.group()), 'name': 'Extracted'})
-        
+            if match: return json.dumps({'comment': 'extracted from text', 'score': int(match.group())})
         if parsed and 'name' in parsed:
             picked_name = str(parsed['name']).strip().lower()
             lines = filtered_csv.strip().split('\n')
@@ -194,15 +187,18 @@ JSON STRUCTURE:
                                 'score': int(float(cand_score.replace(',', ''))),
                                 'name': cand_name
                             })
-        if 'score' in parsed: 
-            if 'name' not in parsed: parsed['name'] = "Unknown"
-            return json.dumps(parsed)
+        if 'score' in parsed: return json.dumps(parsed)
     except Exception: pass
     if top_fallback_cpu:
         try:
-            return json.dumps({'comment': 'fallback to top candidate', 'score': int(float(str(top_fallback_cpu['CPU Mark']).replace(',', ''))), 'name': top_fallback_cpu['CPU Name']})
+            return json.dumps({
+                'comment': 'fallback to top candidate', 
+                'score': int(float(str(top_fallback_cpu['CPU Mark']).replace(',', ''))), 
+                'name': top_fallback_cpu['CPU Name']
+            })
         except: pass
     return json.dumps({'comment': 'no match found', 'score': -1})
+
 
 def main():
     try:
