@@ -57,13 +57,14 @@ def generate_gt(test_file, db_path, name_col, score_col, output_path):
 
 # Paths
 base = "score_extraction_benchmarks"
-cpu_db = os.path.join(base, "benchmarks_source/passmark/cpu_benchmark_list.csv")
+cpu_db_path = os.path.join(base, "benchmarks_source/nanoreview/desktop_cpu_nanoreview.csv")
 gpu_db_d = os.path.join(base, "benchmarks_source/nanoreview/desktop_gpu_nanoreview.csv")
 gpu_db_l = os.path.join(base, "benchmarks_source/nanoreview/laptop_gpu_nanoreview.csv")
 
 # Merge GPU DBs for matching
 gpu_db = {}
 for path in [gpu_db_d, gpu_db_l]:
+    if not os.path.exists(path): continue
     with open(path, 'r') as f:
         reader = csv.DictReader(f)
         for row in reader:
@@ -77,5 +78,6 @@ with open(combined_gpu_path, 'w', newline='') as f:
     for name, row in gpu_db.items():
         writer.writerow({'gpu_name': name, 'geekbench_opencl': row['geekbench_opencl']})
 
-generate_gt(os.path.join(base, "test_data/cpus.txt"), cpu_db, "CPU Name", "CPU Mark", os.path.join(base, "test_data/cpus_ground_truth.csv"))
+# CPUs now use Nanoreview (multi_core score as the primary benchmark)
+generate_gt(os.path.join(base, "test_data/cpus.txt"), cpu_db_path, "cpu_name", "multi_core", os.path.join(base, "test_data/cpus_ground_truth.csv"))
 generate_gt(os.path.join(base, "test_data/gpus.txt"), combined_gpu_path, "gpu_name", "geekbench_opencl", os.path.join(base, "test_data/gpus_ground_truth.csv"))

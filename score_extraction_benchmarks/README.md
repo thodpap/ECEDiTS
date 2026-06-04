@@ -5,7 +5,7 @@ This directory contains a benchmarking suite designed to evaluate different meth
 ## 🧪 Benchmarking Methods
 
 1.  **Fuzzy String Matching**: Uses the `RapidFuzz` library to find the closest string match based on character similarity (specifically `token_sort_ratio`).
-2.  **Local LLM (Ollama)**: Employs a locally running LLM (default: `ministral-3:3b` via Ollama) to first normalize the name and then pick the best match from a filtered list.
+2.  **Local LLM (Ollama)**: Employs a locally running LLM (default: `qwen2.5:7b` via Ollama) to first normalize the name and then pick the best match from a filtered list.
 3.  **API LLM (Gemini)**: Uses the **Gemini 1.5 Flash** API for high-precision normalization and score extraction.
 4.  **Embeddings**:
     *   **TF-IDF**: A classic statistical method that treats names as "bags of words" and measures similarity using cosine distance.

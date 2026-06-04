@@ -1,30 +1,231 @@
-RTX 4090
-RX 7900M
-RTX 4080
-Radeon 890M
-RTX 4070 Ti
-RX 7800 XT
-RTX 3090 Ti
-RX 6950 XT
-RTX 3090
-RX 6900 XT
-RTX 3080 Ti
-RX 6800 XT
-RTX 3080
-RX 6800M
-RTX 3070 Ti
-RX 6750 XT
-RTX 3070
-RX 6700 XT
-RTX 3060
-RX 6650 XT
-RTX 3060 Ti
-RX 6600 XT
-RTX 2080 Ti
-RX 5700 XT
-RTX 2080 SUPER
-RX 7900M
-RTX 2080
-RX 5600 XT
-RTX 2070 SUPER
-RX 5500 XT
+pro60000blackwell
+rtx 5090
+4090
+rtx 55080
+6000ada
+rx 7900 xtx
+408 0super
+rtx 4080
+5070ti
+rtx 5000 da
+7900 xt
+rtx 4070 ti super
+90700xt
+rtx 3090 ti
+4070 ti
+rxx 9070
+4500ada
+rx 7900 gre
+3090
+rtx 5070
+4070super
+rtx 3080 t
+arc pro b70
+rx 6950 xt
+7800xt
+rx 6900 xt
+3080
+rtx  4070
+m3ultragpu(80core)
+rx 6800 xt
+5060 ti (61gb)
+rx 7700 xt
+5060ti(8gb)
+rt x4000 ada
+3070 ti
+rx 6800
+9060xt
+rtx 4060 ti 16gb
+2080 ti
+rt x5060
+4060ti8gb
+rtx 3070
+6750 xt
+rtx 2000 ada
+6700xt
+rtx  2080 super
+3060 ti
+arc b580
+2080
+arc a770
+7600 xt
+rtx 44060
+5050
+rx 7600
+2070 supre
+rtx 3060
+arca750
+rc b570
+gtx 1080 ti
+rx 6650 xt
+2060ssuper
+rtx 2070
+5700 xt
+rx 6600 xt
+arca580
+rx 6600
+2060
+gtx 1080
+5600xt
+rtx 3050
+gtx 1660 ti
+gtx 1070 ti
+gtx16660super
+gtx 1070
+gtx 980 ti
+gtx1 660
+6500xt
+rx 590
+gtx 1650 sper
+rx 5500 xt
+580
+gtx 1006
+570
+arc a380
+gtx970
+gtx 1650
+gtx 1050 ti
+tgx 960
+560
+gtx 1050
+55090 lptp
+rtx pro 5000 lptp (blackwell)
+5080lptp
+rtx 44090 lptp
+m5 max gpu (40-core)
+rtx pro 4000 lptp (blackwell)
+5070tilpptp
+rtx 5000 lptp (ada)
+m5 max gpu (32-core)
+rt x4080 lptp
+7900m
+rtx 4000 lptp (ada)
+m4 mx gpu (40-core)
+rtx a5500 lptp
+5070lptp
+rtx pro 3000 lptp b(lackwell)
+3500 lptp (ada)
+m4 max gpu (32-core)
+5060lpttp
+m3 max gpu (40 core)
+m5 pro gpu (20-core)
+rtx 4070 lptp
+m5progpu(16core)
+rtx 3080 ti lptp
+pr 2000 lptp (blackwell)
+rtx a4500 lptp
+m1ultragpu(64core)
+rtx 3000 lptp (da)
+3080 lptp
+rtx pro 500 lptp (blackwell)
+8600s
+m4 pro gpu (20 core)
+a5000 lptp
+rtx 3070 tii lptp
+pro1000lptp(blackwell)
+m5 gpu (10 core)
+5500 lptp
+m2 max gpu (38-core)
+4060lptp
+m4 por gpu (16 core)
+7700s
+m1 max gpu (32-core)
+500lptp((ada)
+rtx 1000 lptp (ada)
+3070 lptp
+ex3 gpu
+7600mxt
+rtx 2080 mob
+6850m xtt
+rx 7600s
+6800m
+8050s
+2000 lptp (ada)
+rx 6700m
+6800s
+m3 pro gpu (18 core)
+a3000 lptp
+arrc b370
+arcb390
+rx 6700s
+3060 lppt
+rtx 4050 lptp
+m4gpu(8core)
+m4 gpu (10 ocre)
+m2 pro gpu (19-core)
+arc 140v
+2700mob
+rx 6600m
+m3 gpu (10-core)
+acr 130v
+m1progpu(16core)
+a18 pro gpu
+mx570
+arc igpu (7-cores)
+arcigpu(8cores)
+rtx 3050 t lptp
+890m
+8040s
+rc140t
+rx 6500m
+a2000 lptp
+m2 gpu ((8-core)
+gtx1660timob
+rtx 2060 mob
+3050 lpptp
+880m
+a1000lptp
+arc 13t0
+2050 mob
+arc igpu (4-cores)
+780m
+gtx 1080 mob
+a500 lptp
+m1 gp (8-core)
+t600lptp
+adreno x1 45
+gtx 1560 ti mob
+gtx 1070 mob
+680m
+acr 3 a370m
+760m
+860m
+5500m
+gtx 1650 mob
+t550 lptp
+740m
+660m
+pro 5300m
+adreon x1-85
+mx550
+840m
+iris pllus gpu g7 (64eu)
+gpu igpu (ryzen 7000)
+rx vega 6
+risxegpug7(96eu)
+uhd gpu (64 eu)
+610m
+rx vga 8
+mx230
+gtx 1050 ti mob
+gtx 1050 mb
+rx vega 7
+uhdgpuxeg4(48eu)
+uhd gpu xe (332 eu)
+iris xe gpu g7 (80eu)
+mx450
+uhdgpu770
+uhd gpu 620
+uhd gpu gen 11 (24 eu)
+hud gpu 630
+uhdgpu730
+rx vega 10
+uhd gpu gen 11 (32 eu))
+mx350
+vega3
+uhd gup (16 eu)
+vega 11
+uhd gpu 750
+mx303
+uhd gpu g1
+mx250
