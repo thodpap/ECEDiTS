@@ -54,7 +54,7 @@ def _strip_code_fences(text):
     return cleaned.strip()
 
 def normalize_cpu_name_with_llm(user_input):
-    model_name = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
+    model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
     system_content = """You are an expert hardware nomenclature specialist.
 Your task is to isolate the core model identifier from a hardware query.
 GUIDELINES:
@@ -135,7 +135,7 @@ def convert_filtered_to_csv(filtered_cpus):
     return csv_content
 
 def query_ollama_for_score(cpu_name, normalized_query, filtered_csv, top_fallback_cpu):
-    model_name = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
+    model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
     system_msg = """You are an elite hardware benchmark matching engine.
 Your goal is to map a user's hardware query to the most accurate entry in the provided database snippet.
 

@@ -10,15 +10,15 @@ from ollama import ChatResponse
 # Path resolution logic varies slightly, but we'll try to be robust
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 # Default paths
-CPU_CSV_PATH = os.path.join(SCRIPT_DIR, '../../score_extraction_benchmarks/benchmarks_source/nanoreview/desktop_cpu_nanoreview.csv')
+CPU_CSV_PATH = os.path.join(SCRIPT_DIR, '../../score_extraction_benchmarks/benchmarks_source/passmark/cpu_benchmark_list.csv')
 
 # Search for the CSV if not found at default
 if not os.path.exists(CPU_CSV_PATH):
     possible_paths = [
-        os.path.join(SCRIPT_DIR, '../../../../../score_extraction_benchmarks/benchmarks_source/nanoreview/desktop_cpu_nanoreview.csv'),
-        os.path.join(SCRIPT_DIR, '../../../../../../score_extraction_benchmarks/benchmarks_source/nanoreview/desktop_cpu_nanoreview.csv'),
-        os.path.join(SCRIPT_DIR, '../benchmarks_source/nanoreview/desktop_cpu_nanoreview.csv'),
-        os.path.join(SCRIPT_DIR, '../../benchmarks_source/nanoreview/desktop_cpu_nanoreview.csv')
+        os.path.join(SCRIPT_DIR, '../../../../../score_extraction_benchmarks/benchmarks_source/passmark/cpu_benchmark_list.csv'),
+        os.path.join(SCRIPT_DIR, '../../../../../../score_extraction_benchmarks/benchmarks_source/passmark/cpu_benchmark_list.csv'),
+        os.path.join(SCRIPT_DIR, '../benchmarks_source/passmark/cpu_benchmark_list.csv'),
+        os.path.join(SCRIPT_DIR, '../../benchmarks_source/passmark/cpu_benchmark_list.csv')
     ]
     for p in possible_paths:
         if os.path.exists(p):
@@ -110,11 +110,11 @@ def filter_cpus(cpus, normalized_query):
     
     scored_cpus = []
     for cpu in cpus:
-        score = _score_cpu_match(query_text, query_tokens, cpu['cpu_name'])
+        score = _score_cpu_match(query_text, query_tokens, cpu['CPU Name'])
         scored_cpus.append((score, cpu))
     
     # Sort by score descending
-    scored_cpus.sort(key=lambda item: (-item[0], len(item[1]['cpu_name']), item[1]['cpu_name']))
+    scored_cpus.sort(key=lambda item: (-item[0], len(item[1]['CPU Name']), item[1]['CPU Name']))
     return [cpu for _, cpu in scored_cpus[:MAX_CANDIDATES_TO_LLM]]
 
 def get_live_input():
@@ -129,9 +129,9 @@ def get_live_input():
     return user_input, normalized_query, filter_cpus(cpus, normalized_query)
 
 def convert_filtered_to_csv(filtered_cpus):
-    csv_content = "cpu_name,single_core,multi_core\n"
+    csv_content = "CPU Name,CPU Mark\n"
     for cpu in filtered_cpus:
-        csv_content += f"{cpu['cpu_name']},{cpu['single_core']},{cpu['multi_core']}\n"
+        csv_content += f"{cpu['CPU Name']},{cpu['CPU Mark']}\n"
     return csv_content
 
 def query_ollama_for_score(cpu_name, normalized_query, filtered_csv, top_fallback_cpu):
@@ -142,7 +142,7 @@ Your goal is to map a user's hardware query to the most accurate entry in the pr
 PRECISION RULES:
 1. Exact match on model number and suffix (K, KF, X, X3D) is mandatory if it exists.
 2. Distinguish between 'Ultra' and 'Core' series.
-3. Ensure the 'multi_core' score is copied exactly from the CSV data provided.
+3. Ensure the 'CPU Mark' score is copied exactly from the CSV data provided.
 4. If no exact match exists, pick the most logical performance equivalent based on your extensive knowledge.
 5. Provide a brief technical justification for your choice."""
 
@@ -158,8 +158,7 @@ JSON STRUCTURE:
 {{
   "comment": "technical justification",
   "name": "Exact name from CSV",
-  "score": integer_multi_core_score,
-  "single_core": integer_single_core_score
+  "score": integer_cpu_mark
 }}
 """
     try:
@@ -182,15 +181,13 @@ JSON STRUCTURE:
             if len(lines) > 1:
                 for line in lines[1:]:
                     parts = line.split(',')
-                    if len(parts) >= 3:
+                    if len(parts) >= 2:
                         cand_name = parts[0].strip()
-                        cand_single = parts[1].strip()
-                        cand_multi = parts[2].strip()
+                        cand_score = parts[1].strip()
                         if picked_name == cand_name.lower() or cand_name.lower() in picked_name:
                             return json.dumps({
                                 'comment': parsed.get('comment', 'matched and validated'),
-                                'score': int(float(cand_multi.replace(',', ''))),
-                                'single_core': int(float(cand_single.replace(',', ''))),
+                                'score': int(float(cand_score.replace(',', ''))),
                                 'name': cand_name
                             })
         if 'score' in parsed: return json.dumps(parsed)
@@ -199,9 +196,8 @@ JSON STRUCTURE:
         try:
             return json.dumps({
                 'comment': 'fallback to top candidate', 
-                'score': int(float(str(top_fallback_cpu['multi_core']).replace(',', ''))), 
-                'single_core': int(float(str(top_fallback_cpu['single_core']).replace(',', ''))),
-                'name': top_fallback_cpu['cpu_name']
+                'score': int(float(str(top_fallback_cpu['CPU Mark']).replace(',', ''))), 
+                'name': top_fallback_cpu['CPU Name']
             })
         except: pass
     return json.dumps({'comment': 'no match found', 'score': -1})

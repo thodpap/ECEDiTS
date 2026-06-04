@@ -8,10 +8,10 @@ from ollama import chat
 
 # Assuming local_llm code is available or we re-implement the filter logic
 try:
-    from .cpu.cpu_terminal_nanoreview import filter_cpus, normalize_cpu_name_with_llm
+    from .cpu.cpu_terminal_passmark import filter_cpus, normalize_cpu_name_with_llm
     from .gpu.gpu_terminal_nanoreview import normalize_gpu_name_with_llm, filter_gpus
 except ImportError:
-    from cpu.cpu_terminal_nanoreview import filter_cpus, normalize_cpu_name_with_llm
+    from cpu.cpu_terminal_passmark import filter_cpus, normalize_cpu_name_with_llm
     from gpu.gpu_terminal_nanoreview import normalize_gpu_name_with_llm, filter_gpus
 
 def load_csv(path):

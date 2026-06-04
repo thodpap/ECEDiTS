@@ -8,7 +8,7 @@ def extreme_commoner(name, i):
     q = str(name).lower()
     
     # 1. Total Brand/Series Removal (The 'Lazy User')
-    q = q.replace("nvidia ", "").replace("geforce ", "").replace("intel core ", "").replace("amd ryzen ", "").replace("apple ", "").replace("radeon ", "")
+    q = q.replace("nvidia ", "").replace("geforce ", "").replace("intel core ", "").replace("amd ryzen ", "").replace("apple ", "").replace("radeon ", "").replace("intel ", "").replace("amd ", "")
     
     # 2. Fragmented Naming (Users often omit 'RTX', 'RX', or 'i9')
     if i % 2 == 0:
@@ -47,22 +47,27 @@ def normalize_names():
     random.seed(1337) # For consistency
     base_dir = os.path.dirname(os.path.abspath(__file__))
     
-    cpu_csv = os.path.join(base_dir, "benchmarks_source/nanoreview/desktop_cpu_nanoreview.csv")
+    # CPU now uses PassMark
+    cpu_csv = os.path.join(base_dir, "benchmarks_source/passmark/cpu_benchmark_list.csv")
     gpu_csv = os.path.join(base_dir, "benchmarks_source/nanoreview/combined_gpu_benchmarks.csv")
     
     cpu_df = pd.read_csv(cpu_csv)
     gpu_df = pd.read_csv(gpu_csv)
     
     # Scale to 200 CPUs and 250 GPUs
-    top_cpus = cpu_df.head(200).copy()
-    top_gpus = gpu_df.head(250).copy()
+    # We sort by score to get the most "famous" ones at the top
+    cpu_df = cpu_df.sort_values(by='CPU Mark', ascending=False)
+    gpu_df = gpu_df.sort_values(by='geekbench_opencl', ascending=False)
+    
+    top_cpus = cpu_df.head(150).copy()
+    top_gpus = gpu_df.head(150).copy()
     
     cpu_queries = []
     cpu_gt = []
     
-    for i, row in top_cpus.iterrows():
-        name = row['cpu_name']
-        score = row['multi_core']
+    for i, (idx, row) in enumerate(top_cpus.iterrows()):
+        name = row['CPU Name']
+        score = row['CPU Mark']
         query = extreme_commoner(name, i)
         cpu_queries.append(query)
         cpu_gt.append({"User Input": query, "Ground Truth Name": name, "Ground Truth Score": score})
@@ -70,7 +75,7 @@ def normalize_names():
     gpu_queries = []
     gpu_gt = []
     
-    for i, row in top_gpus.iterrows():
+    for i, (idx, row) in enumerate(top_gpus.iterrows()):
         name = row['gpu_name']
         score = row['geekbench_opencl']
         query = extreme_commoner(name, i)
@@ -86,7 +91,7 @@ def normalize_names():
     pd.DataFrame(cpu_gt).to_csv(os.path.join(base_dir, "test_data/cpus_ground_truth.csv"), index=False)
     pd.DataFrame(gpu_gt).to_csv(os.path.join(base_dir, "test_data/gpus_ground_truth.csv"), index=False)
     
-    print(f"🔥 Created MASSIVE EXTREME test set with {len(cpu_gt)} CPUs and {len(gpu_gt)} GPUs (Total: {len(cpu_gt)+len(gpu_gt)}).")
+    print(f"🔥 Created MASSIVE EXTREME test set using PASSMARK for CPUs ({len(cpu_gt)} CPUs and {len(gpu_gt)} GPUs).")
 
 if __name__ == "__main__":
     normalize_names()

@@ -132,30 +132,39 @@ def convert_filtered_to_csv(filtered_gpus):
 
 def query_ollama_for_score(gpu_name, normalized_query, filtered_csv, top_fallback_cpu):
     model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+    system_msg = """You are an elite GPU benchmark matching engine.
+Your goal is to map a user's GPU query to the most accurate entry in the provided database snippet.
+
+PRECISION RULES:
+1. Exact match on model number and suffix (Ti, Super, XT, XTX) is mandatory if it exists.
+2. Distinguish between Desktop and Laptop/Mobile versions.
+3. Ensure the 'geekbench_opencl' score is copied exactly from the CSV data provided.
+4. If no exact match exists, pick the most logical performance equivalent based on your extensive knowledge.
+5. Provide a brief technical justification for your choice."""
+
     prompt = f"""
-Context:
-- User asked for: '{gpu_name}'
-- Normalized search key: '{normalized_query}'
-- Trusted benchmark database (filtered to top candidates):
+USER QUERY: '{gpu_name}'
+NORMALIZED KEY: '{normalized_query}'
+
+CANDIDATE DATABASE (CSV):
 {filtered_csv}
 
-Your task:
-1. Find the GPU in the list that best matches what the user was asking for.
-2. CRITICAL: Return ONLY the exact 'geekbench_opencl' score from the list. Do not invent scores.
-3. If exact match exists, use it.
-4. If multiple similar options exist, prefer the closest name similarity.
-
-Return ONLY valid JSON:
-{{\"comment\": \"<brief explanation>\", \"score\": <geekbench_opencl score from list>, \"name\": \"<picked name from list>\"}}
+INSTRUCTION: Identify the best match and return its data in JSON format.
+JSON STRUCTURE:
+{{
+  "comment": "technical justification",
+  "name": "Exact name from CSV",
+  "score": integer_opencl_score
+}}
 """
     try:
-        response = chat(model=model_name, messages=[{'role': 'system','content': "You are a GPU benchmark database matcher expert."}, {'role': 'user','content': prompt}])
+        response = chat(model=model_name, messages=[{'role': 'system','content': system_msg}, {'role': 'user','content': prompt}])
         result = _strip_code_fences(response.message.content.strip())
         parsed = {}
         try: parsed = json.loads(result)
         except:
             match = re.search(r'-?\d+', result)
-            if match: return json.dumps({'comment': 'extracted', 'score': int(match.group())})
+            if match: return json.dumps({'comment': 'extracted', 'score': int(match.group()), 'name': 'Extracted'})
         if parsed and 'name' in parsed:
             picked_name = str(parsed['name']).strip().lower()
             lines = filtered_csv.strip().split('\n')
@@ -163,9 +172,17 @@ Return ONLY valid JSON:
                 for line in lines[1:]:
                     parts = line.split(',')
                     if len(parts) >= 2:
-                        if picked_name == parts[0].strip().lower():
-                            return json.dumps({'comment': parsed.get('comment', 'validated'), 'score': int(float(parts[1].replace(',', ''))), 'name': parts[0].strip()})
-        if 'score' in parsed: return json.dumps(parsed)
+                        cand_name = parts[0].strip()
+                        cand_score = parts[1].strip()
+                        if picked_name == cand_name.lower() or cand_name.lower() in picked_name:
+                            return json.dumps({
+                                'comment': parsed.get('comment', 'validated'),
+                                'score': int(float(cand_score.replace(',', ''))),
+                                'name': cand_name
+                            })
+        if 'score' in parsed:
+            if 'name' not in parsed: parsed['name'] = "Unknown"
+            return json.dumps(parsed)
     except: pass
     if top_fallback_cpu:
         try: return json.dumps({'comment': 'fallback', 'score': int(float(str(top_fallback_cpu['geekbench_opencl']).replace(',', ''))), 'name': top_fallback_cpu['gpu_name']})

@@ -68,7 +68,8 @@ def calculate_metrics(results, gt_df):
 def main():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     
-    cpu_csv = os.path.join(base_dir, "benchmarks_source/nanoreview/desktop_cpu_nanoreview.csv")
+    # CPU now uses PassMark
+    cpu_csv = os.path.join(base_dir, "benchmarks_source/passmark/cpu_benchmark_list.csv")
     gpu_csv = os.path.join(base_dir, "benchmarks_source/nanoreview/combined_gpu_benchmarks.csv")
     
     cpu_test = os.path.join(base_dir, "test_data/cpus.txt")
@@ -81,10 +82,11 @@ def main():
     
     all_metrics = []
     print("🚀 Starting Non-API Benchmarks (Fuzzy, Local LLM Ministral & Qwen, Embeddings)...")
+    print(f"📊 Using PASSMARK for CPUs and NANOREVIEW for GPUs.")
     
     # 1. Fuzzy Matching
     print("--- Running Fuzzy Matching ---")
-    cpu_res = benchmark_fuzzy(cpu_test, cpu_csv, "cpu_name", "multi_core")
+    cpu_res = benchmark_fuzzy(cpu_test, cpu_csv, "CPU Name", "CPU Mark")
     gpu_res = benchmark_fuzzy(gpu_test, gpu_csv, "gpu_name", "geekbench_opencl")
     cpu_m = calculate_metrics(cpu_res, cpu_gt)
     gpu_m = calculate_metrics(gpu_res, gpu_gt)
@@ -93,7 +95,7 @@ def main():
     
     # 2. Local LLM Ministral
     print("--- Running Local LLM (Ministral-3:3b) ---")
-    cpu_res = benchmark_ministral(cpu_test, cpu_csv, 'cpu', "cpu_name", "multi_core")
+    cpu_res = benchmark_ministral(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
     gpu_res = benchmark_ministral(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
     cpu_m = calculate_metrics(cpu_res, cpu_gt)
     gpu_m = calculate_metrics(gpu_res, gpu_gt)
@@ -102,7 +104,7 @@ def main():
 
     # 3. Local LLM Qwen
     print("--- Running Local LLM (Qwen-2.5:7b) ---")
-    cpu_res = benchmark_qwen(cpu_test, cpu_csv, 'cpu', "cpu_name", "multi_core")
+    cpu_res = benchmark_qwen(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
     gpu_res = benchmark_qwen(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
     cpu_m = calculate_metrics(cpu_res, cpu_gt)
     gpu_m = calculate_metrics(gpu_res, gpu_gt)
@@ -113,7 +115,7 @@ def main():
     print("--- Running Embeddings (TF-IDF, Word2Vec, BERT) ---")
     cpu_candidates = []
     with open(cpu_csv, 'r') as f: cpu_candidates = list(csv.DictReader(f))
-    cpu_matcher = EmbeddingMatcher(cpu_candidates, "cpu_name")
+    cpu_matcher = EmbeddingMatcher(cpu_candidates, "CPU Name")
     cpu_matcher.prepare_tfidf()
     cpu_matcher.prepare_word2vec()
     cpu_matcher.prepare_bert()
@@ -127,7 +129,7 @@ def main():
     
     for emb_type in ["tfidf", "word2vec", "bert"]:
         print(f"  > Testing {emb_type}...")
-        cpu_res = run_embedding_benchmark(cpu_matcher, emb_type, cpu_test, "cpu_name", "multi_core", cpu_candidates)
+        cpu_res = run_embedding_benchmark(cpu_matcher, emb_type, cpu_test, "CPU Name", "CPU Mark", cpu_candidates)
         gpu_res = run_embedding_benchmark(gpu_matcher, emb_type, gpu_test, "gpu_name", "geekbench_opencl", gpu_candidates)
         cpu_m = calculate_metrics(cpu_res, cpu_gt)
         gpu_m = calculate_metrics(gpu_res, gpu_gt)
@@ -136,6 +138,55 @@ def main():
 
     df_final = pd.DataFrame(all_metrics)
     print("\n=== Non-API Benchmark Results ===\n", df_final.to_string(index=False))
+
+    # Generate Comparative Plots
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+
+    plt.figure(figsize=(12, 6))
+    sns.set_style("whitegrid")
+    
+    # Accuracy Plot
+    ax1 = sns.barplot(x="Method", y="Score Finding Accuracy", data=df_final, palette="viridis")
+    plt.title("Score Extraction Accuracy by Method (Extreme Stress Test)", fontsize=14)
+    plt.ylabel("Accuracy (0.0 - 1.0)")
+    plt.xticks(rotation=45)
+    plt.ylim(0, 1.1)
+    
+    # Add values on top
+    for p in ax1.patches:
+        ax1.annotate(format(p.get_height(), '.2f'), 
+                    (p.get_x() + p.get_width() / 2., p.get_height()), 
+                    ha = 'center', va = 'center', 
+                    xytext = (0, 9), 
+                    textcoords = 'offset points')
+
+    plot_path = os.path.join(base_dir, "results/accuracy_comparison.png")
+    os.makedirs(os.path.dirname(plot_path), exist_ok=True)
+    plt.tight_layout()
+    plt.savefig(plot_path)
+    print(f"📈 Generated accuracy comparison plot at {plot_path}")
+
+    # Latency Plot (Log Scale)
+    plt.figure(figsize=(12, 6))
+    ax2 = sns.barplot(x="Method", y="Latency", data=df_final, palette="magma")
+    ax2.set_yscale("log")
+    plt.title("Query Latency by Method (Log Scale)", fontsize=14)
+    plt.ylabel("Latency (ms) - Log Scale")
+    plt.xticks(rotation=45)
+    
+    # Add raw values on top
+    for p in ax2.patches:
+        ax2.annotate(format(p.get_height(), '.1f') + "ms", 
+                    (p.get_x() + p.get_width() / 2., p.get_height()), 
+                    ha = 'center', va = 'center', 
+                    xytext = (0, 9), 
+                    textcoords = 'offset points')
+
+    latency_path = os.path.join(base_dir, "results/latency_comparison.png")
+    plt.tight_layout()
+    plt.savefig(latency_path)
+    print(f"⏱️ Generated latency comparison plot at {latency_path}")
 
 if __name__ == "__main__":
     main()

@@ -70,19 +70,17 @@ def _strip_code_fences(text):
 
 def normalize_gpu_name_with_llm(user_input):
     model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
-    system_content = """You are a strict GPU model name extractor.
-Your ONLY job is to extract the core model identifier from the user input.
-1. DO NOT change generation numbers (e.g., '4070' must stay '4070').
-2. DO NOT substitute brands (e.g., do not turn '7900' into '4090').
-3. Output ONLY the model ID.
-
-Examples:
-- Input: 'nvidia rtx 4090 card' -> Output: '4090'
-- Input: '7900xtx' -> Output: '7900xtx'
-- Input: 'laptop 3060 mobile' -> Output: '3060 mobile'
+    system_content = """You are an expert GPU nomenclature specialist.
+Your task is to isolate the core model identifier from a hardware query.
+GUIDELINES:
+1. Strip brand names (Nvidia, AMD, Intel) and generic terms (GPU, card, graphics).
+2. Keep generation and performance tier identifiers (e.g., RTX 4090, RX 7900 XTX).
+3. Preserve all suffixes (XT, XTX, Ti, Super) as they are critical for benchmarking.
+4. If a mobile/laptop version is mentioned, ensure 'Mobile' or 'Laptop' is preserved.
+5. Output ONLY the cleaned, canonical-style model string.
 """
     try:
-        response = chat(model=model_name, messages=[{'role': 'system', 'content': system_content}, {'role': 'user', 'content': f"Input: '{user_input}'\nOutput:"}])
+        response = chat(model=model_name, messages=[{'role': 'system', 'content': system_content}, {'role': 'user', 'content': f"Extract model from: '{user_input}'"}])
         result = _strip_code_fences(response.message.content.strip())
         return result.split('\n')[0].replace('Output:', '').strip()
     except: return user_input
@@ -92,16 +90,23 @@ def _score_gpu_match(query_text, query_tokens, gpu_name):
     if not name_text: return 0
     name_tokens = name_text.split()
     name_token_set = set(name_tokens)
-    score = 0.0
-    matched = False
-    if query_text == name_text: score += 300; matched = True
-    if query_text and query_text in name_text: score += 120; matched = True
+    
+    # Keyword match score
+    keyword_score = 0
     for token in query_tokens:
-        if token in name_token_set: score += 40; matched = True; continue
-        if any(name_token.startswith(token) for name_token in name_tokens): score += 22; matched = True; continue
-        if any(token in name_token for name_token in name_tokens): score += 12; matched = True
-    score += SequenceMatcher(None, query_text, name_text).ratio() * 60
-    return score if matched else 0
+        if token in name_token_set:
+            keyword_score += 50
+        elif any(token in nt for nt in name_tokens):
+            keyword_score += 20
+            
+    # Fuzzy match score
+    fuzzy_score = SequenceMatcher(None, query_text, name_text).ratio() * 100
+    
+    # Bonus for exact start
+    if name_text.startswith(query_text) or query_text.startswith(name_text):
+        keyword_score += 30
+
+    return keyword_score + fuzzy_score
 
 def filter_gpus(gpus, normalized_query):
     if not normalized_query: return []
@@ -171,6 +176,22 @@ Return ONLY valid JSON:
         try: return json.dumps({'comment': 'fallback', 'score': int(float(str(top_fallback_cpu['geekbench_opencl']).replace(',', ''))), 'name': top_fallback_cpu['gpu_name']})
         except: pass
     return json.dumps({'comment': 'no match', 'score': -1})
+
+def main():
+    try:
+        source = _parse_source_selection(sys.argv)
+        gpu_name, normalized_query, filtered_gpus = get_live_input(source)
+        if not gpu_name: return
+        if not filtered_gpus:
+            print('{"comment":"no candidate GPUs found","score":-1}')
+            return
+        result = query_ollama_for_score(gpu_name, normalized_query, convert_filtered_to_csv(filtered_gpus), filtered_gpus[0])
+        print(result)
+    except Exception as e:
+        print(json.dumps({'comment': f'error: {e}', 'score': -1}))
+
+if __name__ == "__main__":
+    main()
 
 def main():
     try:

@@ -139,23 +139,36 @@ def convert_filtered_to_csv(filtered_cpus):
 
 def query_ollama_for_score(cpu_name, normalized_query, filtered_csv, top_fallback_cpu):
     model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+    system_msg = """You are an elite hardware benchmark matching engine.
+Your goal is to map a user's hardware query to the most accurate entry in the provided database snippet.
+
+PRECISION RULES:
+1. Exact match on model number and suffix (K, KF, X, X3D) is mandatory if it exists.
+2. Distinguish between 'Ultra' and 'Core' series.
+3. Ensure the 'CPU Mark' score is copied exactly from the CSV data provided.
+4. If no exact match exists, pick the most logical performance equivalent based on your extensive knowledge.
+5. Provide a brief technical justification for your choice."""
+
     prompt = f"""
-Pick the best match for: '{cpu_name}' from the candidates list below.
-CRITICAL: You MUST select the 'CPU Mark' score exactly as it appears in the list.
-Do not invent or estimate scores.
-If multiple similar names exist, pick the one that matches the user's input most closely.
+USER QUERY: '{cpu_name}'
+NORMALIZED KEY: '{normalized_query}'
 
-Return ONLY valid JSON:
-{{\"comment\":\"<why you picked this>\",\"score\":<exact CPU Mark from list>, \"name\": \"<picked name from list>\"}}
-
-Candidates:
+CANDIDATE DATABASE (CSV):
 {filtered_csv}
+
+INSTRUCTION: Identify the best match and return its data in JSON format.
+JSON STRUCTURE:
+{{
+  "comment": "technical justification",
+  "name": "Exact name from CSV",
+  "score": integer_cpu_mark
+}}
 """
     try:
         response = chat(
             model=model_name,
             messages=[
-                {'role': 'system', 'content':"You are a hardware benchmark database matcher. Your job is to return the correct score from the provided candidate list."},
+                {'role': 'system', 'content': system_msg},
                 {'role': 'user', 'content': prompt}]
         )
         result = _strip_code_fences(response.message.content.strip())
@@ -164,7 +177,8 @@ Candidates:
             parsed = json.loads(result)
         except:
             match = re.search(r'-?\d+', result)
-            if match: return json.dumps({'comment': 'extracted from text', 'score': int(match.group())})
+            if match: return json.dumps({'comment': 'extracted from text', 'score': int(match.group()), 'name': 'Extracted'})
+        
         if parsed and 'name' in parsed:
             picked_name = str(parsed['name']).strip().lower()
             lines = filtered_csv.strip().split('\n')
@@ -180,7 +194,9 @@ Candidates:
                                 'score': int(float(cand_score.replace(',', ''))),
                                 'name': cand_name
                             })
-        if 'score' in parsed: return json.dumps(parsed)
+        if 'score' in parsed: 
+            if 'name' not in parsed: parsed['name'] = "Unknown"
+            return json.dumps(parsed)
     except Exception: pass
     if top_fallback_cpu:
         try:

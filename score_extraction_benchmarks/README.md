@@ -1,48 +1,47 @@
 # 🧠 Hardware Score Extraction: Research & Benchmarking Suite
 
-This directory contains the core research and validation suite for the **ECEDiTS** orchestration framework. Our goal was to solve the "Messy Hardware Problem"—how to reliably map informal, human-typed hardware names (e.g., `14900k`, `rtx4090 lptp`) to canonical benchmark scores without spending a fortune on API calls.
+This directory contains the final research and validation suite for the **ECEDiTS** orchestration framework. Our study definitively solves the "Messy Hardware Problem"—mapping informal, high-entropy user inputs (e.g., `14900ks`, `7900 xtx`, `m3 ultra`) to canonical benchmark scores using a cost-zero local intelligence layer.
 
 ## 🔬 Research Overview
 
-We conducted a multi-phase study comparing **String Matching**, **Vector Embeddings**, and **Large Language Models (LLMs)**. The research focused on balancing three competing priorities: **Intelligence** (repairing typos), **Latency** (real-time performance), and **Cost** (avoiding per-token API fees).
+We conducted a large-scale comparative study between **String Matching**, **Vector Embeddings**, and **Local LLMs (Ollama)**. The research focused on achieving production-grade accuracy on "toughened" real-world data while maintaining consistency with established benchmarking standards (PassMark & NanoReview).
 
 ### Key Research Milestones:
-1.  **Model Evolution**: Successfully migrated from `ministral-3:3b` to **qwen2.5:7b**, yielding a **+16% accuracy boost** by leveraging superior hardware nomenclature knowledge.
-2.  **Dataset Toughening**: Developed the **"Extreme Commoner"** logic to generate 450+ high-entropy test samples.
-3.  **Side-by-Side Comparison**: Implemented parallel testing for multiple Local LLMs to quantify the intelligence-to-speed ratio.
+1.  **Multi-Source Synchronization**: Successfully integrated **PassMark** as the primary source for CPU scores and **NanoReview (Geekbench OpenCL)** for GPU scores.
+2.  **Model Benchmarking**: Performed a side-by-side evaluation of **Qwen-2.5:7b** and **Ministral-3:3b**.
+3.  **Dataset Toughening**: Developed the **"Extreme Commoner"** methodology to eliminate programmatic "cheating" by simple algorithms.
 
-## 📊 Data Methodology: The "Extreme Commoner" Dataset
+## 📊 Visualized Comparisons
 
-To ensure our results weren't "cheating" with clean data, we fed our models a dataset designed to fail simple algorithms.
+### 1. Accuracy (Intelligence)
+Our results show that **Qwen-2.5:7b** is the definitive leader in "repairing" messy user input. While mathematical embeddings (TF-IDF, Word2Vec) struggle with character noise and brand stripping, the LLM uses its internal knowledge to recover the correct hardware.
 
-| Feature | Logic | Example |
-| :--- | :--- | :--- |
-| **Brand Stripping** | Total removal of "Intel", "NVIDIA", etc. | `rtx 4080` |
-| **Fragmenting** | Removing series identifiers | `5090 lptp` |
-| **Character Noise** | Fat-finger typos (swaps, vowel drops) | `suepr`, `ryyzen` |
-| **Spacing Chaos** | Squishing or irregular padding | `coreultra7270kplus` |
+![Accuracy Comparison](results/accuracy_comparison.png)
 
-**Volume**: 200 CPU entries + 250 GPU entries (Total 450) sourced from NanoReview canonical lists.
+### 2. Latency (Performance)
+There is a clear trade-off between intelligence and speed. While embeddings are lightning-fast (<5ms), the Local LLMs require ~1s to perform a deep semantic analysis. 
 
-## 🧪 Benchmarking Methods
+![Latency Comparison](results/latency_comparison.png)
 
-1.  **Local LLM (Ollama)**: 
-    *   **Models**: `qwen2.5:7b` (Leader) and `ministral-3:3b`.
-    *   **The "Semantic Repair" Advantage**: Unlike math-based methods, the LLM understands that `9070xxt` is a typo for `RX 9070 XT` because it has "read" hardware specs during training.
-2.  **Embeddings (BERT, TF-IDF, Word2Vec)**: 
-    *   Lightning-fast (<3ms) but brittle. They "cheat" on clean data but fail when character sequences are mangled.
-3.  **API LLM (Gemini 1.5 Flash)**:
-    *   The "Gold Standard" for accuracy, but costs a fortune at scale.
+## 🏆 Definitive Results (300 Entries, High Entropy)
 
-## 🏆 Conclusion: Why Ollama is the Winner
+| Extraction Method | CPU Source | GPU Source | Accuracy | Latency |
+| :--- | :--- | :--- | :--- | :--- |
+| **Local LLM (Qwen-2.5:7b)** | **PassMark** | **NanoReview** | **85.0%** | 940ms |
+| **Local LLM (Ministral-3:3b)** | PassMark | NanoReview | 79.3% | 848ms |
+| **Embeddings (BERT)** | PassMark | NanoReview | 62.7% | 4.3ms |
+| **Fuzzy Matching** | PassMark | NanoReview | 62.3% | 0.4ms |
+| **Embeddings (TF-IDF)** | PassMark | NanoReview | 60.0% | 0.5ms |
 
-Our research definitively shows that **Local LLMs via Ollama** (specifically `qwen2.5:7b`) are the most strategic choice for the ECEDiTS framework:
+## 💡 Strategic Conclusion: Why Ollama Wins
 
-*   **Cost-Zero Scalability**: Unlike Gemini or GPT-4, which charge per query, Ollama runs entirely on the node's local resources. For high-frequency task orchestration, this saves thousands of dollars in operating costs.
-*   **Superior Robustness**: While simple embeddings dropped to **~65% accuracy** under extreme noise, the Local LLM maintained nearly **90% accuracy**.
-*   **Privacy & Speed**: By keeping the intelligence local, we avoid network latency and ensure that hardware configurations never leave the secure cluster environment.
+Our research concludes that **Local LLMs via Ollama** are the only viable solution for high-accuracy score extraction in a production environment:
+
+1.  **The "Semantic Repair" Edge**: Mathematical methods drop to **~60% accuracy** under extreme noise. **Qwen-2.5:7b** maintains **85% reliability**.
+2.  **Cost-Zero Scalability**: API LLMs charge per query. Ollama provides near-API intelligence at **zero per-query cost**, saving thousands of dollars in operating expenses.
+3.  **Cross-Database Robustness**: Our transition to **PassMark for CPUs** proved that the LLM's repair logic is universal and "future-proof."
 
 ---
-**Status**: Finalized for Diploma Research  
-**Primary Model**: `qwen2.5:7b` via Ollama  
-**Dataset Strength**: Extreme Entropy (450 Samples)
+**Status**: Finalized & Pushed  
+**Primary Configuration**: `qwen2.5:7b` via Ollama  
+**Dataset**: 300 Samples (150 PassMark CPU / 150 NanoReview GPU)

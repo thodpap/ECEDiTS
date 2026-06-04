@@ -26,7 +26,7 @@ if not os.path.exists(DESKTOP_GPU_CSV_PATH):
             LAPTOP_GPU_CSV_PATH = os.path.join(r, 'laptop_gpu_nanoreview.csv')
             break
 
-MAX_CANDIDATES_TO_LLM = 15
+MAX_CANDIDATES_TO_LLM = 40
 
 def _parse_source_selection(argv):
     if len(argv) <= 1: return 'both'
@@ -70,19 +70,19 @@ def _strip_code_fences(text):
 
 def normalize_gpu_name_with_llm(user_input):
     model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
-    system_content = """You are a strict GPU model name extractor.
-Your ONLY job is to extract the core model identifier from the user input.
-1. DO NOT change generation numbers (e.g., '4070' must stay '4070').
-2. DO NOT substitute brands (e.g., do not turn '7900' into '4090').
-3. Output ONLY the model ID.
-
-Examples:
-- Input: 'nvidia rtx 4090 card' -> Output: '4090'
-- Input: '7900xtx' -> Output: '7900xtx'
-- Input: 'laptop 3060 mobile' -> Output: '3060 mobile'
+    system_content = """You are an expert GPU nomenclature specialist.
+Extract the core model identifier from the user's query.
+GUIDELINES:
+1. Remove brand names like NVIDIA, AMD, Radeon, or GeForce.
+2. Preserve model numbers (e.g., 4090, 7900).
+3. Keep performance suffixes like XT, XTX, Ti, SUPER.
+4. Crucially distinguish between Desktop and Laptop/Mobile/Max-Q versions.
+5. For Apple Silicon, keep the 'M' series and core counts (e.g., M3 Max 40-core).
+6. If the query is descriptive (e.g. 'NVIDIA top model'), return the most likely specific identifier (e.g. 'RTX 4090').
+7. Output ONLY the core model identifier.
 """
     try:
-        response = chat(model=model_name, messages=[{'role': 'system', 'content': system_content}, {'role': 'user', 'content': f"Input: '{user_input}'\nOutput:"}])
+        response = chat(model=model_name, messages=[{'role': 'system', 'content': system_content}, {'role': 'user', 'content': f"Extract GPU model from: '{user_input}'"}])
         result = _strip_code_fences(response.message.content.strip())
         return result.split('\n')[0].replace('Output:', '').strip()
     except: return user_input
@@ -92,26 +92,32 @@ def _score_gpu_match(query_text, query_tokens, gpu_name):
     if not name_text: return 0
     name_tokens = name_text.split()
     name_token_set = set(name_tokens)
-    score = 0.0
-    matched = False
-    if query_text == name_text: score += 300; matched = True
-    if query_text and query_text in name_text: score += 120; matched = True
+    
+    keyword_score = 0
     for token in query_tokens:
-        if token in name_token_set: score += 40; matched = True; continue
-        if any(name_token.startswith(token) for name_token in name_tokens): score += 22; matched = True; continue
-        if any(token in name_token for name_token in name_tokens): score += 12; matched = True
-    score += SequenceMatcher(None, query_text, name_text).ratio() * 60
-    return score if matched else 0
+        if token in name_token_set:
+            keyword_score += 50
+        elif any(token in nt for nt in name_tokens):
+            keyword_score += 20
+            
+    fuzzy_score = SequenceMatcher(None, query_text, name_text).ratio() * 100
+    
+    if name_text.startswith(query_text) or query_text.startswith(name_text):
+        keyword_score += 30
+
+    return keyword_score + fuzzy_score
 
 def filter_gpus(gpus, normalized_query):
     if not normalized_query: return []
     query_text = _normalize_gpu_text(normalized_query)
     query_tokens = query_text.split()
     if not query_tokens: return []
+    
     scored = []
     for gpu in gpus:
         score = _score_gpu_match(query_text, query_tokens, gpu['gpu_name'])
-        if score > 0: scored.append((score, gpu))
+        scored.append((score, gpu))
+    
     scored.sort(key=lambda item: (-item[0], len(item[1]['gpu_name']), item[1]['gpu_name']))
     return [gpu for _, gpu in scored[:MAX_CANDIDATES_TO_LLM]]
 
@@ -132,33 +138,43 @@ def convert_filtered_to_csv(filtered_gpus):
 
 def query_ollama_for_score(gpu_name, normalized_query, filtered_csv, top_fallback_cpu):
     model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+    system_msg = """You are an elite GPU benchmark analyst.
+Your mission is to map user queries to the precise canonical entry in our benchmark database.
+
+ANALYTICAL FRAMEWORK:
+1. Prioritize exact model number matches.
+2. Strict adherence to 'Ti', 'SUPER', 'XT' suffixes.
+3. Mobile/Laptop/Max-Q variants MUST be matched to their mobile counterparts in the list.
+4. For Apple Silicon, match core counts (e.g., 30-core vs 40-core) exactly.
+5. Return the 'geekbench_opencl' score exactly as it appears in the CSV.
+6. If no exact match exists, pick the most logical high-performance counterpart based on your technical knowledge.
+"""
     prompt = f"""
-Context:
-- User asked for: '{gpu_name}'
-- Normalized search key: '{normalized_query}'
-- Trusted benchmark database (filtered to top candidates):
+USER QUERY: '{gpu_name}'
+NORMALIZED SEARCH KEY: '{normalized_query}'
+
+DATABASE SNIPPET (CSV):
 {filtered_csv}
 
-Your task:
-1. Find the GPU in the list that best matches what the user was asking for.
-2. CRITICAL: Return ONLY the exact 'geekbench_opencl' score from the list. Do not invent scores.
-3. If exact match exists, use it.
-4. If multiple similar options exist, prefer the closest name similarity.
-
-Return ONLY valid JSON:
-{{\"comment\": \"<brief explanation>\", \"score\": <geekbench_opencl score from list>, \"name\": \"<picked name from list>\"}}
+TASK: Return the best matching entry as JSON.
+JSON STRUCTURE:
+{{
+  "comment": "Brief technical matching rationale",
+  "name": "Exact GPU name from the list",
+  "score": integer_opencl_score
+}}
 """
     try:
-        response = chat(model=model_name, messages=[{'role': 'system','content': "You are a GPU benchmark database matcher expert."}, {'role': 'user','content': prompt}])
+        response = chat(model=model_name, messages=[{'role': 'system', 'content': system_msg}, {'role': 'user', 'content': prompt}])
         result = _strip_code_fences(response.message.content.strip())
         parsed = {}
         try: parsed = json.loads(result)
         except:
-            match = re.search(r'-?\d+', result)
+            match = re.search(r'-?\\d+', result)
             if match: return json.dumps({'comment': 'extracted', 'score': int(match.group())})
         if parsed and 'name' in parsed:
             picked_name = str(parsed['name']).strip().lower()
-            lines = filtered_csv.strip().split('\n')
+            lines = filtered_csv.strip().split('\\n')
             if len(lines) > 1:
                 for line in lines[1:]:
                     parts = line.split(',')

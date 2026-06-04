@@ -11,7 +11,8 @@ import numpy as np
 sys.path.append(os.path.dirname(__file__))
 from fuzzy_matching.fuzzy_benchmark import benchmark_fuzzy
 from embeddings.embeddings_benchmark import EmbeddingMatcher, run_benchmark as run_embedding_benchmark
-from local_llm.local_llm_benchmark import benchmark_local_llm
+from local_llm.local_llm_benchmark import benchmark_local_llm as benchmark_ministral
+from local_llm_qwen.local_llm_benchmark import benchmark_local_llm as benchmark_qwen
 from api_llm.api_llm_benchmark import benchmark_api_llm
 
 def load_ground_truth(path):
@@ -122,14 +123,9 @@ def save_individual_results(results, folder, method_name, gt_df=None):
     return df
 
 def generate_heatmap(all_results_data, base_dir):
-    """
-    Generates a heatmap showing success/failure per entry and method.
-    all_results_data: list of (method_name, dataframe)
-    """
     if not all_results_data:
         return
         
-    # Combine data for plotting
     plot_data = []
     for method, df in all_results_data:
         temp = df[['query', 'score_correct']].copy()
@@ -137,11 +133,8 @@ def generate_heatmap(all_results_data, base_dir):
         plot_data.append(temp)
         
     combined = pd.concat(plot_data)
-    
-    # Pivot for heatmap
+    combined = combined.drop_duplicates(subset=['Method', 'query'])
     pivot_df = combined.pivot(index='Method', columns='query', values='score_correct')
-    
-    # Convert to numeric for plotting
     pivot_df = pivot_df.astype(float)
     
     plt.figure(figsize=(20, 8))
@@ -160,19 +153,9 @@ def generate_heatmap(all_results_data, base_dir):
 def main():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     
+    # CPU now uses PassMark
     cpu_csv = os.path.join(base_dir, "benchmarks_source/passmark/cpu_benchmark_list.csv")
-    desktop_gpu_csv = os.path.join(base_dir, "benchmarks_source/nanoreview/desktop_gpu_nanoreview.csv")
-    laptop_gpu_csv = os.path.join(base_dir, "benchmarks_source/nanoreview/laptop_gpu_nanoreview.csv")
     gpu_csv = os.path.join(base_dir, "benchmarks_source/nanoreview/combined_gpu_benchmarks.csv")
-    
-    if os.path.exists(desktop_gpu_csv) and os.path.exists(laptop_gpu_csv):
-        df_d = pd.read_csv(desktop_gpu_csv)
-        df_l = pd.read_csv(laptop_gpu_csv)
-        combined_gpu = pd.concat([df_d, df_l]).drop_duplicates(subset='gpu_name')
-        combined_gpu.to_csv(gpu_csv, index=False)
-        print(f"📊 Created combined GPU benchmark list at {gpu_csv}")
-    else:
-        gpu_csv = desktop_gpu_csv
     
     cpu_test = os.path.join(base_dir, "test_data/cpus.txt")
     gpu_test = os.path.join(base_dir, "test_data/gpus.txt")
@@ -198,18 +181,29 @@ def main():
     combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
     all_metrics.append({"Method": "Fuzzy string matching", "External API": "No", **combined})
     
-    # 2. Local LLM
-    print("--- Running Local LLM ---")
-    cpu_res = benchmark_local_llm(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
-    gpu_res = benchmark_local_llm(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
+    # 2. Local LLM Ministral
+    print("--- Running Local LLM (Ministral-3:3b) ---")
+    cpu_res = benchmark_ministral(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
+    gpu_res = benchmark_ministral(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
     df = save_individual_results(cpu_res + gpu_res, "local_llm", "local_llm", combined_gt)
-    all_results_data.append(("Local LLM", df))
+    all_results_data.append(("Local LLM (Ministral)", df))
     cpu_m = calculate_metrics(cpu_res, cpu_gt)
     gpu_m = calculate_metrics(gpu_res, gpu_gt)
     combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
-    all_metrics.append({"Method": "Local LLM", "External API": "No", **combined})
+    all_metrics.append({"Method": "Local LLM (Ministral)", "External API": "No", **combined})
 
-    # 3. API LLM
+    # 3. Local LLM Qwen
+    print("--- Running Local LLM (Qwen-2.5:7b) ---")
+    cpu_res = benchmark_qwen(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
+    gpu_res = benchmark_qwen(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
+    df = save_individual_results(cpu_res + gpu_res, "local_llm_qwen", "local_llm_qwen", combined_gt)
+    all_results_data.append(("Local LLM (Qwen)", df))
+    cpu_m = calculate_metrics(cpu_res, cpu_gt)
+    gpu_m = calculate_metrics(gpu_res, gpu_gt)
+    combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
+    all_metrics.append({"Method": "Local LLM (Qwen)", "External API": "No", **combined})
+
+    # 4. API LLM
     print("--- Running API LLM ---")
     cpu_res = benchmark_api_llm(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
     gpu_res = benchmark_api_llm(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
@@ -220,7 +214,7 @@ def main():
     combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
     all_metrics.append({"Method": "API LLM", "External API": "Yes", **combined})
 
-    # 4. Embeddings
+    # 5. Embeddings
     print("--- Running Embeddings (TF-IDF, Word2Vec, BERT) ---")
     cpu_candidates = []
     with open(cpu_csv, 'r') as f: cpu_candidates = list(csv.DictReader(f))
@@ -250,7 +244,6 @@ def main():
     df_final.to_csv(os.path.join(base_dir, "results/benchmark_results.csv"), index=False)
     print("\n=== Final Benchmark Results ===\n", df_final.to_string(index=False))
     
-    # Generate heatmap plot
     generate_heatmap(all_results_data, base_dir)
 
 if __name__ == "__main__":

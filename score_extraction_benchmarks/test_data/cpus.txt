@@ -1,190 +1,150 @@
-coreultra7270kplus
-ryzen 9 9950x3d2
-m3 ultra
-ryzen 9 9590x3d
-ryzen99950x
-core i9 14900ks
-core uultra 9 285k
-ryzen 9 9900x3d
-coreultra7265kf
-core 9i 14900k
-core 13900ks
-core ultra 7 265k
-ryzen99900xx
-core i9 14900kf
-ryzen 9 7950x
-core ultraa 5 250k plus
-core13900kf
-core i9 13900k
-ryzen 9 79500x3d
-ryzen 7 9850x3d
-core14700kf
-cre i7 14700k
-core ultra 7 265f
-ryzen 7 9800x3d
-core114900f
-core ultra 9 285
-core 14900
-cre ultra 7 265
-coreultra5245k
-ryzen 7 9700x
-ryzen  97900x3d
-core i9 13900
-coreultra5245kf
-core i9 31900f
-ryzen 9 7900
-ryzen 9 7900x
-core31700k
-ryzen 9 pro 9945
-ryzen 7 9700f
-core i 714700
-core13700kf
-core ultra 5 235
-core1 4700f
-ryzen 7 pro 9745
-ryzen5pro9645
-ryzen5  9600x
-core 14600kf
-core i9 12900kf
-core146600k
-ryzen 7 7700x
-core 13600k
-cre i9 12900k
-ryzen59500f
-core i7 13700f
-ryzn 7 7700
-ryzen 7 7800x
-core13600kf
-core i7 13070
-core ultra 5 225f
-core i7 12700kf
-ryzenthreadripper9390x
-ryzen threadripper 3970x
-core 14600
-core ultrra 5 225
-core12700k
-core i5 14500
-ryzen 7 8700x3d
-ryzen 5 7600x
-ryzen95950x
-ryzn 7 8700f
-ryzen 7 8700g
-core i5 13600
-ryzen575500f
-core i7 12700f
-ryzen 5 8600g
-yrzen 5 7600
-core12700
-ryzen threadripper 3960x
-cre 12600kf
-ryzen 9 5900x
-ryzen57400f
-ryzen 5 7060x3d
-core 12600k
-ryzen 5 8400f
-ryzn58500g
-core i5 14400f
-ryzen 9 5900
-cre i5 14400
-core12600
-core i5 13400f
-cre 11900kf
-core i9 11900k
-core13400
-cre i5 12500
-ryzen 7 5800x
-ryzen 9 3950x
-ryzn75800x3d
-ryzen 7 5700x
-core 11700kf
-core i3 11400
-core11700k
-core i3 14100f
-ryzn 7 5700g
-core i3 12100f
-core12400f
-core i5 14200
-ryzen 7 5800
-core i9 11900
-ryzen757700x3d
-ryzen 3 8300g
-core 13100f
-core i7 11700f
-core11600k
-core i7 11700
-ryzn 5 5600x
-ryzen 9 3900xt
-ryzen93900x
-core i3 13100
-ryzen 5 5600
-core i9 10850k
-ryzeen55600f
-ryzen 5 5600x3d
-core 11600kf
-ryzzen 5 5500x3d
-ryzen55500
-ryzen 5 5600g
-core 121000
-core i5 11400f
-core11400
-ryzn 7 3800xt
-core 10900kf
-ryzen 7 3800x
-core10090k
-core i7 10700k
-core 10900
-core i7 17000kf
-ryzen53600x
-ryzen 7 3700x
-rryzen 5 3600xt
-core i7 9700k
-core9900k
-core i51 0600kf
-core 10700f
-ryzen 3 5300g
-ryzen5pro4650g
-core i7 10700
-core 10600k
-ryzen 5 3060
-ryzen54500
-ryzen 5 4600g
-core  8700k
-ryzen 3 4300g
-core9600k
-cre i7 9700
-core 10500
-core i7 7700
-ryzn34100
-core i5 10400f
-core 8700
-cre i5 8600k
-ryzen72700x
-core i3 10105f
-cre 10100f
-ryzen 3 3100
-core10400
-cor ei7 7700k
-ryzen 5 2600x
-ryzen 7 2700
-core101000
-core i5 9500
-core 9400f
-ocre i5 8500
-ryzen52600
-core i7 6700k
-core 100500t
-core i3 9100f
-core8400
-core i5 66000k
-ryzen 5 3400g
-ryzen 5 1600
-ocre6700
-ryzen 3 3200g
-ryzen 5 2400g
-core i5 75000
-processorn150
-ryzen 3 2200g
-ocre 6500
-core i3 8100
-processorn250
-core ii5 7400
+threadripperpro99995wx
+epyc 9755
+epyc embedded 9755
+epcy 9965
+epyc9655p
+epyc 9b45
+epyc 6955
+epyc 9845
+threadripperpro9985wx
+epyc 99575f
+threadripper 9980x
+threadripper pro 7995wx
+epyc9555p
+threadripper 7980x
+epyc 9565
+epyc 9555 emmb
+threadripperpro7985wx
+epyc 9745
+xon 6960p
+epyc 9j14
+epyc9475f
+epyc 99684x
+epyc 9b14
+epyc 9654
+xon6781p
+epyc 9654p
+epyc 9v74
+epyc embedde d9654p
+epyc9455p
+epyc 9r14
+epyc 975 4emb
+epyc 9535
+epyc9d25
+epyc 4955 emb
+epyc 9634
+threadripper 9970x
+threadripperpro9975wx
+xeon 696x
+epyc 9554p
+epyc9 554
+epyc9734
+epyc 9474f
+xeon 7647p
+xeon 6741p
+threadripper7970x
+xeon w9  3595x
+epyc 9754
+xeon 678x
+pyc9355p
+epyc 9375f
+threadripper pro 7975wx
+pyc 9454p
+threadripperpro5995wx
+xeon platinum 8570
+threadripper pro 9965xw
+threadripper 9960x 24-cores
+xeonplatinum8558p
+xeon w9 3945x
+xeon 676x
+epyc 7773x
+xeonplattinum8470@2.00ghz
+epyc 9534
+xeon platinum 8488c
+xeon 674p0
+epyc9454
+xeon 6780e
+xon w9-3575x
+epyc 7j13
+epyc9275f
+xxeon 674x
+epyc 7763
+xeon 6745p
+xonplatinum8592+
+epyc 7r43
+threadripper 7960x
+peyc 7713
+xeonmax9480
+threadripper pro 3995wx
+threadripper pro 796w5x
+epyc 9374f
+epyc7v13
+pyc 7t83
+epyc 7663p
+epyc 7663
+pyc7713p
+epyc 7a23
+epyc 7k23
+pyc 7b13
+epyc7v73x
+threadripper 3990x
+xeon platinum 8568+y
+xeon 6737p
+epyc7r13
+pyc 7643p
+epyc 9255
+epyc 7c13
+epyc6743
+xeon 6740e
+xeon platinum 8461v
+threadriipper pro 5975wx
+xeon6732p
+epyc 9354p
+xeon 69800p
+xeon 6730p
+epyc9274f
+xeong old 6548y+
+xeon platinum 8480c
+epyc 9354
+m3lutra32core
+9 9950x3d2
+epyc 7662
+amperee altra max
+epyc9384x
+epyc 8534p
+xeon w7-33565x
+epyc 7v12
+xeongold6448h
+9 9950x3d
+epyc 7742
+epyc 7h12
+epyc7537x
+xeon 6731p
+m3 ultra 28 core
+epyc 4585xp
+epyc7702
+ultra 7 270k plus
+xxeon platinum 8571n
+xeon 658x
+xeonw73555
+epyc 9157f
+ultra 9 285k
+threadripper pro 9955wx
+xeon66521p
+epyc 7543p
+epyc 8434p
+epyc7 b12
+threadripperpro5965wx
+epyc 9335
+9 9950x
+epyc 9334
+xeongold6548n
+exon w7 2595x
+xeon w9-3475x
+xeon platinum 8469c
+epyc57f3
+epyc 4564p
+9 pro 9965x3d
+epy c4565p
+epyc9254
+epyc 7r32
