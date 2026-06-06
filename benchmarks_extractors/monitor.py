@@ -23,6 +23,12 @@ class PowerMonitor:
         self.peak_ram_mb = 0.0
         self.cpu_energy_sources = self._find_cpu_energy_sources()
         
+        # Read the active core count from environment
+        try:
+            self.cores = int(os.environ.get("BENCHMARK_CORES", 1))
+        except ValueError:
+            self.cores = 1
+        
     def _find_cpu_energy_sources(self):
         """Finds all distinct RAPL energy sources (Package, DRAM, etc.) without double-counting."""
         import glob
@@ -245,12 +251,18 @@ class PowerMonitor:
         total_sig = avg_cpu + avg_gpu + avg_comp
 
         summary = {
-            "benchmark_name": self.benchmark_name, "target": self.target, "hardware": self.hardware_info,
-            "duration_seconds": duration, "pure_target_watts": avg_cpu if self.target == "cpu" else avg_gpu,
-            "competitive_idle_watts": avg_comp, "total_system_signature_watts": total_sig,
+            "benchmark_name": self.benchmark_name, 
+            "cores": self.cores,
+            "target": self.target, 
+            "hardware": self.hardware_info,
+            "duration_seconds": duration, 
+            "pure_target_watts": avg_cpu if self.target == "cpu" else avg_gpu,
+            "competitive_idle_watts": avg_comp, 
+            "total_system_signature_watts": total_sig,
             "average_cpu_temp": sum(r["cpu_temp"] for r in valid) / len(valid) if valid else 0,
             "average_gpu_temp": sum(r["gpu_temp"] for r in valid) / len(valid) if valid else 0,
-            "peak_ram_mb": self.peak_ram_mb, "samples": self.results
+            "peak_ram_mb": self.peak_ram_mb, 
+            "samples": self.results
         }
         
         results_dir = os.path.join(os.path.dirname(__file__), "results")
@@ -259,7 +271,12 @@ class PowerMonitor:
         safe_cpu = "".join([c if c.isalnum() else "_" for c in cpu_name])
         safe_gpu = "".join([c if c.isalnum() else "_" for c in gpu_name])
         hw_folder = f"{safe_cpu}__{safe_gpu}" if "Unknown" not in gpu_name else safe_cpu
-        target_dir = os.path.join(results_dir, "raw", hw_folder, self.target)
+        
+        if self.target == "cpu":
+            target_dir = os.path.join(results_dir, "raw", hw_folder, self.target, f"cores_{self.cores}")
+        else:
+            target_dir = os.path.join(results_dir, "raw", hw_folder, self.target)
+            
         os.makedirs(target_dir, exist_ok=True)
 
         with open(os.path.join(target_dir, f"{self.benchmark_name}_results.json"), "w") as f:
