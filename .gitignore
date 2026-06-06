@@ -1,6 +1,5 @@
 *.csv
-!benchmarks_extractors/results/**/*.csv
-!benchmarks_extractors/results/**/*.json
+benchmarks_extractors/results/
 *.parquet
 *.pth
 *.pt
@@ -18,3 +17,4 @@ __pycache__/
 # Database data directories
 *_db_data/
 benchmarks_extractors/.venv/
+.aider*
