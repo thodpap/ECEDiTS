@@ -29,8 +29,4 @@ node_modules/
 # Gemini / Antigravity AI Agent files
 **/.gemini/
 **/*.skill
-**/agent_fine_tuning/
 **/unsloth_compiled_cache/
-**/p_and_ram_prediction_study/
-**/time_prediction_testing/
-**/organisation-specialist/
