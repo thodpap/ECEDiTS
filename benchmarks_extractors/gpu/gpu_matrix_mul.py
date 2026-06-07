@@ -16,15 +16,24 @@ except ValueError:
 num_iterations = max(1, int(1800 * scale))
 
 def run_benchmark(num_iterations):
+    device = torch.device("cpu")
     if torch.cuda.is_available():
-        device = torch.device("cuda")
-        print("Using CUDA device.")
+        try:
+            # Test compatibility by running a simple GPU operation
+            _ = torch.zeros(1, device="cuda")
+            device = torch.device("cuda")
+            print("Using CUDA device.")
+        except RuntimeError as e:
+            if "no kernel image is available" in str(e).lower() or "not compatible" in str(e).lower():
+                print("⚠️  PyTorch/CUDA version mismatch: installed PyTorch does not support this GPU's compute capability.")
+                print("Falling back to CPU...")
+            else:
+                raise e
     elif torch.backends.mps.is_available():
         device = torch.device("mps")
         print("Using MPS device.")
     else:
         print("No GPU acceleration (CUDA/MPS) found. Falling back to CPU (not ideal for this benchmark).")
-        device = torch.device("cpu")
 
     size = 8192
     

@@ -16,12 +16,22 @@ except ValueError:
 num_iterations = max(1, int(56000 * scale))
 
 def run_benchmark(num_iterations):
+    device = None
     if torch.cuda.is_available():
-        device = torch.device("cuda")
+        try:
+            # Test compatibility by running a simple GPU operation
+            _ = torch.zeros(1, device="cuda")
+            device = torch.device("cuda")
+        except RuntimeError as e:
+            if "no kernel image is available" in str(e).lower() or "not compatible" in str(e).lower():
+                print("⚠️  PyTorch/CUDA version mismatch: installed PyTorch does not support this GPU's compute capability.")
+            else:
+                raise e
     elif torch.backends.mps.is_available():
         device = torch.device("mps")
-    else:
-        print("No GPU acceleration found.")
+
+    if device is None:
+        print("No compatible GPU acceleration (CUDA/MPS) found. Skipping GPU FFT stress.")
         return
 
     # Large complex tensor for FFT
