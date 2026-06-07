@@ -176,6 +176,49 @@ def consolidate_results(base_dir):
     print(f"✅ Successfully consolidated into: {output_file}")
     print(f"Total records: {len(rows_to_write)}")
 
+benchmark_names = {
+    "cpu/matrix_mul.py": "cpu_matrix_mul",
+    "cpu/memory_stress.py": "cpu_memory_stress",
+    "cpu/prime_search.py": "cpu_prime_search",
+    "cpu/compression_stress.py": "cpu_compression",
+    "cpu/recursion_stress.py": "cpu_recursion",
+    "gpu/gpu_matrix_mul.py": "gpu_matrix_mul",
+    "gpu/gpu_memory_stress.py": "gpu_memory_stress",
+    "gpu/gpu_fft_stress.py": "gpu_fft_stress"
+}
+
+def check_recorded(benchmark_script, cores, base_dir):
+    from monitor import PowerMonitor
+    benchmark_name = benchmark_names.get(benchmark_script)
+    if not benchmark_name:
+        return False
+    
+    # Temporarily set env var so monitor picks up core count
+    old_val = os.environ.get("BENCHMARK_CORES")
+    os.environ["BENCHMARK_CORES"] = str(cores)
+    try:
+        monitor = PowerMonitor(benchmark_name)
+    finally:
+        if old_val is not None:
+            os.environ["BENCHMARK_CORES"] = old_val
+        else:
+            del os.environ["BENCHMARK_CORES"]
+            
+    results_dir = os.path.join(base_dir, "results")
+    cpu_name = monitor.hardware_info["cpu"]
+    gpu_name = monitor.hardware_info["gpu"]
+    safe_cpu = "".join(c if c.isalnum() else "_" for c in cpu_name)
+    safe_gpu = "".join(c if c.isalnum() else "_" for c in gpu_name)
+    hw_folder = f"{safe_cpu}__{safe_gpu}" if "Unknown" not in gpu_name else safe_cpu
+
+    if monitor.target == "cpu":
+        target_dir = os.path.join(results_dir, "raw", hw_folder, monitor.target, f"cores_{cores}")
+    else:
+        target_dir = os.path.join(results_dir, "raw", hw_folder, monitor.target)
+        
+    out_path = os.path.join(target_dir, f"{benchmark_name}_results.json")
+    return os.path.exists(out_path)
+
 def run_all_benchmarks():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     
@@ -229,6 +272,11 @@ def run_all_benchmarks():
                 print(f"Skipping {benchmark}: File not found at {script_path}")
                 continue
                 
+            if check_recorded(benchmark, core_count, base_dir):
+                print(f"[{run_idx}/{total_runs}] Skipping {benchmark} (already recorded).")
+                run_idx += 1
+                continue
+                
             print(f"[{run_idx}/{total_runs}] Running {benchmark} on {core_count} core(s)...")
             current_env = env.copy()
             current_env["CUDA_VISIBLE_DEVICES"] = ""
@@ -251,6 +299,11 @@ def run_all_benchmarks():
         script_path = os.path.join(base_dir, benchmark)
         if not os.path.exists(script_path):
             print(f"Skipping {benchmark}: File not found at {script_path}")
+            continue
+            
+        if check_recorded(benchmark, max_cores, base_dir):
+            print(f"[{run_idx}/{total_runs}] Skipping {benchmark} (already recorded).")
+            run_idx += 1
             continue
             
         print(f"[{run_idx}/{total_runs}] Running {benchmark}...")
