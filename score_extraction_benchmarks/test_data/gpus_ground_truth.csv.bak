@@ -1,0 +1,151 @@
+User Input,Ground Truth Name,Ground Truth Score
+rtx pro 6000 card,RTX Pro 6000 Blackwell,419470
+rtx 5090 card,RTX 5090,419309
+rtx 6000 ada card,RTX 6000 Ada,389848
+rtx 4090 gpu,RTX 4090,316301
+rtx 5080 card,RTX 5080,297747
+rtx 5000 ada gpu,RTX 5000 Ada,260099
+rtx 4080 super card,RTX 4080 SUPER,250691
+rtx pro 5000 laptop,RTX Pro 5000 Laptop (Blackwell),246458
+rtx 5070ti card,RTX 5070 Ti,240508
+rtx 4070 ti super card,RTX 4070 Ti SUPER,237068
+rtx 3090 ti card,RTX 3090 Ti,232083
+rtx 5090 laptop,RTX 5090 Laptop,226752
+rx 7900 xtx gpu,RX 7900 XTX,224686
+rtx 4070ti card,RTX 4070 Ti,219163
+rtx 4080 card,RTX 4080,217712
+rtx 3090 gpu,RTX 3090,211669
+rtx 4500 ada card,RTX 4500 Ada,206673
+rtx 4070 super card,RTX 4070 SUPER,206598
+rx 7900xt gpu,RX 7900 XT,203754
+rtx 4090 laptop,RTX 4090 Laptop,203263
+rtx pro 4000 laptop,RTX Pro 4000 Laptop (Blackwell),197909
+rtx 3080ti card,RTX 3080 Ti,196756
+rtx 5070 card,RTX 5070,190967
+rtx 5080 laptop,RTX 5080 Laptop,190326
+rx 6950 xt gpu,RX 6950 XT,189857
+rx 9070xt card,RX 9070 XT,182816
+arc pro b70 gpu,Arc Pro B70,179586
+rx 7900 gre gpu,RX 7900 GRE,172224
+rtx 4080 laptop,RTX 4080 Laptop,170767
+rtx 5000 lap top ada,RTX 5000 Laptop (Ada),168162
+rtx pro 3000 laptop,RTX Pro 3000 Laptop (Blackwell),167869
+rtx 4070 card,RTX 4070,167522
+rtx 5070 ti laptop,RTX 5070 Ti Laptop,166122
+rtx 3080 gpu,RTX 3080,161903
+rx 7900m gpu,RX 7900M,151924
+rtx 4000 ada card,RTX 4000 Ada,151680
+rx 9070 gpu,RX 9070,149949
+rtx 5060 ti 16gb card,RTX 5060 Ti (16GB),148626
+rx 7800xt gpu,RX 7800 XT,148335
+m3 ultra 80-core gpu,M3 Ultra GPU (80-core),147719
+m5 max 40core gpu,M5 Max GPU (40-core),146407
+rtx 2080ti card,RTX 2080 Ti,144745
+rtx a5500 laptop,RTX A5500 Laptop,144566
+rtx 5060 ti 8gb,RTX 5060 Ti (8GB),141028
+rtx 4000 lap top ada,RTX 4000 Laptop (Ada),139462
+rx 6800xt gpu,RX 6800 XT,138858
+rtx 3070ti card,RTX 3070 Ti,136096
+rtx 4060 ti 16gb,RTX 4060 Ti 16GB,135837
+rx 6800 gpu,RX 6800,135060
+rtx 5070 laptop,RTX 5070 Laptop,134209
+rtx 3080 ti laptop card,RTX 3080 Ti Laptop,133659
+rx 7700xtgpu,RX 7700 XT,132843
+rtx 3500 lap top ada,RTX 3500 Laptop (Ada),131037
+rtx 3080 laptop,RTX 3080 Laptop,128827
+rtx 5060 card,RTX 5060,127848
+rtx 4060 ti 8gb card,RTX 4060 Ti 8GB,127835
+rtx 3070 card,RTX 3070,126195
+m5 max gpu 32core,M5 Max GPU (32-core),124299
+rx 690 xt card,RX 6900 XT,124121
+rtx 2080 super card,RTX 2080 SUPER,122905
+rtx 3000 laptop ada,RTX 3000 Laptop (Ada),119612
+rtx a4500 laptop,RTX A4500 Laptop,119474
+rtx 2080 card,RTX 2080,118637
+rtx 3070 laptop,RTX 3070 Laptop,118499
+m4 max 40c gpu,M4 Max GPU (40-core),116754
+rtx 5060 laptop,RTX 5060 Laptop,116707
+rtx 2080 mob card,RTX 2080 Mobile,116500
+rtx 3070 ti laptop,RTX 3070 Ti Laptop,116337
+rtx 3060ti card,RTX 3060 Ti,115518
+rtx 4070 laptop,RTX 4070 Laptop,115081
+arc a770 card,Arc A770,113935
+rtx pro 2000 laptop,RTX Pro 2000 Laptop (Blackwell),112758
+rtx a5000 laptop,RTX A5000 Laptop,111855
+arc b580 card,Arc B580,111561
+rx 6750 xt gpu,RX 6750 XT,111003
+rx 6700xt gpu,RX 6700 XT,110742
+rx 9060 xt card,RX 9060 XT,107640
+rtx 4060 card,RTX 4060,106633
+m1 ultra gpu 64core,M1 Ultra GPU (64-core),106397
+rtx 2070 super card,RTX 2070 SUPER,105349
+rx 6850 xt gpu,RX 6850M XT,101515
+m4 max 32core gpu,M4 Max GPU (32-core),100725
+rx 6800m gpu,RX 6800M,99418
+arc a750 card,Arc A750,99280
+rtx 4060 laptop,RTX 4060 Laptop,97986
+rtx 2070 card,RTX 2070,97923
+m3 max 40core gpu,M3 Max GPU (40-core),94528
+rtx 3060 lap top,RTX 3060 Laptop,94459
+radeon 8060s card,Radeon 8060S,93515
+rtx 2070 mob card,RTX 2070 Mobile,92843
+rtx 2060 super card,RTX 2060 SUPER,92186
+rtx 5050 card,RTX 5050,92181
+rx 6700m gpu,RX 6700M,92153
+rtx 3060 card,RTX 3060,91603
+rtx 5050 laptop,RTX 5050 Laptop,91033
+rx 6650 xt gpu,RX 6650 XT,90831
+arc a580 gpu,Arc A580,89982
+rtx a3000 laptop,RTX A3000 Laptop,89769
+rtx 2000 ada card,RTX 2000 Ada,89677
+rtx pro 1000 laptop,RTX Pro 1000 Laptop (Blackwell),88051
+m5 pro 20c gpu,M5 Pro GPU (20-core),87961
+m2 max 38cor gpu,M2 Max GPU (38-core),86936
+rx 7600xt gpu,RX 7600 XT,86899
+arc b570 gpu,Arc B570,85640
+rx 6600xt card,RX 6600 XT,84088
+rx 7600 gpu,RX 7600,82731
+rtx 2000 laptop ada,RTX 2000 Laptop (Ada),81913
+rx 5700xt card,RX 5700 XT,81739
+rtx 4050 laptop,RTX 4050 Laptop,81436
+radeon 8050s card,Radeon 8050S,81081
+rx 6800s gpu,RX 6800S,79191
+rtx 2060 card,RTX 2060,78934
+rx 7600m xt gpu,RX 7600M XT,77586
+m5 gpu cor,M5 GPU (10-Core),75777
+m5 pro 16core gpu,M5 Pro GPU (16-core),75207
+rx 770s card,RX 7700S,75137
+gtx 1080ti card,GTX 1080 Ti,74966
+rtx 2060 mob gpu,RTX 2060 Mobile,73982
+rtx 1000 laptop,RTX 1000 Laptop (Ada),73755
+rx 6700s gpu,RX 6700S,73161
+gtx 1660ti card,GTX 1660 Ti,72340
+m1 max gpu 32core,M1 Max GPU (32-core),71977
+rx 6600gpu,RX 6600M,71125
+rx 7600s gpu,RX 7600S,70637
+m4 pro 20c gpu,M4 Pro GPU (20-core),70029
+gtx 1660 ti mobил,GTX 1660 Ti Mobile,67761
+gtx 1660 super card,GTX 1660 SUPER,67074
+rtx 3050 card,RTX 3050,67028
+rtx pro 500 laptop,RTX Pro 500 Laptop (Blackwell),66956
+rx 5600xt card,RX 5600 XT,66629
+rtx 3050 ti laptop,RTX 3050 Ti Laptop,65121
+arc b390 card,Arc B390,64546
+gtx 1080 card,GTX 1080,63994
+rtx 500 laptop,RTX 500 Laptop (Ada),61904
+m4 pro gpu 16core,M4 Pro GPU (16-core),61008
+gtx 1660 card,GTX 1660,60105
+gtx 1080 mob card,GTX 1080 Mobile,59290
+rtx 3050 laptop,RTX 3050 Laptop,58733
+rx 6600 gpu,RX 6600,58048
+gtx 1070ti card,GTX 1070 Ti,57735
+gtx 1650 super card,GTX 1650 SUPER,57455
+rtx a2000 laptop,RTX A2000 Laptop,57201
+gtx 1070 card,GTX 1070,53429
+rx 650 xt card,RX 6500 XT,53081
+gtx 980ti card,GTX 980 Ti,49950
+m2 pro 19core gpu,M2 Pro GPU (19-core),49366
+rtx a1000 laptop,RTX A1000 Laptop,48591
+gtx 1070 mob card,GTX 1070 Mobile,48520
+arc b370 gpu,Arc B370,48273
+gtx 1650ti mob card,GTX 1650 Ti Mobile,47056

@@ -1,0 +1,151 @@
+User Input,Ground Truth Name,Ground Truth Score
+ryzn threadripper pro 9995wx cpu,AMD Ryzen Threadripper PRO 9995WX,173025
+epyc 9755 cpu,AMD EPYC 9755,166328
+epyc 9755 cpu,AMD EPYC Embedded 9755,164010
+epyc 9965 cpu,AMD EPYC 9965,160542
+epyc 9655p cpu,AMD EPYC 9655P,160490
+epyc 9b45 cpu,AMD EPYC 9B45,158790
+epyc 9655 cpu,AMD EPYC 9655,156110
+epyc 9845 cpu,AMD EPYC 9845,152985
+ryzn threadripper pro 9985wx cpu,AMD Ryzen Threadripper PRO 9985WX,151377
+epyc 9575f cpu,AMD EPYC 9575F,147998
+ryzn threadripper 9980x cpu,AMD Ryzen Threadripper 9980X,143003
+ryzn threadripper pro 7995wx cpu,AMD Ryzen Threadripper PRO 7995WX,140967
+epyc 9555p cpu,AMD EPYC 9555P,135990
+ryzn threadripper 7980x cpu,AMD Ryzen Threadripper 7980X,135642
+epyc 9565 cpu,AMD EPYC 9565,135221
+epyc 9555 cpu,AMD EPYC 9555 Emb,133832
+ryzn threadripper pro 7985wx cpu,AMD Ryzen Threadripper PRO 7985WX,131837
+epyc 9745 cpu,AMD EPYC 9745,130698
+intel xeon 6960p cpu,Intel Xeon 6960P,130659
+epyc 9j14 cpu,AMD EPYC 9J14,124637
+epyc 9475f cpu,AMD EPYC 9475F,122476
+epyc 9684x cpu,AMD EPYC 9684X,122017
+epyc 9b14 cpu,AMD EPYC 9B14,119505
+epyc 9654 cpu,AMD EPYC 9654,119259
+intel xeon 6781p cpu,Intel Xeon 6781P,117946
+epyc 9654p cpu,AMD EPYC 9654P,117647
+epyc 9v74 cpu,AMD EPYC 9V74,117606
+epyc 9654p cpu,AMD EPYC Embedded 9654P,116927
+epyc 9455p cpu,AMD EPYC 9455P,116927
+epyc 9r14 cpu,AMD EPYC 9R14,116475
+epyc 9754 cpu,AMD EPYC 9754 Emb,115016
+epyc 9535 cpu,AMD EPYC 9535,114528
+epyc 9d25 cpu,AMD EPYC 9D25,114275
+epyc 9455 cpu,AMD EPYC 9455 Emb,110695
+epyc 9634 cpu,AMD EPYC 9634,107944
+ryzn threadripper 9970x cpu,AMD Ryzen Threadripper 9970X,107072
+ryzn threadripper pro 9975wx cpu,AMD Ryzen Threadripper PRO 9975WX,105017
+int xeon 696x cpu,Intel Xeon 696X,104974
+epyc 9554p cpu,AMD EPYC 9554P,104920
+epyc 9554 cpu,AMD EPYC 9554,102607
+epyc 9734 cpu,AMD EPYC 9734,102286
+epyc 9474f cpu,AMD EPYC 9474F,102255
+intel xeon 6747p cpu,Intel Xeon 6747P,101685
+intel xeon 6741p cpu,Intel Xeon 6741P,100660
+ryzn threadripper 7970x cpu,AMD Ryzen Threadripper 7970X,99265
+intel xeon w9-3595x cpu,Intel Xeon w9-3595X,98476
+epyc 9754 cpu,AMD EPYC 9754,98450
+intel xeon 678x cpu,Intel Xeon 678X,97699
+epyc 9355p cpu,AMD EPYC 9355P,96603
+epyc 9375f cpu,AMD EPYC 9375F,95768
+ryzn threadripper pro 7975wx cpu,AMD Ryzen Threadripper PRO 7975WX,95489
+epyc 9454p cpu,AMD EPYC 9454P,94689
+ryzn threadripper pro 5995wx cpu,AMD Ryzen Threadripper PRO 5995WX,94501
+intel xeon platin 8570 cpu,Intel Xeon Platinum 8570,93722
+ryzn tr pro 9965wx cpu,AMD Ryzen Threadripper PRO 9965WX,92754
+ryzn threadripper 9960x cpu,AMD Ryzen Threadripper 9960X 24-Cores,92579
+intel xeon platin 8558p cpu,Intel Xeon Platinum 8558P,91879
+intel xeon w9-3495x cpu,Intel Xeon w9-3495X,90454
+intel xeon 676x cpu,Intel Xeon 676X,90312
+epyc 7773x cpu,AMD EPYC 7773X,90279
+intel xeon platin 8470 cpu,Intel Xeon Platinum 8470 @2.00GHz,89850
+epyc 9534 cpu,AMD EPYC 9534,89492
+intel xeon platin 8488c cpu,Intel Xeon Platinum 8488C,88667
+intel xeon 6740p cpu,Intel Xeon 6740P,88061
+epyc 9454 cpu,AMD EPYC 9454,87961
+intel xeon 6780e cpu,Intel Xeon 6780E,86734
+intel xeon w9-3575x cpu,Intel Xeon w9-3575X,84959
+epyc 7j13 cpu,AMD EPYC 7J13,84786
+epyc 9275f cpu,AMD EPYC 9275F,84620
+intel xeon 674x cpu,Intel Xeon 674X,84536
+epyc 7763 cpu,AMD EPYC 7763,84492
+intel xeon 6745p cpu,Intel Xeon 6745P,84210
+intel xeon platin 8592+ cpu,Intel Xeon Platinum 8592+,84013
+epyc 7r43 cpu,AMD EPYC 7R43,83535
+ryzn threadripper 7960x cpu,AMD Ryzen Threadripper 7960X,83410
+epyc 7713 cpu,AMD EPYC 7713,83018
+xeon max 9480 cpu,Intel Xeon Max 9480,82913
+ryzn threadripper pro 3995wx cpu,AMD Ryzen Threadripper PRO 3995WX,82482
+ryzn threadripper pro 7965wx cpu,AMD Ryzen Threadripper PRO 7965WX,82173
+epyc 9374f cpu,AMD EPYC 9374F,82009
+epyc 7v13 cpu,AMD EPYC 7V13,81764
+epyc 7t83 cpu,AMD EPYC 7T83,81757
+epyc 7663p cpu,AMD EPYC 7663P,81725
+epyc 7663 cpu,AMD EPYC 7663,81717
+epyc 7713p cpu,AMD EPYC 7713P,81542
+epyc 7a23 cpu,AMD EPYC 7A23,81296
+epyc 7k23 cpu,AMD EPYC 7K23,81183
+epyc 7b13 cpu,AMD EPYC 7B13,80079
+epyc 7v73x cpu,AMD EPYC 7V73X,79738
+ryzn threadripper 3990x cpu,AMD Ryzen Threadripper 3990X,79684
+intel xeon platin 8568y+ cpu,Intel Xeon Platinum 8568Y+,79683
+xeon 6737p cpu,Intel Xeon 6737P,79634
+epyc 7r13 cpu,AMD EPYC 7R13,79420
+epyc 7643p cpu,AMD EPYC 7643P,77307
+epyc 9255 cpu,AMD EPYC 9255,76580
+epyc 7c13 cpu,AMD EPYC 7C13,76392
+epyc 7643 cpu,AMD EPYC 7643,76259
+intel xeon 6740e cpu,Intel Xeon 6740E,76167
+intel xeon platin 8461v cpu,Intel Xeon Platinum 8461V,74982
+ryzn threadripper pro 5975wx cpu,AMD Ryzen Threadripper PRO 5975WX,74874
+intel xeon 6732p cpu,Intel Xeon 6732P,74849
+epyc 9354p cpu,AMD EPYC 9354P,74813
+intel xeon 6980p cpu,Intel Xeon 6980P,74324
+intel xeon 6730p cpu,Intel Xeon 6730P,74113
+epyc 9274f cpu,AMD EPYC 9274F,73982
+intel xeon gold 6548y+ cpu,Intel Xeon Gold 6548Y+,73387
+intel xeon platin 8480c cpu,Intel Xeon Platinum 8480C,73247
+epyc 9354 cpu,AMD EPYC 9354,73240
+m3 ultra 32cor cpu,Apple M3 Ultra 32 Core,72776
+ryzn 9950x3d2 cpu,AMD Ryzen 9 9950X3D2,72619
+epyc 7662 cpu,AMD EPYC 7662,72298
+ampere altra max cpu,Ampere Altra Max,72121
+epyc 9384x cpu,AMD EPYC 9384X,72121
+epyc 8534p cpu,AMD EPYC 8534P,71900
+intel xeon w7-3565x cpu,Intel Xeon w7-3565X,71140
+epyc 7v12 cpu,AMD EPYC 7V12,70622
+intel xeon gold 6448h cpu,Intel Xeon Gold 6448H,70280
+ryzn 9950x3d cpu,AMD Ryzen 9 9950X3D,70167
+epyc 7742 cpu,AMD EPYC 7742,69808
+epyc 7h12 cpu,AMD EPYC 7H12,69633
+epyc 7573x cpu,AMD EPYC 7573X,69432
+intel xeon 6731p cpu,Intel Xeon 6731P,69386
+m3 ultra 28cor cpu,Apple M3 Ultra 28 Core,69044
+epyc 4585px cpu,AMD EPYC 4585PX,68893
+epyc 7702 cpu,AMD EPYC 7702,68811
+core ultra 7 270k plus cpu,Intel Core Ultra 7 270K Plus,68765
+intel xeon platin 8571n cpu,Intel Xeon Platinum 8571N,68385
+intel xeon 658x cpu,Intel Xeon 658X,68239
+int xeon w7-3555 cpu,Intel Xeon w7-3555,67754
+epyc 9175f cpu,AMD EPYC 9175F,67634
+cor ultra 9 285k cpu,Intel Core Ultra 9 285K,67279
+ryzn threadripper pro 9955wx cpu,AMD Ryzen Threadripper PRO 9955WX,67128
+intel xeon 6521p cpu,Intel Xeon 6521P,66657
+epyc 7543p cpu,AMD EPYC 7543P,66590
+epyc 8434p cpu,AMD EPYC 8434P,66490
+epyc 7b12 cpu,AMD EPYC 7B12,66044
+ryzn threadripper pro 5965wx cpu,AMD Ryzen Threadripper PRO 5965WX,65886
+epyc 9335 cpu,AMD EPYC 9335,65811
+ryzn 9950x cpu,AMD Ryzen 9 9950X,65760
+epyc 9334 cpu,AMD EPYC 9334,65568
+intel xeon gold 6548n cpu,Intel Xeon Gold 6548N,64783
+intel xeon w7-2595x cpu,Intel Xeon w7-2595X,64628
+intel xeon w9-3475x cpu,Intel Xeon w9-3475X,64602
+intel xeon platin 8469c cpu,Intel Xeon Platinum 8469C,64513
+epyc 75f3 cpu,AMD EPYC 75F3,64505
+epyc 4564p cpu,AMD EPYC 4564P,64443
+ryzn 9965x3d cpu,AMD Ryzen 9 PRO 9965X3D,64196
+epyc 4565p cpu,AMD EPYC 4565P,64067
+epyc 9254 cpu,AMD EPYC 9254,64001
+epyc 7r32 cpu,AMD EPYC 7R32,63969

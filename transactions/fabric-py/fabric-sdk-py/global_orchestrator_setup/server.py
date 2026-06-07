@@ -12,6 +12,28 @@ import time
 from datetime import datetime
 import asyncio
 from hfc.fabric import Client
+import sys
+from pathlib import Path
+
+# Resolve workspace root and append predict_agent path
+base_dir = Path(__file__).resolve().parent
+workspace_root = None
+for parent in [base_dir] + list(base_dir.parents):
+    if (parent / "p_and_ram_prediction_study").exists():
+        workspace_root = parent
+        break
+
+if workspace_root:
+    study_path = str(workspace_root / "p_and_ram_prediction_study" / "implementation")
+    if study_path not in sys.path:
+        sys.path.append(study_path)
+    try:
+        from predict_agent import predict_p_and_ram
+    except ImportError:
+        predict_p_and_ram = None
+else:
+    predict_p_and_ram = None
+
 
 
 AUCTION_DURATION_SECONDS = int(os.getenv("AUCTION_DURATION_SECONDS", "45"))
@@ -190,6 +212,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
         self.client_ip = None
         self.client_workload_type = "cpu"
         self.client_workload_name = None # New
+        self.client_p_value = 0.5        # New
 
         # CsvDb setup is handled globally in csv_db.py
 
@@ -524,8 +547,21 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             self.client_workload_type, _ = decode_resource_tagged_model(request.cpu_name)
             self.client_cpu = request.cpu_name # Keep the original tagged name for GetClientCpu
             self.client_time = request.time
-            self.client_memory = request.memory
             self.client_workload_name = request.workload_name # New
+
+            # Run Qwen 2.5 7B agent to predict p_value and peak memory usage
+            p_val = 0.5
+            ram_mb = 1024.0
+            if predict_p_and_ram is not None:
+                try:
+                    p_val, ram_mb = predict_p_and_ram(request.workload_name)
+                except Exception as ex:
+                    print(f"Error running predict_p_and_ram: {ex}")
+            else:
+                print("WARNING: predict_p_and_ram module not loaded. Using default p=0.5, RAM=1024.")
+
+            self.client_p_value = p_val
+            self.client_memory = str(int(ram_mb))
             self.bids = []
             self.auction_active = True
             self.auction_result = None
@@ -712,7 +748,7 @@ class apiServicer(test_pb2_grpc.firstApiServicer):
             tagged_model = self.client_cpu
             return test_pb2.CpuInfo(
                 cpu=tagged_model, 
-                time=self.client_time,
+                time=f"{self.client_time}|{self.client_p_value}", 
                 remaining_seconds=remaining,
                 memory=self.client_memory,
                 workload_name=self.client_workload_name or ""

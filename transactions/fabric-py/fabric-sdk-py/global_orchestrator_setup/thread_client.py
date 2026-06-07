@@ -27,13 +27,25 @@ def returnClientInformation(workload_id : str):
             workload_type = "cpu"
             client_model = raw_model.replace("CPU::", "", 1)
 
+        raw_time = client_info.time or ""
+        client_time = raw_time
+        p_val = 0.5
+        if "|" in raw_time:
+            parts = raw_time.split("|")
+            client_time = parts[0]
+            try:
+                p_val = float(parts[1])
+            except ValueError:
+                p_val = 0.5
+
         return {
             "client_cpu": client_model,
-            "client_time": client_info.time,
+            "client_time": client_time,
             "client_memory": client_info.memory,
             "workload_type": workload_type,
             "remaining_seconds": client_info.remaining_seconds,
-            "workload_name": client_info.workload_name
+            "workload_name": client_info.workload_name,
+            "p_value": p_val
         }
 
 def submit(workload_id, ip, cpu_model, location, total_price, watts_execution, execution_time, expected_memory=0.0):

@@ -1,15 +1,15 @@
 # Analytical Report: api_llm
 
-- **Score Accuracy**: 92.50%
-- **Name Accuracy**: 92.50%
-- **Avg Latency**: 1165.13ms
+- **Score Accuracy**: 96.00%
+- **Name Accuracy**: 96.00%
+- **Avg Latency**: 4290.55ms
 
 ## Sample Failures (Top 5)
 
 | Query | Predicted | Ground Truth | Comment |
 | :--- | :--- | :--- | :--- |
-| top tier ryzen 9 7000 | Ryzen 9 7950X (2077) | Ryzen 9 7950X3D (2003) | The Ryzen 9 7950X is the highest-performing flagship processor within the Ryzen 9 7000 series provided in the list. |
-| top tier ryzen 9 7000 | Ryzen 9 7950X (2077) | Ryzen 9 7950X3D (2003) | The Ryzen 9 7950X is the highest-performing flagship processor within the Ryzen 9 7000 series provided in the list. |
-| High end 14th gen i9 | Core i9 14900KS (2443) | Core i9 14900 (2069) | The Core i9 14900KS is the highest-performing variant of the 14th generation i9 series provided in the list. |
-| SUPER | RTX 4080 SUPER (250691) | RTX 4070 Ti SUPER (237068) | The query 'SUPER' is ambiguous; however, the RTX 4080 SUPER is the highest-performing entry in the provided list containing the 'SUPER' suffix. |
-| XT | RX 5700 XT (81739) | RX 7700 XT (132843) | The query 'XT' is ambiguous; the RX 5700 XT is the most iconic and historically significant representative of the 'XT' branding in the provided list. |
+| epyc 99965 | AMD EPYC 9655 (156110) | AMD EPYC 9965 (160542) | The query 'epyc 99965' appears to be a typo for the high-end EPYC 9005 series; 9655 is the closest match in generation and naming convention. |
+| epyc935 | AMD EPYC 9354 (73240) | AMD EPYC 9535 (114528) | The query 'epyc935' is a partial match for the EPYC 935x series; AMD EPYC 9354 is the closest canonical match. |
+| epyc9357f | AMD EPYC 9354 (73240) | AMD EPYC 9375F (95768) | The requested model 'epyc9357f' does not exist in the provided database; 'AMD EPYC 9354' is the closest match in the EPYC 9004 series generation. |
+| epyc 9725f | AMD EPYC 9575F (147998) | AMD EPYC 9275F (84620) | The requested EPYC 9725F does not exist in the provided database; the EPYC 9575F is the closest match within the same generation and performance tier. |
+| xeon 6774x | Intel Xeon 676X (90312) | Intel Xeon 674X (84536) | The query '6774x' is not an exact match; 'Intel Xeon 676X' is the closest generational and tier-based match from the provided list. |

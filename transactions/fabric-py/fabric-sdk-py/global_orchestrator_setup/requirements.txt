@@ -64,3 +64,5 @@ tzdata>=2025.2
 uvicorn>=0.37.0
 yarl>=1.22.0
 # Database driver removed (using csv_db)
+requests>=2.31.0
+ollama>=0.2.1

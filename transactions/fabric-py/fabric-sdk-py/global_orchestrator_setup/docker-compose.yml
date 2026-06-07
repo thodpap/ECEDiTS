@@ -9,8 +9,12 @@ services:
       - "3000:3000"
     volumes:
       - ./global_db_data:/app/db_data
+      - ../../../../p_and_ram_prediction_study:/app/p_and_ram_prediction_study
     environment:
       - AUCTION_DURATION_SECONDS=60
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - ecedits_network
 

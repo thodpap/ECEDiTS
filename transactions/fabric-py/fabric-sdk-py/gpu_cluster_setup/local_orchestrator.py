@@ -213,6 +213,7 @@ def perform_bidding(workload_id: str):
         client_cpu_model = ""
         client_time = ""
         remaining_seconds = 45 # Default
+        p_value = None
 
         # Blockchain Bypassed - Always use REST
         print(f"[{CLUSTER_ID}] ℹ️ Blockchain Bypassed, using REST for {workload_id}...")
@@ -224,6 +225,7 @@ def perform_bidding(workload_id: str):
             client_memory = resp.get("client_memory", "1024")
             workload_name = resp.get("workload_name", "") # New
             remaining_seconds = resp.get("remaining_seconds", 45)
+            p_value = resp.get("p_value", None)
         except Exception as e:
             log_to_global(f"❌ Failed to fetch workload info via REST: {e}", "ERROR")
             processed_workloads.add(workload_id)
@@ -272,7 +274,9 @@ def perform_bidding(workload_id: str):
                         w_resp["location"],
                         total_cores=total_cores,
                         total_memory_mb=int(client_memory),
-                        num_gpus=num_gpus
+                        num_gpus=num_gpus,
+                        workload_name=workload_name,
+                        p_value=p_value
                     )
                     calc_duration = time.time() - start_calc
                     

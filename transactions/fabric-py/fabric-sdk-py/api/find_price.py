@@ -118,7 +118,10 @@ def _parse_score_from_program_output(output: str) -> float:
 
 
 @lru_cache(maxsize=1)
-def _ensure_local_ollama_runtime() -> None:
+def _ensure_local_ollama_runtime(model_name: str = None) -> None:
+    if model_name is None:
+        model_name = OLLAMA_MODEL_NAME
+
     env = os.environ.copy()
     env["OLLAMA_HOST"] = OLLAMA_API_URL
 
@@ -153,8 +156,8 @@ def _ensure_local_ollama_runtime() -> None:
             raise RuntimeError("Local Ollama server did not become ready")
 
     list_output = subprocess.check_output(["ollama", "list"], env=env, text=True)
-    if OLLAMA_MODEL_NAME not in list_output:
-        subprocess.run(["ollama", "pull", OLLAMA_MODEL_NAME], env=env, check=True)
+    if model_name not in list_output:
+        subprocess.run(["ollama", "pull", model_name], env=env, check=True)
 
 
 def _ensure_score_tables() -> None:
@@ -376,7 +379,126 @@ def predict_power(job_features: dict) -> float:
         raise
 
 
-def find_price(model_name: str, client_model: str, client_time: str, location: str, total_cores: int = 1, total_memory_mb: int = 1024, num_gpus: int = 0):
+def load_workload_code(workload_name: str) -> str:
+    if not workload_name:
+        return ""
+    
+    # Try multiple possible search paths
+    search_dirs = [
+        BASE_DIR / "benchmarks_extractors",
+        BASE_DIR.parent / "benchmarks_extractors",
+        BASE_DIR.parent.parent / "benchmarks_extractors",
+        BASE_DIR.parent.parent.parent / "benchmarks_extractors",
+        BASE_DIR.parent.parent.parent.parent / "benchmarks_extractors",
+        Path("/app/benchmarks_extractors"),
+        Path("/home/nikosthedev/Desktop/ECEDiTS/benchmarks_extractors")
+    ]
+    
+    for sd in search_dirs:
+        candidate = sd / workload_name
+        if candidate.exists() and candidate.is_file():
+            try:
+                return candidate.read_text(encoding="utf-8")
+            except Exception as e:
+                print(f"Error reading {candidate}: {e}")
+    return ""
+
+
+def query_ollama(model_name: str, messages: list, format_json: bool = False) -> str:
+    try:
+        from ollama import chat
+        kwargs = {
+            "model": model_name,
+            "messages": messages,
+        }
+        if format_json:
+            kwargs["format"] = "json"
+        response = chat(**kwargs)
+        return response.message.content
+    except Exception as e:
+        print(f"Ollama library query failed ({e}), falling back to direct REST request...")
+        import requests
+        try:
+            url = f"{OLLAMA_API_URL}/api/chat"
+            payload = {
+                "model": model_name,
+                "messages": messages,
+                "stream": False
+            }
+            if format_json:
+                payload["format"] = "json"
+            resp = requests.post(url, json=payload, timeout=90)
+            resp.raise_for_status()
+            return resp.json()["message"]["content"]
+        except Exception as rest_err:
+            print(f"Direct REST request failed: {rest_err}")
+            raise rest_err
+
+
+def predict_p_value(workload_name: str, total_cores: int, num_gpus: int) -> float:
+    if not workload_name:
+        print("DEBUG: No workload name provided, using default p=0.5")
+        return 0.5
+        
+    code = load_workload_code(workload_name)
+    if not code:
+        print(f"DEBUG: Could not load workload code for {workload_name}, using default p=0.5")
+        return 0.5
+        
+    model_name = "qwen2.5:7b"
+    
+    system_msg = """You are an expert system performance engineer.
+Your task is to analyze a Python script's source code and predict its Amdahl's Law parallelizable fraction 'p' (between 0.0 and 1.0) on a target worker node.
+Amdahl's Law: Time = Time_client * ((1 - p) + p * (Score_client / Score_worker)).
+If the script is highly parallelizable (e.g. uses multiprocessing, threading, or parallel computation libraries over multiple cores), 'p' should be high (0.8 to 0.99).
+If the script is strictly single-threaded (e.g. uses a single while/for loop on a single process without libraries that parallelize automatically), 'p' should be low (0.0 to 0.2).
+If it has moderate parallelization or is bottlenecked by CPU/IO mix, 'p' should be moderate (0.3 to 0.7).
+Analyze the code structure, check if it uses multiple processes/threads or parallel loops, and inspect the worker's resources.
+Output your evaluation ONLY as a valid JSON object matching the schema below. Do not include markdown formatting or code fences outside of the JSON."""
+
+    prompt = f"""WORKLOAD FILE: {workload_name}
+WORKER RESOURCES:
+- Total Cores: {total_cores}
+- Number of GPUs: {num_gpus}
+
+WORKLOAD CODE:
+```python
+{code}
+```
+
+INSTRUCTION: Analyze the code and predict the parallelizable fraction 'p'.
+JSON SCHEMA:
+{{
+  "p_value": float (0.0 to 1.0),
+  "reasoning": "string explaining your prediction based on parallel constructs in the code and worker cores/GPUs"
+}}"""
+
+    messages = [
+        {"role": "system", "content": system_msg},
+        {"role": "user", "content": prompt}
+    ]
+    
+    try:
+        _ensure_local_ollama_runtime(model_name)
+    except Exception as e:
+        print(f"Ollama runtime initialization failed: {e}")
+        return 0.5
+
+    try:
+        response_text = query_ollama(model_name, messages, format_json=True)
+        payload = _strip_code_fences(response_text)
+        parsed = json.loads(payload)
+        p = float(parsed["p_value"])
+        reasoning = parsed.get("reasoning", "")
+        p = max(0.0, min(1.0, p))
+        print(f"🔮 [Amdahl LLM Agent] Workload: {workload_name} | Cores: {total_cores} | Predicted p: {p:.3f} | Reasoning: {reasoning}")
+        return p
+    except Exception as e:
+        print(f"⚠️ [Amdahl LLM Agent] Prediction failed: {e}. Using default p = 0.5")
+        return 0.5
+
+
+def find_price(model_name: str, client_model: str, client_time: str, location: str, total_cores: int = 1, total_memory_mb: int = 1024, num_gpus: int = 0, workload_name: str = None, p_value: float = None):
     # Verify file exists before starting
     pt_path = BASE_DIR / "mlp_power_predictor.pth"
     print(f"DEBUG: [FIND_PRICE] Checking for model at: {pt_path} (Exists: {pt_path.exists()})")
@@ -395,8 +517,17 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
         print("WARNING: [FIND_PRICE] My score is 0, using 1.0 to avoid division by zero")
         my_score = 1.0
 
-    execution_time = float(client_time) * score_client / my_score
-    print(f"DEBUG: [FIND_PRICE] Calculated execution time: {execution_time:.2f}s")
+    # Use pre-calculated p_value if available, else predict it using local Ollama qwen2.5:7b agent
+    if p_value is not None:
+        p = p_value
+        print(f"DEBUG: [FIND_PRICE] Using provided p_value={p:.3f} (bypassing local prediction)")
+    else:
+        p = predict_p_value(workload_name, total_cores, num_gpus)
+    
+    # Calculate execution time using Amdahl's Law as a dampener
+    scaling_factor = (1.0 - p) + p * (score_client / my_score)
+    execution_time = float(client_time) * scaling_factor
+    print(f"DEBUG: [FIND_PRICE] Amdahl's Law dampener applied: p={p:.3f}, scaling_factor={scaling_factor:.4f} -> execution time: {execution_time:.2f}s")
     
     job_features = get_system_features(total_cores, total_memory_mb, num_gpus, run_time=execution_time)
     
@@ -406,7 +537,7 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
         watts_prediction = predict_power(job_features)
         # Format features for debug message
         feat_str = ", ".join([f"{k}={v}" for k, v in job_features.items()])
-        debug_msg = f"🔮 [MLP INFO] Inputs: [{feat_str}] -> Predicted Outcome: {watts_prediction:.2f} Watts"
+        debug_msg = f"🔮 [MLP INFO] Inputs: [{feat_str}] -> Predicted Outcome: {watts_prediction:.2f} Watts (Amdahl's Law fraction p: {p:.3f})"
     except Exception as e:
         debug_msg = f"⚠️ [CONFIRMATION] ML Power prediction pipeline failed with ERROR: {e}; using hardcoded fallback (1000.0 Watts)."
         import traceback

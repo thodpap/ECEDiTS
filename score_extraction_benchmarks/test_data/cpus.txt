@@ -1,150 +1,150 @@
-threadripperpro99995wx
-epyc 9755
-epyc embedded 9755
-epcy 9965
+ryzen theadripper pro 9995wx
+epyc9755
+epyc emedded 9755
+epyc 99965
 epyc9655p
-epyc 9b45
-epyc 6955
-epyc 9845
-threadripperpro9985wx
-epyc 99575f
-threadripper 9980x
-threadripper pro 7995wx
-epyc9555p
-threadripper 7980x
+epyc9b45
+epyc 9655
+epyc 98q45
+ryzenthreadripperpro9985wx
+epyc 9575f
+ryzenthreadripper9980x
+ryzenthrfeadripperpro7995wx
+epyck9555p
+ryzen threadripper 798x0
 epyc 9565
-epyc 9555 emmb
-threadripperpro7985wx
-epyc 9745
-xon 6960p
+epyc 9555 emb
+ryzenthreadripperpro7985wx
+ezpyc9745
+xeon 6960p
 epyc 9j14
 epyc9475f
-epyc 99684x
-epyc 9b14
+epyc 9684x
+epyc9b14
 epyc 9654
-xon6781p
-epyc 9654p
+xen 6781p
+epyc9654p
 epyc 9v74
-epyc embedde d9654p
+epycembedded9654p
 epyc9455p
 epyc 9r14
-epyc 975 4emb
-epyc 9535
-epyc9d25
-epyc 4955 emb
-epyc 9634
-threadripper 9970x
-threadripperpro9975wx
-xeon 696x
+epyc 9754 emb
+epyc935
+epyc 9d25
+epyc945emb
+epyc9634
+ryzen threadpripper 9970x
+ryzenthreadripperpro9975wx
+xeon 69x
 epyc 9554p
-epyc9 554
+epyc9554
 epyc9734
 epyc 9474f
-xeon 7647p
-xeon 6741p
-threadripper7970x
-xeon w9  3595x
+xeon 6747p
+xeon6741p
+ryznethreadripper7970x
+xeon w9 35955x
 epyc 9754
 xeon 678x
-pyc9355p
-epyc 9375f
-threadripper pro 7975wx
-pyc 9454p
-threadripperpro5995wx
+epyc 93155p
+epyc9357f
+ryzenthreadripperpro7975wx
+epyc 9454p
+ryzen threadripper pro 5995wx
 xeon platinum 8570
-threadripper pro 9965xw
-threadripper 9960x 24-cores
-xeonplatinum8558p
-xeon w9 3945x
-xeon 676x
-epyc 7773x
-xeonplattinum8470@2.00ghz
-epyc 9534
+ryzen threadripper pro 9965wx
+ryzen threadripper 9960x 4 cores
+xeon platinum8 558p
+xeon w9-13495x
+xeon676x
+epyc7 773x
+xeonplatinum8470@2.00
+epyc9534
 xeon platinum 8488c
-xeon 674p0
-epyc9454
-xeon 6780e
-xon w9-3575x
-epyc 7j13
-epyc9275f
-xxeon 674x
-epyc 7763
-xeon 6745p
-xonplatinum8592+
-epyc 7r43
-threadripper 7960x
-peyc 7713
-xeonmax9480
-threadripper pro 3995wx
-threadripper pro 796w5x
-epyc 9374f
-epyc7v13
-pyc 7t83
-epyc 7663p
-epyc 7663
-pyc7713p
+xeon 6740p
+epyc 454
+xeon 6n780e
+xeo3n w9 3575x
+epycj713
+epyc 9725f
+xeon 6774x
+epyc7736
+xen 6745p
+xeonplatinum8592+
+epycd7r43
+riyzen threadripper 7960x
+epyc 7713
+xen max 9480
+ryzenthreadripperpro3995wx
+ryzen threadripper pro 796w5x
+ep9yc 9374f
+epyc 7v13
+epyc7t83
+epyc7663p
+epyc663
+epyc771p3
 epyc 7a23
 epyc 7k23
-pyc 7b13
-epyc7v73x
-threadripper 3990x
-xeon platinum 8568+y
-xeon 6737p
+epyec 7b13
+epyc 7v73x
+ryzenthreadripper3990x
+xeon platinum 8568y+
+xeeon6737p
 epyc7r13
-pyc 7643p
+epyc 7643p
 epyc 9255
-epyc 7c13
+epyc7c13
 epyc6743
-xeon 6740e
+xeon6740e
 xeon platinum 8461v
-threadriipper pro 5975wx
-xeon6732p
-epyc 9354p
-xeon 69800p
-xeon 6730p
-epyc9274f
-xeong old 6548y+
+ryzenthreadripperpro59795wx
+xeon 6732p
+epyc9354p
+xeo6980p
+xeon6730p
+epyc 927f
+xeon gold 6548y+
 xeon platinum 8480c
 epyc 9354
-m3lutra32core
-9 9950x3d2
-epyc 7662
-amperee altra max
+apple m3 ultra 32 core
+ryzen99950x3d2
+epyc7662
+ampere altram ax
 epyc9384x
 epyc 8534p
-xeon w7-33565x
-epyc 7v12
+xeon w7 3565x
+epyc2 7v12
 xeongold6448h
-9 9950x3d
-epyc 7742
+ryzen99950x3d
+ep7yc 7742
 epyc 7h12
-epyc7537x
-xeon 6731p
-m3 ultra 28 core
-epyc 4585xp
-epyc7702
-ultra 7 270k plus
-xxeon platinum 8571n
-xeon 658x
+epc 7573x
+xeon6 731p
+apple m3 ultra 28 core
+eppyc4585px
+epyc77702
+ultra7270kplus
+xeon platinum 8517n
+xeon658x
 xeonw73555
-epyc 9157f
-ultra 9 285k
-threadripper pro 9955wx
-xeon66521p
-epyc 7543p
+epyc9175f
+ultra925k
+ryzen threaripper pro 9955wx
+xeon 6521p
+epyc7543p
 epyc 8434p
-epyc7 b12
-threadripperpro5965wx
-epyc 9335
-9 9950x
-epyc 9334
-xeongold6548n
-exon w7 2595x
-xeon w9-3475x
+eypc7b12
+rzenthreadripperpro5965wx
+epyyc 9335
+ryen99950x
+epycc 9334
+xeongold654n
+xeonw7-2595x
+xeon w9 3475x
 xeon platinum 8469c
-epyc57f3
-epyc 4564p
-9 pro 9965x3d
-epy c4565p
+epyc775f3
+epyc4564p
+ryzen9pro9965x3d
+epyc45655p
 epyc9254
 epyc 7r32
