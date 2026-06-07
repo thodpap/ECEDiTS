@@ -18,7 +18,13 @@ __pycache__/
 # Database data directories
 *_db_data/
 benchmarks_extractors/.venv/
+.venv/
 .aider*
+.dist/
+dist/
+build/
+.cache/
+node_modules/
 
 # Gemini / Antigravity AI Agent files
 .gemini/
