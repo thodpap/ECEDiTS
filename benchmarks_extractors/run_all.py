@@ -338,5 +338,58 @@ def run_all_benchmarks():
         
     print(f"Consolidated results can be found in: {os.path.join(base_dir, 'results', 'all_benchmarks.csv')}")
 
+def ensure_venv_and_respawn():
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    venv_dir = os.path.join(base_dir, ".venv")
+    
+    if sys.platform == "win32":
+        venv_python = os.path.join(venv_dir, "Scripts", "python.exe")
+    else:
+        venv_python = os.path.join(venv_dir, "bin", "python3")
+        
+    current_python_real = os.path.realpath(sys.executable)
+    venv_python_real = os.path.realpath(venv_python)
+    
+    if current_python_real == venv_python_real:
+        return
+
+    # Check if venv exists and has dependencies satisfied
+    venv_ok = False
+    if os.path.exists(venv_python):
+        try:
+            subprocess.check_call([venv_python, "-c", "import numpy, torch, psutil"], 
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            venv_ok = True
+        except Exception:
+            pass
+
+    if not venv_ok:
+        print("🔄 Setting up local virtual environment (.venv) to ensure correct dependency versions...")
+        if not os.path.exists(venv_dir):
+            print("📁 Creating virtual environment...")
+            try:
+                subprocess.check_call([sys.executable, "-m", "venv", venv_dir])
+            except Exception as e:
+                print(f"❌ Failed to create virtual environment: {e}")
+                return
+                
+        req_file = os.path.join(base_dir, "requirements.txt")
+        if os.path.exists(req_file):
+            print("📦 Installing/updating dependencies inside .venv...")
+            try:
+                subprocess.check_call([venv_python, "-m", "pip", "install", "--quiet", "--upgrade", "pip"])
+                subprocess.check_call([venv_python, "-m", "pip", "install", "--quiet", "-r", req_file])
+            except Exception as e:
+                print(f"⚠️ Warning: Failed to install/upgrade dependencies: {e}")
+            
+    print("🚀 Respawning benchmark suite inside .venv...")
+    args = [venv_python] + sys.argv
+    try:
+        os.execv(venv_python, args)
+    except Exception as e:
+        print(f"❌ Failed to respawn process: {e}")
+        sys.exit(1)
+
 if __name__ == "__main__":
+    ensure_venv_and_respawn()
     run_all_benchmarks()
