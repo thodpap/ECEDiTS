@@ -15,8 +15,8 @@ try:
 except ValueError:
     scale = 1.0
 
-# Calibrated workload: 430 calls to fib(32) takes ~120s on standard 24-core CPU
-WORK_UNITS_PER_CORE = max(1, int(430 * scale))
+# Calibrated workload: 10320 calls to fib(32) (equivalent to 430 per core on 24-core CPU) takes ~120s on standard 24-core CPU
+TOTAL_WORK = max(1, int(10320 * scale))
 
 def fib(n):
     if n <= 1: return n
@@ -28,14 +28,19 @@ def recursion_worker(work_units):
         _ = fib(32)
 
 def run_benchmark(cores):
-    total_work = WORK_UNITS_PER_CORE * cores
-    print(f"Running Parallel Recursion Stress task ({total_work} work units, {WORK_UNITS_PER_CORE} per core) on {cores} core(s)...")
+    total_work = TOTAL_WORK
+    # Distribute workload as evenly as possible across cores
+    work_per_core = [total_work // cores] * cores
+    for i in range(total_work % cores):
+        work_per_core[i] += 1
+    
+    print(f"Running Parallel Recursion Stress task ({total_work} work units, distributed across {cores} core(s))...")
     
     start_time = time.time()
     
     processes = []
     for i in range(cores):
-        p = multiprocessing.Process(target=recursion_worker, args=(WORK_UNITS_PER_CORE,))
+        p = multiprocessing.Process(target=recursion_worker, args=(work_per_core[i],))
         p.start()
         processes.append(p)
         

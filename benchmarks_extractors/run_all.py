@@ -204,14 +204,8 @@ def run_all_benchmarks():
     except AttributeError:
         max_cores = multiprocessing.cpu_count()
         
-    cores_list_env = os.environ.get("BENCHMARK_CORES_LIST")
-    if cores_list_env:
-        try:
-            cores_list = [int(c.strip()) for c in cores_list_env.split(",") if c.strip().isdigit()]
-        except ValueError:
-            cores_list = [max_cores]
-    else:
-        cores_list = [max_cores]
+    # Force every benchmark to utilize the maximum cores of the system
+    cores_list = [max_cores]
         
     # Set environment variable to skip input prompts
     env = os.environ.copy()
@@ -220,7 +214,7 @@ def run_all_benchmarks():
     print("=== Starting ECEDiTS Full Benchmark Suite ===")
     print(f"Max detected cores: {max_cores}")
     print(f"Cores configurations to run: {cores_list}")
-    print("Mode: Task-based (calibrated heavy workloads, ~120s duration)")
+    print("Mode: Fixed Workload (calibrated heavy workloads, ~120s on standard 24-core CPU)")
     
     # Total tasks to execute: CPU benchmarks * len(cores_list) + GPU benchmarks
     total_runs = len(cpu_benchmarks) * len(cores_list) + len(gpu_benchmarks)
@@ -263,8 +257,8 @@ def run_all_benchmarks():
         current_env = env.copy()
         if "CUDA_VISIBLE_DEVICES" in current_env:
             del current_env["CUDA_VISIBLE_DEVICES"]
-        # Set cores to 1 as default for GPU
-        current_env["BENCHMARK_CORES"] = "1"
+        # Set cores to max_cores to reflect system configuration
+        current_env["BENCHMARK_CORES"] = str(max_cores)
         
         try:
             subprocess.run([sys.executable, script_path], env=current_env, check=True)

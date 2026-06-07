@@ -15,8 +15,8 @@ try:
 except ValueError:
     scale = 1.0
 
-# Calibrated workload: 9,250,000 candidates per core takes ~120s on standard 24-core CPU
-RANGE_SIZE_PER_CORE = max(1, int(9250000 * scale))
+# Calibrated workload: 222,000,000 candidates (equivalent to 9,250,000 per core on 24-core CPU) takes ~120s on standard 24-core CPU
+TOTAL_RANGE_SIZE = max(1, int(222000000 * scale))
 RANGE_START = 10**8
 
 def is_prime(n):
@@ -35,15 +35,20 @@ def prime_search_worker(range_start, range_end):
             primes_found += 1
 
 def run_benchmark(cores):
-    total_range_size = RANGE_SIZE_PER_CORE * cores
-    print(f"Running Parallel Prime Search task ({total_range_size} candidates, {RANGE_SIZE_PER_CORE} per core) on {cores} core(s)...")
+    total_range_size = TOTAL_RANGE_SIZE
+    # Distribute range sizes as evenly as possible across cores
+    range_sizes = [total_range_size // cores] * cores
+    for i in range(total_range_size % cores):
+        range_sizes[i] += 1
+
+    print(f"Running Parallel Prime Search task ({total_range_size} candidates, distributed across {cores} core(s))...")
     
     start_time = time.time()
     
     processes = []
     current_start = RANGE_START
     for i in range(cores):
-        range_end = current_start + RANGE_SIZE_PER_CORE
+        range_end = current_start + range_sizes[i]
         p = multiprocessing.Process(target=prime_search_worker, args=(current_start, range_end))
         p.start()
         processes.append(p)

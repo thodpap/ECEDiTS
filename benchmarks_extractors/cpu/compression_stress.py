@@ -17,8 +17,8 @@ try:
 except ValueError:
     scale = 1.0
 
-# Calibrated workload: 520 compress+decompress cycles takes ~120s on standard 24-core CPU
-WORK_UNITS_PER_CORE = max(1, int(520 * scale))
+# Calibrated workload: 12480 compress+decompress cycles (equivalent to 520 per core on 24-core CPU) takes ~120s on standard 24-core CPU
+TOTAL_WORK = max(1, int(12480 * scale))
 
 def compression_worker(work_units, chunk_size):
     data = secrets.token_bytes(chunk_size)
@@ -30,15 +30,19 @@ def compression_worker(work_units, chunk_size):
 def run_benchmark(cores):
     # 10MB chunk per worker
     chunk_size = 10 * 1024 * 1024
-    total_work = WORK_UNITS_PER_CORE * cores
+    total_work = TOTAL_WORK
+    # Distribute workload as evenly as possible across cores
+    work_per_core = [total_work // cores] * cores
+    for i in range(total_work % cores):
+        work_per_core[i] += 1
     
-    print(f"Running Parallel Compression Stress task ({total_work} work units, {WORK_UNITS_PER_CORE} per core) on {cores} core(s)...")
+    print(f"Running Parallel Compression Stress task ({total_work} work units, distributed across {cores} core(s))...")
     
     start_time = time.time()
     
     processes = []
     for i in range(cores):
-        p = multiprocessing.Process(target=compression_worker, args=(WORK_UNITS_PER_CORE, chunk_size))
+        p = multiprocessing.Process(target=compression_worker, args=(work_per_core[i], chunk_size))
         p.start()
         processes.append(p)
         

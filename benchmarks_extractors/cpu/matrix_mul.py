@@ -21,8 +21,8 @@ try:
 except ValueError:
     scale = 1.0
 
-# Calibrated workload: 240 matrix multiplications per core takes ~120s on standard 24-core CPU
-WORK_UNITS_PER_CORE = max(1, int(240 * scale))
+# Calibrated workload: 5760 matrix multiplications (equivalent to 240 per core on 24-core CPU) takes ~120s on standard 24-core CPU
+TOTAL_WORK = max(1, int(5760 * scale))
 
 def matrix_mul_worker(work_units):
     # Enforce single-threaded numpy in worker to ensure strict core-pinning control
@@ -40,14 +40,19 @@ def matrix_mul_worker(work_units):
         _ = a @ b
 
 def run_benchmark(cores):
-    total_work = WORK_UNITS_PER_CORE * cores
-    print(f"Running Parallel Matrix Multiplication task ({total_work} work units, {WORK_UNITS_PER_CORE} per core) on {cores} core(s)...")
+    total_work = TOTAL_WORK
+    # Distribute workload as evenly as possible across cores
+    work_per_core = [total_work // cores] * cores
+    for i in range(total_work % cores):
+        work_per_core[i] += 1
+
+    print(f"Running Parallel Matrix Multiplication task ({total_work} work units, distributed across {cores} core(s))...")
     
     start_time = time.time()
     
     processes = []
     for i in range(cores):
-        p = multiprocessing.Process(target=matrix_mul_worker, args=(WORK_UNITS_PER_CORE,))
+        p = multiprocessing.Process(target=matrix_mul_worker, args=(work_per_core[i],))
         p.start()
         processes.append(p)
         

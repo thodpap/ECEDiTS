@@ -21,8 +21,8 @@ try:
 except ValueError:
     scale = 1.0
 
-# Calibrated workload: 490 iterations of memory operations takes ~120s on standard 24-core CPU
-WORK_UNITS_PER_CORE = max(1, int(490 * scale))
+# Calibrated workload: 11760 iterations of memory operations (equivalent to 490 per core on 24-core CPU) takes ~120s on standard 24-core CPU
+TOTAL_WORK = max(1, int(11760 * scale))
 
 def memory_stress_worker(work_units, size):
     # Enforce single-threaded numpy in worker to ensure strict core-pinning control
@@ -48,15 +48,19 @@ def run_benchmark(cores):
     # Scale buffer size per worker to avoid OOM, but keep it large enough to exceed L3 cache
     # 32 million float32 is ~128MB, which easily exceeds typical CPU cache sizes.
     worker_size = 32 * 1024 * 1024
-    total_work = WORK_UNITS_PER_CORE * cores
+    total_work = TOTAL_WORK
+    # Distribute workload as evenly as possible across cores
+    work_per_core = [total_work // cores] * cores
+    for i in range(total_work % cores):
+        work_per_core[i] += 1
     
-    print(f"Running Parallel Memory Stress task ({total_work} work units, {WORK_UNITS_PER_CORE} per core) on {cores} core(s)...")
+    print(f"Running Parallel Memory Stress task ({total_work} work units, distributed across {cores} core(s))...")
     
     start_time = time.time()
     
     processes = []
     for i in range(cores):
-        p = multiprocessing.Process(target=memory_stress_worker, args=(WORK_UNITS_PER_CORE, worker_size))
+        p = multiprocessing.Process(target=memory_stress_worker, args=(work_per_core[i], worker_size))
         p.start()
         processes.append(p)
         
