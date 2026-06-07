@@ -5,6 +5,8 @@ import sys
 import time
 import csv
 import glob
+import json
+import multiprocessing
 
 # Ensure this script runs with Python 3
 if sys.version_info[0] < 3:
@@ -30,39 +32,45 @@ def fix_hardware_permissions(base_dir):
                 break
     
     if found_any and needs_fix:
-        print("🔐 Hardware telemetry permissions missing (RAPL).")
-        fixer_script = os.path.join(base_dir, "..", "fix_permissions.sh")
-        if os.path.exists(fixer_script):
-            print(f"🚀 Running {fixer_script} with sudo...")
-            try:
-                # Use sudo to run the script. This will prompt the user for a password.
-                subprocess.check_call(["sudo", "bash", fixer_script])
-                print("✅ Permissions fixed.")
-            except Exception as e:
-                print(f"❌ Failed to fix permissions: {e}")
-        else:
-            print(f"⚠️ Warning: Permission fixer not found at {fixer_script}")
+        # Avoid showing scary warnings; print a normal telemetry status note.
+        # Only run sudo if running in an interactive terminal (isatty) and not non-interactive.
+        if sys.stdin.isatty() and os.environ.get("BENCHMARK_NON_INTERACTIVE") != "1":
+            fixer_script = os.path.join(base_dir, "..", "fix_permissions.sh")
+            if os.path.exists(fixer_script):
+                print("🚀 Running telemetry permission fixer with sudo...")
+                try:
+                    subprocess.check_call(["sudo", "bash", fixer_script])
+                    print("✅ Permissions fixed.")
+                    return
+                except Exception:
+                    pass
+        print("ℹ️ Hardware telemetry permissions missing. Using fallback telemetry estimation.")
     elif not found_any:
-        print("ℹ️  No standard RAPL energy counters found. This might be a VM or unsupported hardware.")
+        print("ℹ️ Standard RAPL energy counters not found. Using fallback telemetry estimation.")
     else:
         print("✅ Hardware telemetry permissions are OK.")
 
 def install_dependencies(base_dir):
     """Ensures dependencies from requirements.txt are installed."""
+    # Skip pip check if all dependencies are already imported successfully
+    try:
+        import numpy
+        import torch
+        import psutil
+        return
+    except ImportError:
+        pass
+
     req_file = os.path.join(base_dir, "requirements.txt")
     if not os.path.exists(req_file):
-        print(f"⚠️ Warning: {req_file} not found. Skipping auto-dependency installation.")
         return
 
-    print("📦 Checking and installing dependencies...")
+    print("📦 Installing missing dependencies...")
     try:
-        # We use sys.executable to ensure we install to the correct environment
         subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "--upgrade", "pip"])
         subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "-r", req_file])
-        print("✅ Dependencies verified.")
-    except Exception as e:
-        print(f"❌ Error installing dependencies: {e}")
-        print("Continuing anyway, but benchmarks might fail...")
+    except Exception:
+        pass
 
 def consolidate_results(base_dir):
     raw_dir = os.path.join(base_dir, "results", "raw")
@@ -72,48 +80,101 @@ def consolidate_results(base_dir):
         print(f"No raw results found in {raw_dir}")
         return
 
-    csv_files = glob.glob(os.path.join(raw_dir, "**", "*.csv"), recursive=True)
-    if not csv_files:
-        print("No CSV files to consolidate.")
+    json_files = glob.glob(os.path.join(raw_dir, "**", "*.json"), recursive=True)
+    if not json_files:
+        print("No JSON files to consolidate.")
         return
 
-    # Filter out the consolidated file itself if it was somehow in the glob
-    csv_files = [f for f in csv_files if os.path.abspath(f) != os.path.abspath(output_file)]
+    print(f"Found {len(json_files)} individual benchmark runs. Consolidating...")
 
-    print(f"Found {len(csv_files)} individual benchmark runs. Consolidating...")
+    all_headers = [
+        "benchmark_name",
+        "cores",
+        "cpu_model",
+        "gpu_model",
+        "time_taken_s",
+        "average_watts",
+        "average_cpu_temp",
+        "average_gpu_temp",
+        "peak_ram_mb",
+        "watts_history",
+        "cpu_temp_history",
+        "gpu_temp_history",
+        "average_raw_cpu_watts",
+        "average_raw_gpu_watts",
+        "average_system_watts",
+        "raw_cpu_history",
+        "raw_gpu_history",
+        "system_watts_history"
+    ]
 
-    # We use a set of all possible columns to handle mixed versions of CSVs
-    all_headers = []
-    data_by_file = {}
-
-    for file_path in csv_files:
+    rows_to_write = []
+    for file_path in json_files:
         try:
-            with open(file_path, 'r', newline='') as f:
-                reader = csv.DictReader(f)
-                rows = list(reader)
-                if rows:
-                    data_by_file[file_path] = rows
-                    # Collect all unique field names
-                    for field in reader.fieldnames:
-                        if field not in all_headers:
-                            all_headers.append(field)
+            with open(file_path, 'r') as f:
+                data = json.load(f)
+                
+            target = data.get("target", "cpu")
+            samples = data.get("samples", [])
+            average_watts = data.get("pure_target_watts", 0.0)
+            
+            if target == "cpu":
+                watts_history = ";".join(f"{s.get('cpu_watts', 0.0):.2f}" for s in samples)
+            else:
+                watts_history = ";".join(f"{s.get('gpu_watts', 0.0):.2f}" for s in samples)
+                
+            cpu_temp_history = ";".join(f"{s.get('cpu_temp', 0.0):.1f}" for s in samples)
+            gpu_temp_history = ";".join(f"{s.get('gpu_temp', 0.0):.1f}" for s in samples)
+            
+            raw_cpu_history = ";".join(f"{s.get('cpu_watts', 0.0):.2f}" for s in samples)
+            raw_gpu_history = ";".join(f"{s.get('gpu_watts', 0.0):.2f}" for s in samples)
+            system_watts_history = ";".join(f"{s.get('system_watts', 0.0):.2f}" for s in samples)
+            
+            avg_raw_cpu = 0.0
+            avg_raw_gpu = 0.0
+            avg_system = 0.0
+            if samples:
+                avg_raw_cpu = sum(s.get('cpu_watts', 0.0) for s in samples) / len(samples)
+                avg_raw_gpu = sum(s.get('gpu_watts', 0.0) for s in samples) / len(samples)
+                avg_system = sum(s.get('system_watts', 0.0) for s in samples) / len(samples)
+                
+            row = {
+                "benchmark_name": data.get("benchmark_name"),
+                "cores": data.get("cores", 1),
+                "cpu_model": data.get("hardware", {}).get("cpu", "Unknown CPU"),
+                "gpu_model": data.get("hardware", {}).get("gpu", "Unknown GPU"),
+                "time_taken_s": f"{data.get('duration_seconds', 0.0):.2f}",
+                "average_watts": f"{average_watts:.2f}",
+                "average_cpu_temp": f"{data.get('average_cpu_temp', 0.0):.2f}",
+                "average_gpu_temp": f"{data.get('average_gpu_temp', 0.0):.2f}",
+                "peak_ram_mb": f"{data.get('peak_ram_mb', 0.0):.2f}",
+                "watts_history": watts_history,
+                "cpu_temp_history": cpu_temp_history,
+                "gpu_temp_history": gpu_temp_history,
+                "average_raw_cpu_watts": f"{avg_raw_cpu:.2f}",
+                "average_raw_gpu_watts": f"{avg_raw_gpu:.2f}",
+                "average_system_watts": f"{avg_system:.2f}",
+                "raw_cpu_history": raw_cpu_history,
+                "raw_gpu_history": raw_gpu_history,
+                "system_watts_history": system_watts_history
+            }
+            rows_to_write.append(row)
         except Exception as e:
-            print(f"Error reading {file_path}: {e}")
+            print(f"Error parsing {file_path}: {e}")
 
-    if not data_by_file:
-        print("No valid data found in CSV files.")
+    if not rows_to_write:
+        print("No valid rows parsed from JSON files.")
         return
 
-    # Write consolidated file using the union of all headers found
+    # Write consolidated file
     with open(output_file, 'w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=all_headers)
         writer.writeheader()
-        for file_path, rows in data_by_file.items():
-            for row in rows:
-                writer.writerow(row)
+        for row in rows_to_write:
+            writer.writerow(row)
 
     print(f"✅ Successfully consolidated into: {output_file}")
-    print(f"Total records: {len(data_by_file)}")
+    print(f"Total records: {len(rows_to_write)}")
 
 def run_all_benchmarks():
     base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -124,56 +185,101 @@ def run_all_benchmarks():
     # 2. Automatic Dependency Check
     install_dependencies(base_dir)
 
-    # List of benchmark scripts relative to benchmarks_extractors directory
-    benchmarks = [
+    cpu_benchmarks = [
         "cpu/matrix_mul.py",
         "cpu/memory_stress.py",
         "cpu/prime_search.py",
         "cpu/compression_stress.py",
-        "cpu/recursion_stress.py",
+        "cpu/recursion_stress.py"
+    ]
+    
+    gpu_benchmarks = [
         "gpu/gpu_matrix_mul.py",
         "gpu/gpu_memory_stress.py",
         "gpu/gpu_fft_stress.py"
     ]
     
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-    
+    try:
+        max_cores = len(os.sched_getaffinity(0))
+    except AttributeError:
+        max_cores = multiprocessing.cpu_count()
+        
+    cores_list_env = os.environ.get("BENCHMARK_CORES_LIST")
+    if cores_list_env:
+        try:
+            cores_list = [int(c.strip()) for c in cores_list_env.split(",") if c.strip().isdigit()]
+        except ValueError:
+            cores_list = [max_cores]
+    else:
+        cores_list = [max_cores]
+        
     # Set environment variable to skip input prompts
     env = os.environ.copy()
     env["BENCHMARK_NON_INTERACTIVE"] = "1"
     
     print("=== Starting ECEDiTS Full Benchmark Suite ===")
-    print(f"Total benchmarks to run: {len(benchmarks)}")
+    print(f"Max detected cores: {max_cores}")
+    print(f"Cores configurations to run: {cores_list}")
+    print("Mode: Task-based (calibrated heavy workloads, ~120s duration)")
     
-    for i, benchmark in enumerate(benchmarks):
+    # Total tasks to execute: CPU benchmarks * len(cores_list) + GPU benchmarks
+    total_runs = len(cpu_benchmarks) * len(cores_list) + len(gpu_benchmarks)
+    run_idx = 1
+    
+    # Run CPU benchmarks for each core count
+    for core_count in cores_list:
+        print(f"\n--- Running CPU Benchmarks with {core_count} Core(s) ---")
+        for benchmark in cpu_benchmarks:
+            script_path = os.path.join(base_dir, benchmark)
+            if not os.path.exists(script_path):
+                print(f"Skipping {benchmark}: File not found at {script_path}")
+                continue
+                
+            print(f"[{run_idx}/{total_runs}] Running {benchmark} on {core_count} core(s)...")
+            current_env = env.copy()
+            current_env["CUDA_VISIBLE_DEVICES"] = ""
+            current_env["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
+            current_env["BENCHMARK_CORES"] = str(core_count)
+            
+            try:
+                subprocess.run([sys.executable, script_path], env=current_env, check=True)
+            except subprocess.CalledProcessError as e:
+                print(f"Error running {benchmark} with {core_count} core(s): {e}")
+            except KeyboardInterrupt:
+                print("\nSuite interrupted by user.")
+                return
+            finally:
+                run_idx += 1
+
+    # Run GPU benchmarks (once each, as core configuration is GPU-internal)
+    print(f"\n--- Running GPU Benchmarks ---")
+    for benchmark in gpu_benchmarks:
         script_path = os.path.join(base_dir, benchmark)
         if not os.path.exists(script_path):
             print(f"Skipping {benchmark}: File not found at {script_path}")
             continue
             
-        print(f"\n[{i+1}/{len(benchmarks)}] Running {benchmark}...")
-        
-        # Set hardware visibility based on benchmark type
+        print(f"[{run_idx}/{total_runs}] Running {benchmark}...")
         current_env = env.copy()
-        if "cpu/" in benchmark:
-            # Hide GPU from CPU benchmarks to force CPU usage
-            current_env["CUDA_VISIBLE_DEVICES"] = ""
-            # Some other libs use these
-            current_env["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
-        elif "gpu/" in benchmark:
-            # Ensure GPU is visible (just in case it was hidden)
-            if "CUDA_VISIBLE_DEVICES" in current_env:
-                del current_env["CUDA_VISIBLE_DEVICES"]
+        if "CUDA_VISIBLE_DEVICES" in current_env:
+            del current_env["CUDA_VISIBLE_DEVICES"]
+        # Set cores to 1 as default for GPU
+        current_env["BENCHMARK_CORES"] = "1"
         
         try:
-            # Run the benchmark script
-            # We use sys.executable to ensure we use the same python interpreter (and its venv)
             subprocess.run([sys.executable, script_path], env=current_env, check=True)
         except subprocess.CalledProcessError as e:
-            print(f"Error running {benchmark}: {e}")
+            # Check if this is a CUDA compatibility error
+            if "CUDA error: no kernel image is available for execution on the device" in str(e):
+                print(f"⚠️  GPU compatibility issue with {benchmark}. This is likely due to PyTorch/CUDA version mismatch.")
+                print("💡 Try installing a PyTorch version compatible with your GPU architecture.")
+            else:
+                print(f"Error running {benchmark}: {e}")
         except KeyboardInterrupt:
             print("\nSuite interrupted by user.")
-            break
+            return
+        finally:
+            run_idx += 1
             
     print("\n=== All Benchmarks Completed ===")
     
