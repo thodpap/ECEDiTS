@@ -268,7 +268,12 @@ def run_all_benchmarks():
         try:
             subprocess.run([sys.executable, script_path], env=current_env, check=True)
         except subprocess.CalledProcessError as e:
-            print(f"Error running {benchmark}: {e}")
+            # Check if this is a CUDA compatibility error
+            if "CUDA error: no kernel image is available for execution on the device" in str(e):
+                print(f"⚠️  GPU compatibility issue with {benchmark}. This is likely due to PyTorch/CUDA version mismatch.")
+                print("💡 Try installing a PyTorch version compatible with your GPU architecture.")
+            else:
+                print(f"Error running {benchmark}: {e}")
         except KeyboardInterrupt:
             print("\nSuite interrupted by user.")
             return
