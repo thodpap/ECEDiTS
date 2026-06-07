@@ -17,11 +17,14 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from monitor import PowerMonitor
 
 try:
-    BENCHMARK_DURATION = float(os.environ.get("BENCHMARK_DURATION", "120.0"))
+    scale = float(os.environ.get("BENCHMARK_WORK_SCALE", "1.0"))
 except ValueError:
-    BENCHMARK_DURATION = 120.0
+    scale = 1.0
 
-def memory_stress_worker(duration, size):
+# Calibrated workload: 490 iterations of memory operations takes ~120s on standard 24-core CPU
+WORK_UNITS_PER_CORE = max(1, int(490 * scale))
+
+def memory_stress_worker(work_units, size):
     # Enforce single-threaded numpy in worker to ensure strict core-pinning control
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["MKL_NUM_THREADS"] = "1"
@@ -33,8 +36,7 @@ def memory_stress_worker(duration, size):
     data1 = np.random.rand(size).astype(np.float32)
     data2 = np.empty_like(data1)
     
-    start_time = time.time()
-    while time.time() - start_time < duration:
+    for _ in range(work_units):
         # Perform memory-heavy operations: copy, shuffle, roll
         np.copyto(data2, data1)
         data1 += 0.001
@@ -42,17 +44,19 @@ def memory_stress_worker(duration, size):
         indices = np.random.randint(0, size, size // 100)
         _ = data1[indices]
 
-def run_benchmark(cores, duration):
+def run_benchmark(cores):
     # Scale buffer size per worker to avoid OOM, but keep it large enough to exceed L3 cache
     # 32 million float32 is ~128MB, which easily exceeds typical CPU cache sizes.
     worker_size = 32 * 1024 * 1024
-    print(f"Running Parallel Memory Stress task for {duration:.1f} seconds on {cores} core(s)...")
+    total_work = WORK_UNITS_PER_CORE * cores
+    
+    print(f"Running Parallel Memory Stress task ({total_work} work units, {WORK_UNITS_PER_CORE} per core) on {cores} core(s)...")
     
     start_time = time.time()
     
     processes = []
     for i in range(cores):
-        p = multiprocessing.Process(target=memory_stress_worker, args=(duration, worker_size))
+        p = multiprocessing.Process(target=memory_stress_worker, args=(WORK_UNITS_PER_CORE, worker_size))
         p.start()
         processes.append(p)
         
@@ -73,7 +77,7 @@ def run_benchmark(cores, duration):
         p.join()
     
     duration_seconds = time.time() - start_time
-    print(f"\nCompleted benchmark in {duration_seconds:.2f}s")
+    print(f"\nCompleted {total_work} memory stress iterations in {duration_seconds:.2f}s")
 
 def main():
     print("=== CPU Memory Stress Benchmark ===")
@@ -98,7 +102,7 @@ def main():
     monitor.start()
     
     try:
-        run_benchmark(cores=cores, duration=BENCHMARK_DURATION)
+        run_benchmark(cores=cores)
     except KeyboardInterrupt:
         print("\nBenchmark interrupted by user.")
     finally:

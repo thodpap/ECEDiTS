@@ -8,11 +8,14 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from monitor import PowerMonitor
 
 try:
-    BENCHMARK_DURATION = float(os.environ.get("BENCHMARK_DURATION", "120.0"))
+    scale = float(os.environ.get("BENCHMARK_WORK_SCALE", "1.0"))
 except ValueError:
-    BENCHMARK_DURATION = 120.0
+    scale = 1.0
 
-def run_benchmark(duration):
+# Calibrated workload: 220 iterations of VRAM allocations and bus transfers takes ~120s
+num_iterations = max(1, int(220 * scale))
+
+def run_benchmark(num_iterations):
     if torch.cuda.is_available():
         device = torch.device("cuda")
     elif torch.backends.mps.is_available():
@@ -24,11 +27,10 @@ def run_benchmark(duration):
     # Large tensor to stress VRAM and Bus
     size = 100 * 1024 * 1024 # ~400MB per tensor
     
-    print(f"Running GPU Memory Stress task for {duration:.1f} seconds...")
+    print(f"Running GPU Memory Stress task ({num_iterations} work units)...")
     
     start_time = time.time()
-    i = 0
-    while time.time() - start_time < duration:
+    for i in range(1, num_iterations + 1):
         # 1. Create on CPU
         cpu_tensor = torch.randn(size)
         
@@ -46,14 +48,12 @@ def run_benchmark(duration):
         if device.type == 'cuda':
             torch.cuda.empty_cache()
             
-        i += 1
-        
         if i % 5 == 0:
             elapsed = time.time() - start_time
-            print(f"Progress: {i} iterations | Elapsed: {elapsed:.1f}s", end='\r')
+            print(f"Progress: {i}/{num_iterations} iterations | Elapsed: {elapsed:.1f}s", end='\r')
             
     duration_seconds = time.time() - start_time
-    print(f"\nCompleted {i} iterations in {duration_seconds:.2f}s")
+    print(f"\nCompleted {num_iterations} iterations in {duration_seconds:.2f}s")
 
 def main():
     print("=== GPU Memory Stress Benchmark ===")
@@ -66,7 +66,7 @@ def main():
     monitor.start()
         
     try:
-        run_benchmark(duration=BENCHMARK_DURATION)
+        run_benchmark(num_iterations=num_iterations)
     except KeyboardInterrupt:
         print("\nBenchmark interrupted by user.")
     finally:

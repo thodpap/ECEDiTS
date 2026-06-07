@@ -220,8 +220,7 @@ def run_all_benchmarks():
     print("=== Starting ECEDiTS Full Benchmark Suite ===")
     print(f"Max detected cores: {max_cores}")
     print(f"Cores configurations to run: {cores_list}")
-    duration = float(os.environ.get("BENCHMARK_DURATION", "120.0"))
-    print(f"Mode: Duration-based ({duration:.1f}s per benchmark)")
+    print("Mode: Task-based (calibrated heavy workloads, ~120s duration)")
     
     # Total tasks to execute: CPU benchmarks * len(cores_list) + GPU benchmarks
     total_runs = len(cpu_benchmarks) * len(cores_list) + len(gpu_benchmarks)

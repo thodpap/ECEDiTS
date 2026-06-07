@@ -17,11 +17,14 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from monitor import PowerMonitor
 
 try:
-    BENCHMARK_DURATION = float(os.environ.get("BENCHMARK_DURATION", "120.0"))
+    scale = float(os.environ.get("BENCHMARK_WORK_SCALE", "1.0"))
 except ValueError:
-    BENCHMARK_DURATION = 120.0
+    scale = 1.0
 
-def matrix_mul_worker(duration):
+# Calibrated workload: 240 matrix multiplications per core takes ~120s on standard 24-core CPU
+WORK_UNITS_PER_CORE = max(1, int(240 * scale))
+
+def matrix_mul_worker(work_units):
     # Enforce single-threaded numpy in worker to ensure strict core-pinning control
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["MKL_NUM_THREADS"] = "1"
@@ -33,18 +36,18 @@ def matrix_mul_worker(duration):
     a = np.random.rand(size, size).astype(np.float64)
     b = np.random.rand(size, size).astype(np.float64)
     
-    start_time = time.time()
-    while time.time() - start_time < duration:
+    for _ in range(work_units):
         _ = a @ b
 
-def run_benchmark(cores, duration):
-    print(f"Running Parallel Matrix Multiplication task for {duration:.1f} seconds on {cores} core(s)...")
+def run_benchmark(cores):
+    total_work = WORK_UNITS_PER_CORE * cores
+    print(f"Running Parallel Matrix Multiplication task ({total_work} work units, {WORK_UNITS_PER_CORE} per core) on {cores} core(s)...")
     
     start_time = time.time()
     
     processes = []
     for i in range(cores):
-        p = multiprocessing.Process(target=matrix_mul_worker, args=(duration,))
+        p = multiprocessing.Process(target=matrix_mul_worker, args=(WORK_UNITS_PER_CORE,))
         p.start()
         processes.append(p)
         
@@ -65,7 +68,7 @@ def run_benchmark(cores, duration):
         p.join()
     
     duration_seconds = time.time() - start_time
-    print(f"\nCompleted benchmark in {duration_seconds:.2f}s")
+    print(f"\nCompleted {total_work} matrix multiplications in {duration_seconds:.2f}s")
 
 def main():
     print("=== CPU Matrix Multiplication Benchmark ===")
@@ -90,7 +93,7 @@ def main():
     monitor.start()
     
     try:
-        run_benchmark(cores=cores, duration=BENCHMARK_DURATION)
+        run_benchmark(cores=cores)
     except KeyboardInterrupt:
         print("\nBenchmark interrupted by user.")
     finally:

@@ -11,28 +11,31 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from monitor import PowerMonitor
 
 try:
-    BENCHMARK_DURATION = float(os.environ.get("BENCHMARK_DURATION", "120.0"))
+    scale = float(os.environ.get("BENCHMARK_WORK_SCALE", "1.0"))
 except ValueError:
-    BENCHMARK_DURATION = 120.0
+    scale = 1.0
+
+# Calibrated workload: 430 calls to fib(32) takes ~120s on standard 24-core CPU
+WORK_UNITS_PER_CORE = max(1, int(430 * scale))
 
 def fib(n):
     if n <= 1: return n
     return fib(n-1) + fib(n-2)
 
-def recursion_worker(duration):
-    start_time = time.time()
-    while time.time() - start_time < duration:
+def recursion_worker(work_units):
+    for _ in range(work_units):
         # Calculate a moderate fibonacci to keep stack deep but not crash
         _ = fib(32)
 
-def run_benchmark(cores, duration):
-    print(f"Running Parallel Recursion Stress task for {duration:.1f} seconds on {cores} core(s)...")
+def run_benchmark(cores):
+    total_work = WORK_UNITS_PER_CORE * cores
+    print(f"Running Parallel Recursion Stress task ({total_work} work units, {WORK_UNITS_PER_CORE} per core) on {cores} core(s)...")
     
     start_time = time.time()
     
     processes = []
     for i in range(cores):
-        p = multiprocessing.Process(target=recursion_worker, args=(duration,))
+        p = multiprocessing.Process(target=recursion_worker, args=(WORK_UNITS_PER_CORE,))
         p.start()
         processes.append(p)
         
@@ -53,7 +56,7 @@ def run_benchmark(cores, duration):
         p.join()
     
     duration_seconds = time.time() - start_time
-    print(f"\nCompleted benchmark in {duration_seconds:.2f}s")
+    print(f"\nCompleted {total_work} fib(32) calls in {duration_seconds:.2f}s")
 
 def main():
     print("=== CPU Recursion Stress Benchmark ===")
@@ -78,7 +81,7 @@ def main():
     monitor.start()
     
     try:
-        run_benchmark(cores=cores, duration=BENCHMARK_DURATION)
+        run_benchmark(cores=cores)
     except KeyboardInterrupt:
         print("\nBenchmark interrupted by user.")
     finally:

@@ -8,11 +8,14 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from monitor import PowerMonitor
 
 try:
-    BENCHMARK_DURATION = float(os.environ.get("BENCHMARK_DURATION", "120.0"))
+    scale = float(os.environ.get("BENCHMARK_WORK_SCALE", "1.0"))
 except ValueError:
-    BENCHMARK_DURATION = 120.0
+    scale = 1.0
 
-def run_benchmark(duration):
+# Calibrated workload: 1800 matrix multiplications takes ~120s on standard modern GPU (like RTX 5060 Ti)
+num_iterations = max(1, int(1800 * scale))
+
+def run_benchmark(num_iterations):
     if torch.cuda.is_available():
         device = torch.device("cuda")
         print("Using CUDA device.")
@@ -25,25 +28,23 @@ def run_benchmark(duration):
 
     size = 8192
     
-    print(f"Running GPU Matrix Multiplication task for {duration:.1f} seconds...")
+    print(f"Running GPU Matrix Multiplication task ({num_iterations} work units)...")
     
     a = torch.randn(size, size, device=device)
     b = torch.randn(size, size, device=device)
     
     start_time = time.time()
-    i = 0
-    while time.time() - start_time < duration:
+    for i in range(1, num_iterations + 1):
         _ = torch.matmul(a, b)
         if device.type == 'cuda':
             torch.cuda.synchronize()
-        i += 1
-        
+            
         if i % 20 == 0:
             elapsed = time.time() - start_time
-            print(f"Progress: {i} iterations | Elapsed: {elapsed:.1f}s", end='\r')
+            print(f"Progress: {i}/{num_iterations} iterations | Elapsed: {elapsed:.1f}s", end='\r')
     
     duration_seconds = time.time() - start_time
-    print(f"\nCompleted {i} iterations in {duration_seconds:.2f}s")
+    print(f"\nCompleted {num_iterations} iterations in {duration_seconds:.2f}s")
 
 def main():
     print("=== GPU Matrix Multiplication Benchmark ===")
@@ -56,7 +57,7 @@ def main():
     monitor.start()
         
     try:
-        run_benchmark(duration=BENCHMARK_DURATION)
+        run_benchmark(num_iterations=num_iterations)
     except KeyboardInterrupt:
         print("\nBenchmark interrupted by user.")
     finally:
