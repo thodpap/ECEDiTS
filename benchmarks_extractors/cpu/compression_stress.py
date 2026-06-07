@@ -1,44 +1,40 @@
 import os
 import sys
-
-# Force CPU usage for CPU benchmarks
-os.environ["CUDA_VISIBLE_DEVICES"] = ""
-
 import time
 import zlib
 import secrets
 import multiprocessing
 
+# Force CPU usage for CPU benchmarks
+os.environ["CUDA_VISIBLE_DEVICES"] = ""
+
 # Add parent directory to path for monitor import
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from monitor import PowerMonitor
 
-# Workload per core: 650 compress+decompress cycles of 10MB random data at level 9
 try:
-    scale = float(os.environ.get("BENCHMARK_WORK_SCALE", "1.0"))
+    BENCHMARK_DURATION = float(os.environ.get("BENCHMARK_DURATION", "120.0"))
 except ValueError:
-    scale = 1.0
-WORK_UNITS_PER_CORE = max(1, int(650 * scale))
+    BENCHMARK_DURATION = 120.0
 
-def compression_worker(work_units, chunk_size):
+def compression_worker(duration, chunk_size):
     data = secrets.token_bytes(chunk_size)
-    for _ in range(work_units):
+    start_time = time.time()
+    while time.time() - start_time < duration:
         # High compression level to stress CPU
         compressed = zlib.compress(data, level=9)
         _ = zlib.decompress(compressed)
 
-def run_benchmark(cores):
-    # 10MB chunk per worker (very safe memory footprint, but large enough for compression workload)
+def run_benchmark(cores, duration):
+    # 10MB chunk per worker
     chunk_size = 10 * 1024 * 1024
-    total_work = WORK_UNITS_PER_CORE * cores
-    
-    print(f"Running Parallel Compression Stress task ({total_work} work units, {WORK_UNITS_PER_CORE} per core) on {cores} core(s)...")
+    print(f"Running Parallel Compression Stress task for {duration:.1f} seconds on {cores} core(s)...")
     
     start_time = time.time()
     
     processes = []
     for i in range(cores):
-        p = multiprocessing.Process(target=compression_worker, args=(WORK_UNITS_PER_CORE, chunk_size))
+        p = multiprocessing.Process(target=compression_worker, args=(duration, chunk_size))
         p.start()
         processes.append(p)
         
@@ -59,7 +55,7 @@ def run_benchmark(cores):
         p.join()
     
     duration_seconds = time.time() - start_time
-    print(f"\nCompleted {total_work} compression cycles in {duration_seconds:.2f}s")
+    print(f"\nCompleted benchmark in {duration_seconds:.2f}s")
 
 def main():
     print("=== CPU Compression Stress Benchmark ===")
@@ -84,7 +80,7 @@ def main():
     monitor.start()
     
     try:
-        run_benchmark(cores=cores)
+        run_benchmark(cores=cores, duration=BENCHMARK_DURATION)
     except KeyboardInterrupt:
         print("\nBenchmark interrupted by user.")
     finally:

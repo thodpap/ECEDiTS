@@ -1,23 +1,21 @@
 import os
 import sys
+import time
+import multiprocessing
 
 # Force CPU usage for CPU benchmarks
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
-
-import time
-import multiprocessing
 
 # Add parent directory to path for monitor import
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from monitor import PowerMonitor
 
-# Total workload per core: search for primes in a range of 17,000,000 candidates
-RANGE_START = 10**8
 try:
-    scale = float(os.environ.get("BENCHMARK_WORK_SCALE", "1.0"))
+    BENCHMARK_DURATION = float(os.environ.get("BENCHMARK_DURATION", "120.0"))
 except ValueError:
-    scale = 1.0
-RANGE_SIZE_PER_CORE = max(1, int(17_000_000 * scale))
+    BENCHMARK_DURATION = 120.0
+
+RANGE_START = 10**8
 
 def is_prime(n):
     if n < 2: return False
@@ -28,26 +26,26 @@ def is_prime(n):
             return False
     return True
 
-def prime_search_worker(range_start, range_end):
+def prime_search_worker(start_n, duration):
+    start_time = time.time()
+    n = start_n
     primes_found = 0
-    for n in range(range_start, range_end):
+    while time.time() - start_time < duration:
         if is_prime(n):
             primes_found += 1
+        n += 1
 
-def run_benchmark(cores):
-    total_range_size = RANGE_SIZE_PER_CORE * cores
-    print(f"Running Parallel Prime Search task ({total_range_size} candidates, {RANGE_SIZE_PER_CORE} per core in [{RANGE_START}, {RANGE_START + total_range_size})) on {cores} core(s)...")
+def run_benchmark(cores, duration):
+    print(f"Running Parallel Prime Search task for {duration:.1f} seconds on {cores} core(s)...")
     
     start_time = time.time()
     
     processes = []
-    current_start = RANGE_START
     for i in range(cores):
-        range_end = current_start + RANGE_SIZE_PER_CORE
-        p = multiprocessing.Process(target=prime_search_worker, args=(current_start, range_end))
+        start_n = RANGE_START + i * 10_000_000
+        p = multiprocessing.Process(target=prime_search_worker, args=(start_n, duration))
         p.start()
         processes.append(p)
-        current_start = range_end
         
     try:
         while any(p.is_alive() for p in processes):
@@ -66,7 +64,7 @@ def run_benchmark(cores):
         p.join()
     
     duration_seconds = time.time() - start_time
-    print(f"\nCompleted prime search over {total_range_size} candidates in {duration_seconds:.2f}s")
+    print(f"\nCompleted benchmark in {duration_seconds:.2f}s")
 
 def main():
     print("=== CPU Prime Search Benchmark ===")
@@ -91,7 +89,7 @@ def main():
     monitor.start()
     
     try:
-        run_benchmark(cores=cores)
+        run_benchmark(cores=cores, duration=BENCHMARK_DURATION)
     except KeyboardInterrupt:
         print("\nBenchmark interrupted by user.")
     finally:

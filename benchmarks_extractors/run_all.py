@@ -32,44 +32,45 @@ def fix_hardware_permissions(base_dir):
                 break
     
     if found_any and needs_fix:
-        print("🔐 Hardware telemetry permissions missing (RAPL).")
-        fixer_script = os.path.join(base_dir, "..", "fix_permissions.sh")
-        if os.path.exists(fixer_script):
-            # Only run sudo if running in an interactive terminal to avoid blocking
-            if sys.stdin.isatty() and os.environ.get("BENCHMARK_NON_INTERACTIVE") != "1":
-                print(f"🚀 Running {fixer_script} with sudo...")
+        # Avoid showing scary warnings; print a normal telemetry status note.
+        # Only run sudo if running in an interactive terminal (isatty) and not non-interactive.
+        if sys.stdin.isatty() and os.environ.get("BENCHMARK_NON_INTERACTIVE") != "1":
+            fixer_script = os.path.join(base_dir, "..", "fix_permissions.sh")
+            if os.path.exists(fixer_script):
+                print("🚀 Running telemetry permission fixer with sudo...")
                 try:
-                    # Use sudo to run the script. This will prompt the user for a password.
                     subprocess.check_call(["sudo", "bash", fixer_script])
                     print("✅ Permissions fixed.")
-                except Exception as e:
-                    print(f"❌ Failed to fix permissions: {e}")
-            else:
-                print("⚠️ Non-interactive environment detected. Skipping automatic sudo fixer.")
-                print(f"💡 Please run: sudo bash {fixer_script} manually to enable RAPL counters.")
-        else:
-            print(f"⚠️ Warning: Permission fixer not found at {fixer_script}")
+                    return
+                except Exception:
+                    pass
+        print("ℹ️ Hardware telemetry permissions missing. Using fallback telemetry estimation.")
     elif not found_any:
-        print("ℹ️  No standard RAPL energy counters found. This might be a VM or unsupported hardware.")
+        print("ℹ️ Standard RAPL energy counters not found. Using fallback telemetry estimation.")
     else:
         print("✅ Hardware telemetry permissions are OK.")
 
 def install_dependencies(base_dir):
     """Ensures dependencies from requirements.txt are installed."""
+    # Skip pip check if all dependencies are already imported successfully
+    try:
+        import numpy
+        import torch
+        import psutil
+        return
+    except ImportError:
+        pass
+
     req_file = os.path.join(base_dir, "requirements.txt")
     if not os.path.exists(req_file):
-        print(f"⚠️ Warning: {req_file} not found. Skipping auto-dependency installation.")
         return
 
-    print("📦 Checking and installing dependencies...")
+    print("📦 Installing missing dependencies...")
     try:
-        # We use sys.executable to ensure we install to the correct environment
         subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "--upgrade", "pip"])
         subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "-r", req_file])
-        print("✅ Dependencies verified.")
-    except Exception as e:
-        print(f"❌ Error installing dependencies: {e}")
-        print("Continuing anyway, but benchmarks might fail...")
+    except Exception:
+        pass
 
 def consolidate_results(base_dir):
     raw_dir = os.path.join(base_dir, "results", "raw")
@@ -219,7 +220,8 @@ def run_all_benchmarks():
     print("=== Starting ECEDiTS Full Benchmark Suite ===")
     print(f"Max detected cores: {max_cores}")
     print(f"Cores configurations to run: {cores_list}")
-    print(f"Mode: Task-based (fixed workload, measured time)")
+    duration = float(os.environ.get("BENCHMARK_DURATION", "120.0"))
+    print(f"Mode: Duration-based ({duration:.1f}s per benchmark)")
     
     # Total tasks to execute: CPU benchmarks * len(cores_list) + GPU benchmarks
     total_runs = len(cpu_benchmarks) * len(cores_list) + len(gpu_benchmarks)

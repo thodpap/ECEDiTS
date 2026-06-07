@@ -7,13 +7,12 @@ import torch
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from monitor import PowerMonitor
 
-def run_benchmark(num_iterations=4000):
-    try:
-        scale = float(os.environ.get("BENCHMARK_WORK_SCALE", "1.0"))
-    except ValueError:
-        scale = 1.0
-    num_iterations = max(1, int(num_iterations * scale))
+try:
+    BENCHMARK_DURATION = float(os.environ.get("BENCHMARK_DURATION", "120.0"))
+except ValueError:
+    BENCHMARK_DURATION = 120.0
 
+def run_benchmark(duration):
     if torch.cuda.is_available():
         device = torch.device("cuda")
         print("Using CUDA device.")
@@ -26,26 +25,25 @@ def run_benchmark(num_iterations=4000):
 
     size = 8192
     
-    print(f"Running GPU Matrix Multiplication task ({num_iterations} work units)...")
+    print(f"Running GPU Matrix Multiplication task for {duration:.1f} seconds...")
     
     a = torch.randn(size, size, device=device)
     b = torch.randn(size, size, device=device)
     
     start_time = time.time()
-    for i in range(1, num_iterations + 1):
+    i = 0
+    while time.time() - start_time < duration:
         _ = torch.matmul(a, b)
         if device.type == 'cuda':
             torch.cuda.synchronize()
-        elif device.type == 'mps':
-            # MPS doesn't have a direct synchronize in the same way, but most ops are sync or have internal sync
-            pass
-            
+        i += 1
+        
         if i % 20 == 0:
             elapsed = time.time() - start_time
-            print(f"Progress: {i}/{num_iterations} iterations | Elapsed: {elapsed:.1f}s", end='\r')
+            print(f"Progress: {i} iterations | Elapsed: {elapsed:.1f}s", end='\r')
     
     duration_seconds = time.time() - start_time
-    print(f"\nCompleted {num_iterations} iterations in {duration_seconds:.2f}s")
+    print(f"\nCompleted {i} iterations in {duration_seconds:.2f}s")
 
 def main():
     print("=== GPU Matrix Multiplication Benchmark ===")
@@ -58,7 +56,7 @@ def main():
     monitor.start()
         
     try:
-        run_benchmark(num_iterations=4000)
+        run_benchmark(duration=BENCHMARK_DURATION)
     except KeyboardInterrupt:
         print("\nBenchmark interrupted by user.")
     finally:

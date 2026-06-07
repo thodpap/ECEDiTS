@@ -7,13 +7,12 @@ import torch
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from monitor import PowerMonitor
 
-def run_benchmark(num_iterations=120000):
-    try:
-        scale = float(os.environ.get("BENCHMARK_WORK_SCALE", "1.0"))
-    except ValueError:
-        scale = 1.0
-    num_iterations = max(1, int(num_iterations * scale))
+try:
+    BENCHMARK_DURATION = float(os.environ.get("BENCHMARK_DURATION", "120.0"))
+except ValueError:
+    BENCHMARK_DURATION = 120.0
 
+def run_benchmark(duration):
     if torch.cuda.is_available():
         device = torch.device("cuda")
     elif torch.backends.mps.is_available():
@@ -25,24 +24,27 @@ def run_benchmark(num_iterations=120000):
     # Large complex tensor for FFT
     size = 4096
     
-    print(f"Running GPU FFT Stress task ({num_iterations} work units)...")
+    print(f"Running GPU FFT Stress task for {duration:.1f} seconds...")
     
     x = torch.randn(size, size, device=device, dtype=torch.complex64)
     
     start_time = time.time()
-    for i in range(1, num_iterations + 1):
+    i = 0
+    while time.time() - start_time < duration:
         # 2D FFT
         _ = torch.fft.fft2(x)
         
         if device.type == 'cuda':
             torch.cuda.synchronize()
             
+        i += 1
+        
         if i % 1000 == 0:
             elapsed = time.time() - start_time
-            print(f"Progress: {i}/{num_iterations} iterations | Elapsed: {elapsed:.1f}s", end='\r')
-    
+            print(f"Progress: {i} iterations | Elapsed: {elapsed:.1f}s", end='\r')
+            
     duration_seconds = time.time() - start_time
-    print(f"\nCompleted {num_iterations} iterations in {duration_seconds:.2f}s")
+    print(f"\nCompleted {i} iterations in {duration_seconds:.2f}s")
 
 def main():
     print("=== GPU FFT Stress Benchmark ===")
@@ -55,7 +57,7 @@ def main():
     monitor.start()
         
     try:
-        run_benchmark(num_iterations=120000)
+        run_benchmark(duration=BENCHMARK_DURATION)
     except KeyboardInterrupt:
         print("\nBenchmark interrupted by user.")
     finally:

@@ -1,5 +1,8 @@
 import os
 import sys
+import time
+import numpy as np
+import multiprocessing
 
 # Force CPU usage for CPU benchmarks and restrict numpy thread pool before imports
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
@@ -9,22 +12,16 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
 os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
-import time
-import numpy as np
-import multiprocessing
-
 # Add parent directory to path for monitor import
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from monitor import PowerMonitor
 
-# Workload per core: 700 iterations of memory copy/shuffle on a 32M float32 buffer
 try:
-    scale = float(os.environ.get("BENCHMARK_WORK_SCALE", "1.0"))
+    BENCHMARK_DURATION = float(os.environ.get("BENCHMARK_DURATION", "120.0"))
 except ValueError:
-    scale = 1.0
-WORK_UNITS_PER_CORE = max(1, int(700 * scale))
+    BENCHMARK_DURATION = 120.0
 
-def memory_stress_worker(work_units, size):
+def memory_stress_worker(duration, size):
     # Enforce single-threaded numpy in worker to ensure strict core-pinning control
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["MKL_NUM_THREADS"] = "1"
@@ -36,7 +33,8 @@ def memory_stress_worker(work_units, size):
     data1 = np.random.rand(size).astype(np.float32)
     data2 = np.empty_like(data1)
     
-    for _ in range(work_units):
+    start_time = time.time()
+    while time.time() - start_time < duration:
         # Perform memory-heavy operations: copy, shuffle, roll
         np.copyto(data2, data1)
         data1 += 0.001
@@ -44,19 +42,17 @@ def memory_stress_worker(work_units, size):
         indices = np.random.randint(0, size, size // 100)
         _ = data1[indices]
 
-def run_benchmark(cores):
+def run_benchmark(cores, duration):
     # Scale buffer size per worker to avoid OOM, but keep it large enough to exceed L3 cache
     # 32 million float32 is ~128MB, which easily exceeds typical CPU cache sizes.
     worker_size = 32 * 1024 * 1024
-    total_work = WORK_UNITS_PER_CORE * cores
-    
-    print(f"Running Parallel Memory Stress task ({total_work} work units, {WORK_UNITS_PER_CORE} per core) on {cores} core(s)...")
+    print(f"Running Parallel Memory Stress task for {duration:.1f} seconds on {cores} core(s)...")
     
     start_time = time.time()
     
     processes = []
     for i in range(cores):
-        p = multiprocessing.Process(target=memory_stress_worker, args=(WORK_UNITS_PER_CORE, worker_size))
+        p = multiprocessing.Process(target=memory_stress_worker, args=(duration, worker_size))
         p.start()
         processes.append(p)
         
@@ -77,7 +73,7 @@ def run_benchmark(cores):
         p.join()
     
     duration_seconds = time.time() - start_time
-    print(f"\nCompleted {total_work} memory stress iterations in {duration_seconds:.2f}s")
+    print(f"\nCompleted benchmark in {duration_seconds:.2f}s")
 
 def main():
     print("=== CPU Memory Stress Benchmark ===")
@@ -102,7 +98,7 @@ def main():
     monitor.start()
     
     try:
-        run_benchmark(cores=cores)
+        run_benchmark(cores=cores, duration=BENCHMARK_DURATION)
     except KeyboardInterrupt:
         print("\nBenchmark interrupted by user.")
     finally:

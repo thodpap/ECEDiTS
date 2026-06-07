@@ -9,7 +9,8 @@ import psutil
 from datetime import datetime
 
 class PowerMonitor:
-    def __init__(self, benchmark_name, interval=20):
+    def __init__(self, benchmark_name, interval=5):
+        self.os_type = platform.system()
         self.benchmark_name = benchmark_name
         # Determine target component from name
         self.target = "cpu" if "cpu" in benchmark_name.lower() else "gpu" if "gpu" in benchmark_name.lower() else "all"
@@ -19,9 +20,9 @@ class PowerMonitor:
         self.start_time = None
         self.end_time = None
         self.hardware_info = self._get_hardware_info()
-        self.os_type = platform.system()
         self.peak_ram_mb = 0.0
         self.cpu_energy_sources = self._find_cpu_energy_sources()
+        self.stop_event = threading.Event()
 
         # Read the active core count from environment
         try:
@@ -37,29 +38,59 @@ class PowerMonitor:
             return sources
 
         # RAPL paths
+        package_sources = []
+        other_sources = []
         rapl_base = "/sys/class/powercap/intel-rapl:*"
         for domain_path in glob.glob(rapl_base):
             energy_file = os.path.join(domain_path, "energy_uj")
-            if os.path.exists(energy_file):
-                with open(os.path.join(domain_path, "name"), "r") as f:
-                    name = f.read().strip()
-                sources.append({"path": energy_file, "name": name, "last_energy": None})
+            if os.path.exists(energy_file) and os.access(energy_file, os.R_OK):
+                try:
+                    with open(os.path.join(domain_path, "name"), "r") as f:
+                        name = f.read().strip()
+                    source_info = {"path": energy_file, "name": name, "last_energy": None}
+                    # Check if it's a top-level package domain (exactly 1 colon in directory name)
+                    # or if the name contains 'package'
+                    if "package" in name.lower() or os.path.basename(domain_path).count(':') == 1:
+                        package_sources.append(source_info)
+                    else:
+                        other_sources.append(source_info)
+                except Exception:
+                    pass
 
-        # AMD Energy via hwmon
-        for d in glob.glob("/sys/class/hwmon/hwmon*/name"):
-            try:
-                with open(d, "r") as f:
-                    if f.read().strip() == "amd_energy":
-                        hwmon_dir = os.path.dirname(d)
-                        for energy_file in glob.glob(os.path.join(hwmon_dir, "energy*_input")):
-                            label_file = energy_file.replace("input", "label")
-                            label = "AMD Energy"
-                            if os.path.exists(label_file):
-                                with open(label_file, "r") as fl:
-                                    label = fl.read().strip()
-                            sources.append({"path": energy_file, "name": label, "last_energy": None})
-            except Exception:
-                pass
+        # If we found package-level sources, use them to avoid double-counting cores/dram/etc.
+        if package_sources:
+            sources.extend(package_sources)
+        elif other_sources:
+            sources.extend(other_sources)
+
+        # AMD Energy via hwmon (only if no RAPL sources are found)
+        if not sources:
+            amd_package_sources = []
+            amd_other_sources = []
+            for d in glob.glob("/sys/class/hwmon/hwmon*/name"):
+                try:
+                    with open(d, "r") as f:
+                        if f.read().strip() == "amd_energy":
+                            hwmon_dir = os.path.dirname(d)
+                            for energy_file in glob.glob(os.path.join(hwmon_dir, "energy*_input")):
+                                if os.path.exists(energy_file) and os.access(energy_file, os.R_OK):
+                                    label_file = energy_file.replace("input", "label")
+                                    label = "AMD Energy"
+                                    if os.path.exists(label_file):
+                                        with open(label_file, "r") as fl:
+                                            label = fl.read().strip()
+                                    source_info = {"path": energy_file, "name": label, "last_energy": None}
+                                    if "pkg" in label.lower() or "package" in label.lower():
+                                        amd_package_sources.append(source_info)
+                                    else:
+                                        amd_other_sources.append(source_info)
+                except Exception:
+                    pass
+
+            if amd_package_sources:
+                sources.extend(amd_package_sources)
+            elif amd_other_sources:
+                sources.extend(amd_other_sources)
 
         return sources
 
@@ -79,33 +110,67 @@ class PowerMonitor:
                             info["cpu"] = line.split(":")[1].strip()
                             break
             elif platform.system() == "Darwin":
-                info["cpu"] = subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"]).decode().strip()
+                info["cpu"] = subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], timeout=2).decode().strip()
+            elif platform.system() == "Windows":
+                try:
+                    import winreg
+                    key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0")
+                    info["cpu"] = winreg.QueryValueEx(key, "ProcessorNameString")[0].strip()
+                except Exception:
+                    info["cpu"] = platform.processor()
         except Exception:
             pass
 
         # GPU Info (NVIDIA)
         try:
-            nvidia_info = subprocess.check_output(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"]).decode().strip()
+            nvidia_info = subprocess.check_output(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], timeout=2).decode().strip()
             if nvidia_info:
                 info["gpu"] = nvidia_info.split('\n')[0]
         except Exception:
             if platform.system() == "Darwin":
                 try:
-                    is_apple_silicon = subprocess.check_output(["sysctl", "-n", "hw.optional.arm64"]).decode().strip() == "1"
+                    is_apple_silicon = subprocess.check_output(["sysctl", "-n", "hw.optional.arm64"], timeout=2).decode().strip() == "1"
                     if is_apple_silicon:
                         info["gpu"] = "Apple Integrated GPU"
                 except Exception:
                     pass
 
+        # GPU Info (AMD/Intel on Linux)
+        if platform.system() == "Linux" and "Unknown" in info["gpu"]:
+            try:
+                import glob
+                for d in glob.glob("/sys/class/hwmon/hwmon*/name"):
+                    with open(d, "r") as f:
+                        hwmon_name = f.read().strip()
+                    if hwmon_name == "amdgpu":
+                        info["gpu"] = "AMD Radeon GPU"
+                        break
+                    elif hwmon_name in ["i915", "xe"]:
+                        info["gpu"] = "Intel Graphics GPU"
+                        break
+            except Exception:
+                pass
+
+        # GPU Info (Windows)
+        if platform.system() == "Windows" and "Unknown" in info["gpu"]:
+            try:
+                out = subprocess.check_output(["wmic", "path", "win32_VideoController", "get", "name"], timeout=2, stderr=subprocess.DEVNULL)
+                lines = [line.strip() for line in out.decode().split('\n') if line.strip() and "name" not in line.lower()]
+                if lines:
+                    info["gpu"] = lines[0]
+            except Exception:
+                pass
+
         return info
 
-    def _get_power_linux(self):
-        data = {"cpu_watts": 0.0, "gpu_watts": 0.0}
+    def _get_cpu_power_linux(self):
         total_cpu_joules_per_sec = 0.0
         current_time = time.time()
-
-        # CPU Energy Calculation
         dt = current_time - (self._last_poll_time if hasattr(self, "_last_poll_time") else self.start_time)
+
+        if dt < 0.1:
+            self._last_poll_time = current_time
+            return 0.0
 
         for src in self.cpu_energy_sources:
             try:
@@ -118,26 +183,14 @@ class PowerMonitor:
                         delta_uj = 0  # Rollover
 
                     joules = delta_uj / 1000000.0
-                    if dt > 0:
-                        total_cpu_joules_per_sec += joules / dt
+                    total_cpu_joules_per_sec += joules / dt
 
                 src["last_energy"] = curr
             except Exception:
                 pass
 
-        data["cpu_watts"] = total_cpu_joules_per_sec
         self._last_poll_time = current_time
-
-        # GPU Power Calculation
-        try:
-            gpu_pwr = subprocess.check_output(
-                ["nvidia-smi", "--query-gpu=power.draw", "--format=csv,noheader,nounits"]
-            ).decode().strip()
-            data["gpu_watts"] = sum(float(p) for p in gpu_pwr.split('\n'))
-        except Exception:
-            pass
-
-        return data
+        return total_cpu_joules_per_sec
 
     def _get_system_power_linux(self):
         try:
@@ -166,7 +219,7 @@ class PowerMonitor:
     def _get_power_macos(self):
         try:
             cmd = ["sudo", "powermetrics", "-i", "1000", "-n", "1", "--samplers", "cpu_power,gpu_power"]
-            output = subprocess.check_output(cmd).decode()
+            output = subprocess.check_output(cmd, timeout=5).decode()
             res = {"cpu_watts": 0.0, "gpu_watts": 0.0, "system_watts": 0.0}
             for line in output.split("\n"):
                 if "CPU Power:" in line:
@@ -178,6 +231,45 @@ class PowerMonitor:
             return res
         except Exception:
             return {"cpu_watts": 0.0, "gpu_watts": 0.0, "system_watts": 0.0}
+
+    def _get_gpu_power(self):
+        gpu_watts = 0.0
+        # 1. Try Nvidia
+        try:
+            cmd = "nvidia-smi"
+            if self.os_type == "Windows":
+                import shutil
+                if not shutil.which("nvidia-smi"):
+                    standard_path = r"C:\Program Files\NVIDIA Corporation\NVSMI\nvidia-smi.exe"
+                    if os.path.exists(standard_path):
+                        cmd = standard_path
+            gpu_pwr = subprocess.check_output(
+                [cmd, "--query-gpu=power.draw", "--format=csv,noheader,nounits"],
+                timeout=2,
+                stderr=subprocess.DEVNULL
+            ).decode().strip()
+            gpu_watts += sum(float(p) for p in gpu_pwr.split('\n'))
+        except Exception:
+            pass
+
+        # 2. Try AMD/Intel GPU on Linux
+        if self.os_type == "Linux":
+            try:
+                import glob
+                for d in glob.glob("/sys/class/hwmon/hwmon*/name"):
+                    with open(d, "r") as f:
+                        name = f.read().strip()
+                    if name in ["amdgpu", "i915", "xe"]:
+                        hwmon_dir = os.path.dirname(d)
+                        for power_fname in ["power1_average", "power1_input"]:
+                            power_file = os.path.join(hwmon_dir, power_fname)
+                            if os.path.exists(power_file):
+                                with open(power_file, "r") as fp:
+                                    gpu_watts += float(fp.read().strip()) / 1000000.0
+                                    break
+            except Exception:
+                pass
+        return gpu_watts
 
     def _get_cpu_temp(self):
         try:
@@ -195,14 +287,40 @@ class PowerMonitor:
         return 0.0
 
     def _get_gpu_temp(self):
+        # 1. Try Nvidia
         try:
+            cmd = "nvidia-smi"
+            if self.os_type == "Windows":
+                import shutil
+                if not shutil.which("nvidia-smi"):
+                    standard_path = r"C:\Program Files\NVIDIA Corporation\NVSMI\nvidia-smi.exe"
+                    if os.path.exists(standard_path):
+                        cmd = standard_path
             temp = subprocess.check_output(
-                ["nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader"]
+                [cmd, "--query-gpu=temperature.gpu", "--format=csv,noheader"],
+                timeout=2,
+                stderr=subprocess.DEVNULL
             ).decode().strip()
             if temp:
                 return float(temp.split('\n')[0])
         except Exception:
             pass
+
+        # 2. Try AMD/Intel GPU on Linux
+        if self.os_type == "Linux":
+            try:
+                import glob
+                for d in glob.glob("/sys/class/hwmon/hwmon*/name"):
+                    with open(d, "r") as f:
+                        name = f.read().strip()
+                    if name in ["amdgpu", "i915", "xe"]:
+                        hwmon_dir = os.path.dirname(d)
+                        temp_file = os.path.join(hwmon_dir, "temp1_input")
+                        if os.path.exists(temp_file):
+                            with open(temp_file, "r") as ft:
+                                return float(ft.read().strip()) / 1000.0
+            except Exception:
+                pass
         return 0.0
 
     def _estimate_cpu_tdp(self, cpu_name: str) -> float:
@@ -259,9 +377,12 @@ class PowerMonitor:
         process = psutil.Process(os.getpid())
         # Initialize energy baseline before loop
         if self.os_type == "Linux":
-            self._get_power_linux()
+            self._get_cpu_power_linux()
 
         while self.running:
+            # Sleep first, wake up on interval or when stopped
+            interrupted = self.stop_event.wait(self.interval)
+
             try:
                 current_time = time.time()
                 sample = {
@@ -286,15 +407,17 @@ class PowerMonitor:
 
                 # Power readings
                 if self.os_type == "Linux":
-                    pwr = self._get_power_linux()
-                    sample["cpu_watts"] = pwr["cpu_watts"]
-                    sample["gpu_watts"] = pwr["gpu_watts"]
+                    sample["cpu_watts"] = self._get_cpu_power_linux()
+                    sample["gpu_watts"] = self._get_gpu_power()
                     sample["system_watts"] = self._get_system_power_linux()
                 elif self.os_type == "Darwin":
                     pwr = self._get_power_macos()
                     sample["cpu_watts"] = pwr["cpu_watts"]
-                    sample["gpu_watts"] = pwr["gpu_watts"]
+                    sample["gpu_watts"] = pwr["gpu_watts"] if pwr["gpu_watts"] > 0.0 else self._get_gpu_power()
                     sample["system_watts"] = pwr["system_watts"]
+                elif self.os_type == "Windows":
+                    sample["gpu_watts"] = self._get_gpu_power()
+                    sample["system_watts"] = 0.0
 
                 # Fallback estimations if physical readings returned 0
                 if sample["cpu_watts"] == 0.0:
@@ -316,29 +439,30 @@ class PowerMonitor:
             except Exception as e:
                 print(f"[Monitor] WARNING: Sampling error (sample skipped): {e}")
 
-            finally:
-                # Always sleep, even if sampling failed — keeps cadence consistent
-                time.sleep(self.interval)
+            if interrupted:
+                break
 
     def start(self):
         print(f"\n[Monitor] Starting power monitoring for '{self.benchmark_name}' (interval={self.interval}s)...")
         self.running = True
+        self.stop_event.clear()
         self.start_time = time.time()
         self.thread = threading.Thread(target=self._monitor_loop, daemon=True)
         self.thread.start()
 
     def stop(self):
         self.running = False
+        self.stop_event.set()
         self.thread.join()
         duration = time.time() - self.start_time
 
-        # Skip the very first sample (energy baseline warm-up), use the rest for averages
-        valid = self.results[1:] if len(self.results) > 1 else self.results
+        # All samples are valid now as we wait first and sample at the end if interrupted
+        valid = self.results
 
         avg_cpu  = sum(r["cpu_watts"]         for r in valid) / len(valid) if valid else 0.0
         avg_gpu  = sum(r["gpu_watts"]         for r in valid) / len(valid) if valid else 0.0
         avg_comp = sum(r["competitive_watts"] for r in valid) / len(valid) if valid else 0.0
-        total_sig = avg_cpu + avg_gpu + avg_comp
+        total_sig = avg_cpu + avg_gpu
 
         summary = {
             "benchmark_name":              self.benchmark_name,

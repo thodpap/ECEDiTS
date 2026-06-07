@@ -1,5 +1,8 @@
 import os
 import sys
+import time
+import numpy as np
+import multiprocessing
 
 # Force CPU usage for CPU benchmarks and restrict numpy thread pool before imports
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
@@ -9,22 +12,16 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
 os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
-import time
-import numpy as np
-import multiprocessing
-
 # Add parent directory to path for monitor import
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from monitor import PowerMonitor
 
-# Workload per core: 450 matrix multiplications of 2000x2000 float64
 try:
-    scale = float(os.environ.get("BENCHMARK_WORK_SCALE", "1.0"))
+    BENCHMARK_DURATION = float(os.environ.get("BENCHMARK_DURATION", "120.0"))
 except ValueError:
-    scale = 1.0
-WORK_UNITS_PER_CORE = max(1, int(450 * scale))
+    BENCHMARK_DURATION = 120.0
 
-def matrix_mul_worker(work_units):
+def matrix_mul_worker(duration):
     # Enforce single-threaded numpy in worker to ensure strict core-pinning control
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["MKL_NUM_THREADS"] = "1"
@@ -36,18 +33,18 @@ def matrix_mul_worker(work_units):
     a = np.random.rand(size, size).astype(np.float64)
     b = np.random.rand(size, size).astype(np.float64)
     
-    for _ in range(work_units):
+    start_time = time.time()
+    while time.time() - start_time < duration:
         _ = a @ b
 
-def run_benchmark(cores):
-    total_work = WORK_UNITS_PER_CORE * cores
-    print(f"Running Parallel Matrix Multiplication task ({total_work} work units, {WORK_UNITS_PER_CORE} per core) on {cores} core(s)...")
+def run_benchmark(cores, duration):
+    print(f"Running Parallel Matrix Multiplication task for {duration:.1f} seconds on {cores} core(s)...")
     
     start_time = time.time()
     
     processes = []
     for i in range(cores):
-        p = multiprocessing.Process(target=matrix_mul_worker, args=(WORK_UNITS_PER_CORE,))
+        p = multiprocessing.Process(target=matrix_mul_worker, args=(duration,))
         p.start()
         processes.append(p)
         
@@ -68,7 +65,7 @@ def run_benchmark(cores):
         p.join()
     
     duration_seconds = time.time() - start_time
-    print(f"\nCompleted {total_work} matrix multiplications in {duration_seconds:.2f}s")
+    print(f"\nCompleted benchmark in {duration_seconds:.2f}s")
 
 def main():
     print("=== CPU Matrix Multiplication Benchmark ===")
@@ -93,7 +90,7 @@ def main():
     monitor.start()
     
     try:
-        run_benchmark(cores=cores)
+        run_benchmark(cores=cores, duration=BENCHMARK_DURATION)
     except KeyboardInterrupt:
         print("\nBenchmark interrupted by user.")
     finally:
