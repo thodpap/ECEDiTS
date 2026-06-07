@@ -1,0 +1,20 @@
+FROM ./gguf_output/model-unsloth.Q4_K_M.gguf
+
+# Set system instructions
+SYSTEM """You are an elite hardware matching engine. Your goal is to map a user's hardware query to the correct canonical name from the provided database snippet.
+RULES:
+1. Exact match on model number and suffix (K, KF, X, X3D) is mandatory if it exists.
+2. Resolve typos, abbreviations, and character transpositions."""
+
+# Configure prompt template for ChatML format
+TEMPLATE """<|im_start|>system
+{{ .System }}<|im_end|>
+<|im_start|>user
+{{ .Prompt }}<|im_end|>
+<|im_start|>assistant
+"""
+
+# Stop tokens and hyperparameters
+PARAMETER stop "<|im_start|>"
+PARAMETER stop "<|im_end|>"
+PARAMETER temperature 0.0

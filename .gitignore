@@ -1,16 +1,10 @@
-*.csv
+**/*.csv
 !benchmarks_extractors/results/**/*.csv
 !benchmarks_extractors/results/**/*.json
-*.parquet
-*.pth
-*.pt
-!prediction/mlp_approach/best_mlp.pt
-!transactions/fabric-py/fabric-sdk-py/cpu_cluster_setup/best_mlp.pt
-!transactions/fabric-py/fabric-sdk-py/gpu_cluster_setup/best_mlp.pt
-!transactions/fabric-py/fabric-sdk-py/api/best_mlp.pt
-!transactions/fabric-py/fabric-sdk-py/global_orchestrator_setup/best_mlp.pt
-!transactions/fabric-py/fabric-sdk-py/test/fixtures/gpu_worker/best_mlp.pt
-!transactions/fabric-py/fabric-sdk-py/test/fixtures/worker/best_mlp.pt
+**/*.parquet
+**/*.pth
+**/*.pt
+!**/best_mlp.pt
 __pycache__/
 .DS_STORE
 *.env
@@ -24,9 +18,18 @@ benchmarks_extractors/.venv/
 dist/
 build/
 .cache/
+**/.cache/
 node_modules/
 
 # Gemini / Antigravity AI Agent files
 **/.gemini/
 **/*.skill
 **/unsloth_compiled_cache/
+
+# Large model weights and training outputs
+**/*.safetensors
+**/*.bin
+**/outputs/
+**/gguf_output/
+**/gguf_output_test/
+**/hardware_adapter/
