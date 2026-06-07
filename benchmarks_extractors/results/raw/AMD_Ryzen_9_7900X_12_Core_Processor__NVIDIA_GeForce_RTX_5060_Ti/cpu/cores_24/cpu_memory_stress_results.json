@@ -1,0 +1,30 @@
+{
+    "benchmark_name": "cpu_memory_stress",
+    "cores": 24,
+    "target": "cpu",
+    "hardware": {
+        "cpu": "AMD Ryzen 9 7900X 12-Core Processor",
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "os": "Linux 6.18.0-9-generic"
+    },
+    "duration_seconds": 181.721,
+    "sample_count": 1,
+    "pure_target_watts": 102.13435603247407,
+    "competitive_idle_watts": 6.68,
+    "total_system_signature_watts": 115.49435603247409,
+    "average_cpu_temp": 67.0,
+    "average_gpu_temp": 38.0,
+    "peak_ram_mb": 29.5078125,
+    "samples": [
+        {
+            "timestamp": 161.639,
+            "cpu_watts": 102.13435603247407,
+            "gpu_watts": 6.68,
+            "competitive_watts": 6.68,
+            "system_watts": 0.0,
+            "ram_mb": 29.5078125,
+            "cpu_temp": 67.0,
+            "gpu_temp": 38.0
+        }
+    ]
+}
