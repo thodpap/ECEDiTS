@@ -17,36 +17,19 @@ def messy_name(name):
     clean = clean.replace('nvidia ', '').replace('geforce ', '').replace('radeon ', '')
     clean = clean.replace(' @ ', ' ').replace('ghz', '').strip()
     
-    # Randomly remove dashes/spaces (~50% chance each)
-    if random.random() > 0.5:
-        clean = clean.replace('-', ' ')
-    if random.random() > 0.5:
+    # Common user representations:
+    # 25% chance to remove spaces/dashes (e.g., epyc9755 or i9-14900k)
+    r = random.random()
+    if r < 0.125:
         clean = clean.replace(' ', '')
+    elif r < 0.25:
+        clean = clean.replace('-', '')
         
-    # Inject a typo in ~40% of names
-    if random.random() < 0.4 and len(clean) > 4:
-        idx = random.randint(1, len(clean) - 2)
-        typo_type = random.choice(['swap', 'skip', 'extra', 'double'])
-        if typo_type == 'swap' and idx + 1 < len(clean):
-            clean = clean[:idx] + clean[idx+1] + clean[idx] + clean[idx+2:]
-        elif typo_type == 'skip':
-            clean = clean[:idx] + clean[idx+1:]
-        elif typo_type == 'double':
-            clean = clean[:idx] + clean[idx] + clean[idx:]
-        else:  # extra
-            clean = clean[:idx] + random.choice('abcdefghijklmnopqrstuvwxyz0123456789') + clean[idx:]
-
-    # Randomly abbreviate "laptop" -> "lptp" (~60% chance)
-    if 'laptop' in clean and random.random() < 0.6:
+    # Standard lowercase abbreviation for mobile/laptop
+    if 'laptop' in clean and random.random() < 0.5:
         clean = clean.replace('laptop', 'lptp')
-    
-    # Randomly abbreviate "mobile" -> "mob" (~60% chance)
-    if 'mobile' in clean and random.random() < 0.6:
+    if 'mobile' in clean and random.random() < 0.5:
         clean = clean.replace('mobile', 'mob')
-
-    # Randomly abbreviate "super" -> "sper" or "supr" (~30% chance)
-    if 'super' in clean and random.random() < 0.3:
-        clean = clean.replace('super', random.choice(['sper', 'supr']))
 
     return clean.strip()
 

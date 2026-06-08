@@ -1,18 +1,50 @@
-import csv
+import sys
 import os
+import subprocess
+
+# 1. Auto-reexecute using the project's virtual environment (.venv) if run with system python
+venv_python = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.venv/bin/python"))
+if sys.executable != venv_python and os.path.exists(venv_python):
+    os.execv(venv_python, [venv_python] + sys.argv)
+
+# 2. Auto-check and install missing benchmark dependencies in the virtual environment
+try:
+    import pandas
+    import matplotlib
+    import seaborn
+    import rapidfuzz
+    import sentence_transformers
+    import sklearn
+    import scipy
+    import numpy
+    import ollama
+    import gensim
+    import google.generativeai
+except ImportError:
+    print("📦 Installing/updating benchmark dependencies...")
+    requirements_file = os.path.join(os.path.dirname(__file__), "requirements.txt")
+    if os.path.exists(requirements_file):
+        pip_cmd = [sys.executable, "-m", "pip", "install", "-r", requirements_file]
+        uv_path = os.path.abspath(os.path.join(os.path.dirname(venv_python), "uv"))
+        if os.path.exists(uv_path):
+            pip_cmd = [uv_path, "pip", "install", "-r", requirements_file]
+        elif subprocess.run(["command", "-v", "uv"], shell=True, capture_output=True).returncode == 0:
+            pip_cmd = ["uv", "pip", "install", "-r", requirements_file, "--python", sys.executable]
+        subprocess.run(pip_cmd, check=True)
+        print("✅ Dependencies installed successfully! Restarting script...")
+        os.execv(sys.executable, [sys.executable] + sys.argv)
+
+import csv
 import time
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-import sys
 import numpy as np
 
-# Add subfolders to path for imports
 sys.path.append(os.path.dirname(__file__))
 from fuzzy_matching.fuzzy_benchmark import benchmark_fuzzy
 from embeddings.embeddings_benchmark import EmbeddingMatcher, run_benchmark as run_embedding_benchmark
 from local_llm.local_llm_benchmark import benchmark_local_llm as benchmark_ministral
-from local_llm_qwen.local_llm_benchmark import benchmark_local_llm as benchmark_qwen
 from api_llm.api_llm_benchmark import benchmark_api_llm
 
 def load_ground_truth(path):
@@ -151,6 +183,12 @@ def generate_heatmap(all_results_data, base_dir):
     print(f"📈 Generated accuracy heatmap at {plot_path}")
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="Run benchmarks")
+    parser.add_argument("--mode", type=str, choices=["all", "fuzzy", "local_llm", "api_llm", "embeddings", "compile_results"], default="all",
+                        help="Benchmark mode to run")
+    args = parser.parse_args()
+
     base_dir = os.path.dirname(os.path.abspath(__file__))
     
     # CPU now uses PassMark
@@ -168,83 +206,122 @@ def main():
     
     all_metrics = []
     all_results_data = []
-    print("🚀 Starting Benchmarks...")
+    print(f"🚀 Starting Benchmarks (Mode: {args.mode})...")
     
+    # 0. Compile Results from existing files
+    if args.mode == "compile_results":
+        print("--- Compiling Results from Existing Individual Files ---")
+        configs = [
+            ("Fuzzy string matching", "fuzzy_matching/fuzzy_results.csv", "No"),
+            ("Local LLM (Ministral)", "local_llm/local_llm_results.csv", "No"),
+            ("API LLM", "api_llm/api_llm_results.csv", "Yes"),
+            ("Embeddings (tfidf)", "embeddings/tfidf_results.csv", "Optional"),
+            ("Embeddings (word2vec)", "embeddings/word2vec_results.csv", "Optional"),
+            ("Embeddings (bert)", "embeddings/bert_results.csv", "Optional")
+        ]
+        for display_name, rel_path, ext_api in configs:
+            full_path = os.path.join(base_dir, rel_path)
+            if os.path.exists(full_path):
+                print(f"Loading {display_name} results from {rel_path}...")
+                df = pd.read_csv(full_path)
+                if 'score_correct' not in df.columns:
+                    gt_map = {row['User Input']: row for _, row in combined_gt.iterrows()}
+                    df['ground_truth_name'] = df['query'].apply(lambda x: gt_map.get(x, {}).get('Ground Truth Name', 'N/A'))
+                    df['ground_truth_score'] = df['query'].apply(lambda x: gt_map.get(x, {}).get('Ground Truth Score', -1))
+                    def check_correct(row):
+                        try:
+                            pred_s = float(str(row['top1_score']).replace(',', ''))
+                            gt_s = float(str(row['ground_truth_score']).replace(',', ''))
+                            return pred_s == gt_s
+                        except:
+                            return False
+                    df['score_correct'] = df.apply(check_correct, axis=1)
+                all_results_data.append((display_name, df))
+                records = df.to_dict('records')
+                for r in records:
+                    if 'top3_names' in r and isinstance(r['top3_names'], str):
+                        r['top3_names'] = r['top3_names'].split('|')
+                    elif 'top3_names' not in r:
+                        r['top3_names'] = []
+                cpu_queries = set(cpu_gt['User Input'])
+                cpu_res = [r for r in records if r['query'] in cpu_queries]
+                gpu_res = [r for r in records if r['query'] not in cpu_queries]
+                cpu_m = calculate_metrics(cpu_res, cpu_gt)
+                gpu_m = calculate_metrics(gpu_res, gpu_gt)
+                combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
+                all_metrics.append({"Method": display_name, "External API": ext_api, **combined})
+            else:
+                print(f"Skipping {display_name} (File {rel_path} not found)")
+
     # 1. Fuzzy Matching
-    print("--- Running Fuzzy Matching ---")
-    cpu_res = benchmark_fuzzy(cpu_test, cpu_csv, "CPU Name", "CPU Mark")
-    gpu_res = benchmark_fuzzy(gpu_test, gpu_csv, "gpu_name", "geekbench_opencl")
-    df = save_individual_results(cpu_res + gpu_res, "fuzzy_matching", "fuzzy", combined_gt)
-    all_results_data.append(("Fuzzy", df))
-    cpu_m = calculate_metrics(cpu_res, cpu_gt)
-    gpu_m = calculate_metrics(gpu_res, gpu_gt)
-    combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
-    all_metrics.append({"Method": "Fuzzy string matching", "External API": "No", **combined})
-    
-    # 2. Local LLM Ministral
-    print("--- Running Local LLM (Ministral-3:3b) ---")
-    cpu_res = benchmark_ministral(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
-    gpu_res = benchmark_ministral(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
-    df = save_individual_results(cpu_res + gpu_res, "local_llm", "local_llm", combined_gt)
-    all_results_data.append(("Local LLM (Ministral)", df))
-    cpu_m = calculate_metrics(cpu_res, cpu_gt)
-    gpu_m = calculate_metrics(gpu_res, gpu_gt)
-    combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
-    all_metrics.append({"Method": "Local LLM (Ministral)", "External API": "No", **combined})
-
-    # 3. Local LLM Qwen
-    print("--- Running Local LLM (Qwen-2.5:7b) ---")
-    cpu_res = benchmark_qwen(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
-    gpu_res = benchmark_qwen(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
-    df = save_individual_results(cpu_res + gpu_res, "local_llm_qwen", "local_llm_qwen", combined_gt)
-    all_results_data.append(("Local LLM (Qwen)", df))
-    cpu_m = calculate_metrics(cpu_res, cpu_gt)
-    gpu_m = calculate_metrics(gpu_res, gpu_gt)
-    combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
-    all_metrics.append({"Method": "Local LLM (Qwen)", "External API": "No", **combined})
-
-    # 4. API LLM
-    print("--- Running API LLM ---")
-    cpu_res = benchmark_api_llm(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
-    gpu_res = benchmark_api_llm(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
-    df = save_individual_results(cpu_res + gpu_res, "api_llm", "api_llm", combined_gt)
-    all_results_data.append(("API LLM", df))
-    cpu_m = calculate_metrics(cpu_res, cpu_gt)
-    gpu_m = calculate_metrics(gpu_res, gpu_gt)
-    combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
-    all_metrics.append({"Method": "API LLM", "External API": "Yes", **combined})
-
-    # 5. Embeddings
-    print("--- Running Embeddings (TF-IDF, Word2Vec, BERT) ---")
-    cpu_candidates = []
-    with open(cpu_csv, 'r') as f: cpu_candidates = list(csv.DictReader(f))
-    cpu_matcher = EmbeddingMatcher(cpu_candidates, "CPU Name")
-    cpu_matcher.prepare_tfidf()
-    cpu_matcher.prepare_word2vec()
-    cpu_matcher.prepare_bert()
-    
-    gpu_candidates = []
-    with open(gpu_csv, 'r') as f: gpu_candidates = list(csv.DictReader(f))
-    gpu_matcher = EmbeddingMatcher(gpu_candidates, "gpu_name")
-    gpu_matcher.prepare_tfidf()
-    gpu_matcher.prepare_word2vec()
-    gpu_matcher.prepare_bert()
-    
-    for emb_type in ["tfidf", "word2vec", "bert"]:
-        cpu_res = run_embedding_benchmark(cpu_matcher, emb_type, cpu_test, "CPU Name", "CPU Mark", cpu_candidates)
-        gpu_res = run_embedding_benchmark(gpu_matcher, emb_type, gpu_test, "gpu_name", "geekbench_opencl", gpu_candidates)
-        df = save_individual_results(cpu_res + gpu_res, "embeddings", emb_type, combined_gt)
-        all_results_data.append((f"Embeddings ({emb_type})", df))
+    if args.mode in ["all", "fuzzy"]:
+        print("--- Running Fuzzy Matching ---")
+        cpu_res = benchmark_fuzzy(cpu_test, cpu_csv, "CPU Name", "CPU Mark")
+        gpu_res = benchmark_fuzzy(gpu_test, gpu_csv, "gpu_name", "geekbench_opencl")
+        df = save_individual_results(cpu_res + gpu_res, "fuzzy_matching", "fuzzy", combined_gt)
+        all_results_data.append(("Fuzzy", df))
         cpu_m = calculate_metrics(cpu_res, cpu_gt)
         gpu_m = calculate_metrics(gpu_res, gpu_gt)
         combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
-        all_metrics.append({"Method": f"Embeddings ({emb_type})", "External API": "Optional", **combined})
-
-    df_final = pd.DataFrame(all_metrics)
-    df_final.to_csv(os.path.join(base_dir, "results/benchmark_results.csv"), index=False)
-    print("\n=== Final Benchmark Results ===\n", df_final.to_string(index=False))
+        all_metrics.append({"Method": "Fuzzy string matching", "External API": "No", **combined})
     
-    generate_heatmap(all_results_data, base_dir)
+    # 2. Local LLM Ministral
+    if args.mode in ["all", "local_llm"]:
+        print("--- Running Local LLM (Ministral-3:3b) ---")
+        cpu_res = benchmark_ministral(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
+        gpu_res = benchmark_ministral(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
+        df = save_individual_results(cpu_res + gpu_res, "local_llm", "local_llm", combined_gt)
+        all_results_data.append(("Local LLM (Ministral)", df))
+        cpu_m = calculate_metrics(cpu_res, cpu_gt)
+        gpu_m = calculate_metrics(gpu_res, gpu_gt)
+        combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
+        all_metrics.append({"Method": "Local LLM (Ministral)", "External API": "No", **combined})
+
+    # 4. API LLM
+    if args.mode in ["all", "api_llm"]:
+        print("--- Running API LLM ---")
+        cpu_res = benchmark_api_llm(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
+        gpu_res = benchmark_api_llm(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
+        df = save_individual_results(cpu_res + gpu_res, "api_llm", "api_llm", combined_gt)
+        all_results_data.append(("API LLM", df))
+        cpu_m = calculate_metrics(cpu_res, cpu_gt)
+        gpu_m = calculate_metrics(gpu_res, gpu_gt)
+        combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
+        all_metrics.append({"Method": "API LLM", "External API": "Yes", **combined})
+
+    # 5. Embeddings
+    if args.mode in ["all", "embeddings"]:
+        print("--- Running Embeddings (TF-IDF, Word2Vec, BERT) ---")
+        cpu_candidates = []
+        with open(cpu_csv, 'r') as f: cpu_candidates = list(csv.DictReader(f))
+        cpu_matcher = EmbeddingMatcher(cpu_candidates, "CPU Name")
+        cpu_matcher.prepare_tfidf()
+        cpu_matcher.prepare_word2vec()
+        cpu_matcher.prepare_bert()
+        
+        gpu_candidates = []
+        with open(gpu_csv, 'r') as f: gpu_candidates = list(csv.DictReader(f))
+        gpu_matcher = EmbeddingMatcher(gpu_candidates, "gpu_name")
+        gpu_matcher.prepare_tfidf()
+        gpu_matcher.prepare_word2vec()
+        gpu_matcher.prepare_bert()
+        
+        for emb_type in ["tfidf", "word2vec", "bert"]:
+            cpu_res = run_embedding_benchmark(cpu_matcher, emb_type, cpu_test, "CPU Name", "CPU Mark", cpu_candidates)
+            gpu_res = run_embedding_benchmark(gpu_matcher, emb_type, gpu_test, "gpu_name", "geekbench_opencl", gpu_candidates)
+            df = save_individual_results(cpu_res + gpu_res, "embeddings", emb_type, combined_gt)
+            all_results_data.append((f"Embeddings ({emb_type})", df))
+            cpu_m = calculate_metrics(cpu_res, cpu_gt)
+            gpu_m = calculate_metrics(gpu_res, gpu_gt)
+            combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
+            all_metrics.append({"Method": f"Embeddings ({emb_type})", "External API": "Optional", **combined})
+
+    if all_metrics:
+        df_final = pd.DataFrame(all_metrics)
+        df_final.to_csv(os.path.join(base_dir, "results/benchmark_results.csv"), index=False)
+        print("\n=== Final Benchmark Results ===\n", df_final.to_string(index=False))
+        
+        generate_heatmap(all_results_data, base_dir)
 
 if __name__ == "__main__":
     main()

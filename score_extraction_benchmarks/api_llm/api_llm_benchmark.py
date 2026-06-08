@@ -155,6 +155,9 @@ Return ONLY JSON:
             "latency": latency
         })
         
+        print(f"[{hardware_type.upper()}] Query: '{q}' -> Selected: '{top1_name}' ({top1_score}) | Latency: {latency:.1f}ms | Comment: {comment}")
+        sys.stdout.flush()
+        
         # Respect 15 RPM quota (1 call per query, so we need a 4.1s gap)
         time.sleep(4.1) 
 

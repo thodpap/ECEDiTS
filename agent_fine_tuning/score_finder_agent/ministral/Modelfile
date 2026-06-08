@@ -1,4 +1,4 @@
-FROM ./gguf_output/model-unsloth.Q4_K_M.gguf
+FROM ./gguf_output/model-unsloth.Q8_0.gguf
 
 # Set system instructions
 SYSTEM """You are an elite hardware matching engine. Your goal is to map a user's hardware query to the correct canonical name from the provided database snippet.

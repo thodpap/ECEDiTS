@@ -30,7 +30,7 @@ def benchmark_local_llm(test_file, csv_path, hardware_type, name_col, score_col)
     with open(test_file, 'r') as f:
         queries = [line.strip() for line in f if line.strip()]
 
-    model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+    model_name = os.getenv("OLLAMA_MODEL", "hardware-extractor-tuned-ministral")
 
     for q in queries:
         start = time.time()
@@ -109,6 +109,9 @@ def benchmark_local_llm(test_file, csv_path, hardware_type, name_col, score_col)
             "top3_names": top3_names,
             "latency": latency
         })
+        
+        print(f"[{hardware_type.upper()}] Query: '{q}' -> Selected: '{top1_name}' ({top1_score}) | Latency: {latency:.1f}ms | Comment: {comment}")
+        sys.stdout.flush()
     return results
 
 if __name__ == "__main__":

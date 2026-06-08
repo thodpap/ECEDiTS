@@ -1,150 +1,200 @@
 rtx pro 6000 blackwell
-rtx5l090
-rtx 69000 ada
-rtx40090
+rtx 5090
+rtx 6000 ada
+rtx 4090
 rtx 5080
-rtx 500 ada
+rtx 5000 ada
 rtx 4080 super
-rtx pro 5000 lptp (blackwell)
-rtx 0570 ti
+rtxpro5000lptp(blackwell)
+rtx 5070 ti
 rtx 4070 ti super
 rtx 3090 ti
-rtx5090lptp
-rx700xtx
-rxt4070ti
-rtx4800
-rtx3090
-rtx 4500a da
-rtx 4070 suepr
-rx7900xt
-rtx 4090 lptp
-rtxpro4000lptp(blackwell)
+rtx 5090 lptp
+rx 7900 xtx
+rtx 4070 ti
+rtx 4080
+rtx 3090
+rtx 4500 ada
+rtx 4070 super
+rx 7900 xt
+rtx 4090 laptop
+rtx pro 4000 lptp (blackwell)
 rtx 3080 ti
-rx5070
-rtx 080 lptp
+rtx 5070
+rtx 5080 lptp
 rx 6950 xt
-rx 90770 xt
-arc ppro b70
-rx 790 gre
-rtx 4080 lap2top
+rx9070xt
+arc pro b70
+rx 7900 gre
+rtx 4080 lptp
 rtx5000laptop(ada)
-rtxx pro 3000 laptop (blackwell)
-rtx 4007
-rx5070tilptp
-rtx30880
-rx 77900m
-rtx4000ada
-rx9007
-rtx 5060 ti (61gb)
-rx7800xt
+rtx pro 3000 laptop (blackwell)
+rtx 4070
+rtx 5070 ti laptop
+rtx 3080
+rx 7900m
+rtx 4000 ada
+rx 9070
+rtx 5060 ti (16gb)
+rx 7800 xt
 m3 ultra gpu (80-core)
-m5maxgpu(0core)
+m5 max gpu (40-core)
 rtx 2080 ti
-rtxa5500lptp
-rtx5060ti(8gb)
-rtx4000lptp(ada)
+rtx a5500 lptp
+rtx 5060 ti (8gb)
+rtx 4000 laptop (ada)
 rx6800xt
-rtx3070tti
+rtx 3070 ti
 rtx 4060 ti 16gb
-rx6800
-rtx50706lptp
-rtx3080tilptp
-rx7700xt
-rtx 3500 lptp (ada)
-rtx3080lptp
+rx 6800
+rtx 5070 laptop
+rtx 3080 ti lptp
+rx 7700 xt
+rtx 3500 laptop (ada)
+rtx 3080 laptop
 rtx5060
 rtx 4060 ti 8gb
-rtx3070
-m5 max gpu (32 core)
-rxx6900xt
-rtx22080super
-rtx 3000 lptp (ada)
-rtx a45500 laptop
-rtx2080
-rtx3070laptoop
-m4 maax gpu (40 core)
-rtx 5006 lptp
-rtx 2080 mob
-rtx 3070 ti lptop
-rtx30630ti
-rtx 4070 laptop
+rtx 3070
+m5 max gpu (32-core)
+rx 6900 xt
+rtx 2080 super
+rtx3000lptp(ada)
+rtx a4500 lptp
+rtx 2080
+rtx 3070 lptp
+m4 max gpu (40-core)
+rtx 5060 lptp
+rtx 2080 mobile
+rtx3070tilptp
+rtx 3060 ti
+rtx4070laptop
 arc a770
-rtxpro2000lptp(blackwell)
-rtxa50000lptp
-arc b5b80
-rx675x0t
-rx6700xt
-rx960xt
-rtx4060
-m1ultragpu(64core)
-rtx2070super
-rx6850mxt
-m4 max gpu (32-core)
+rtx pro 2000 laptop (blackwell)
+rtx a5000 lptp
+arcb580
+rx6750xt
+rx 6700 xt
+rx 9060 xt
+rtx 4060
+m1 ultra gpu (64-core)
+rtx 2070 super
+rx 6850m xt
+m4 max gpu (32core)
 rx 6800m
-arca750
-rtx 4060 lptp
-rttx2070
-m3 max gpu (40 core)
-rtx3060laptop
+arc a750
+rtx 4060 laptop
+rtx 2070
+m3 max gpu (40core)
+rtx 3060 lptp
 8060s
-rtx2070mobile
-rtx2060super
-rtx 5o050
-rx6700m
-rxt3060
-rtx 5050 aptop
+rtx 2070 mob
+rtx 2060 super
+rtx 5050
+rx 6700m
+rtx 3060
+rtx 5050 laptop
 rx 6650 xt
 arca580
-rtxa3000laptop
-rtx200ada
-rtxpro1000lptp(blackwell)
-m5progpu(20core)
-m2 maax gpu (38-core)
+rtx a3000 lptp
+rtx 2000 ada
+rtx pro 1000 laptop (blackwell)
+m5 pro gpu (20-core)
+m2 max gpu (38-core)
 rx 7600 xt
-ar b570
-rx600xt
+arcb570
+rx 6600 xt
 rx 7600
-rtx20l00lptp(ada)
-rx 5b700 xt
-rtx 4050 lptp
+rtx 2000 laptop (ada)
+rx 5700 xt
+rtx 4050 laptop
 8050s
-rx 6800s
+rx6800s
 rtx 2060
-rx7600mxt
-m5 gpu (10 core)
-m5progpu(16-core)
-rx 770s
+rx 7600m xt
+m5 gpu (10-core)
+m5 pro gpu (16-core)
+rx 7700s
 gtx 1080 ti
-rtx 2060 mob
-rtx100lptp(ada)
-rx 6700s
-gtxx1660ti
-m1maxgpu(32core)
+rtx 2060 mobile
+rtx 1000 laptop (ada)
+rx6700s
+gtx 1660 ti
+m1 max gpu (32core)
 rx 6600m
-rhx 7600s
+rx 7600s
 m4progpu(20-core)
-gtx16w60timob
+gtx 1660 ti mobile
 gtx 1660 super
-rtx050
-rtxpro500laptop(blackwell)
-rx5600bxt
-rtx305a0tilptp
-acrb390
+rtx 3050
+rtx pro 500 lptp (blackwell)
+rx 5600 xt
+rtx 3050 ti laptop
+arcb390
 gtx 1080
 rtx 500 laptop (ada)
-m4 prog pu (16 core)
+m4 pro gpu (16-core)
 gtx 1660
-gtx 1080 mobiel
+gtx 1080 mob
 rtx 3050 lptp
 rx 6600
-gtxs 1070 ti
-gtx 1650 supr
-rtx a2000 laptop
+gtx 1070 ti
+gtx 1650 super
+rtx a2000 lptp
 gtx 1070
-rx 65000 xt
-gtx980ti
-m2 pro gpu (19-fcore)
-rtx a1000 lptp
-gtx1070mob
+rx 6500 xt
+gtx 980 ti
+m2 pro gpu (19core)
+rtx a1000 laptop
+gtx 1070 mobile
 arc b370
-gtx 1650 ti mob
+gtx 1650 ti mobile
+arc130t
+rx 590
+arc igpu (7-cores)
+rtx 2050 mobile
+arc 130v
+m2 gpu (8-core)
+rx 560
+uhd graphics 730
+rx 570
+xe3 graphics
+mx550
+780m
+uhd graphics 620
+m1 gpu (8-core)
+uhd graphics gen 11 (24 eu)
+740m
+mx350
+rx vega 7
+uhd graphics (64 eu)
+760m
+gtx960
+iris xe graphics g7 (80eu)
+arc a380
+pro 5300m
+rtxa500lptp
+uhd graphics xe g4 (48 eu)
+rx 5500m
+iris xe graphics g7 (96eu)
+arc 140v
+arc 3 a370m
+610m
+mx250
+gtx 1650
+840m
+rxvega6
+m1 pro gpu (16-core)
+uhd graphics 770
+8040s
+t550 lptp
+m3 pro gpu (18core)
+uhd graphics 750
+gtx 1060
+m3 gpu (10-core)
+680m
+gtx 1050 ti
+mx450
+gtx 970
+t600 laptop
+uhd graphics gen 11 (32 eu)
+mx230

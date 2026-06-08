@@ -11,6 +11,28 @@ We conducted a large-scale comparative study between **String Matching**, **Vect
 2.  **Model Benchmarking**: Performed a side-by-side evaluation of **Qwen-2.5:7b** and **Ministral-3:3b**.
 3.  **Dataset Toughening**: Developed the **"Extreme Commoner"** methodology to eliminate programmatic "cheating" by simple algorithms.
 
+## 📁 Repository Structure
+
+To keep the workspace clean and easy to navigate, the codebase is organized as follows:
+
+*   **[run_all_benchmarks.py](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/run_all_benchmarks.py)**: The main entry point to run the complete benchmarking suite (all matching strategies).
+*   **[run_non_api_benchmarks.py](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/run_non_api_benchmarks.py)**: Entry point to run offline/local extraction strategies only, excluding external cloud API dependencies.
+*   **[scripts/](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/scripts/)**: Contains convenience shell scripts for executing specific benchmark configurations:
+    *   [run_all.sh](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/scripts/run_all.sh)
+    *   [run_local_llm_only.sh](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/scripts/run_local_llm_only.sh)
+    *   [run_api_llm_only.sh](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/scripts/run_api_llm_only.sh)
+    *   [run_embeddings_only.sh](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/scripts/run_embeddings_only.sh)
+    *   [generate_results_only.sh](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/scripts/generate_results_only.sh)
+*   **[utils/](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/utils/)**: Houses helper scripts for setup, testing, and visualizing:
+    *   [normalize_hardware.py](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/utils/normalize_hardware.py): Generates the extreme-commoner test data from source lists.
+    *   [perfect_prompts.py](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/utils/perfect_prompts.py): Programmatically updates prompt formatting across files.
+    *   [generate_plots.py](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/utils/generate_plots.py): Compiles Seaborn and Matplotlib visualization charts.
+    *   [update_study_prompts.py](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/utils/update_study_prompts.py): Synchronizes prompts across related study tasks.
+*   **[fuzzy_matching/](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/fuzzy_matching/)**, **[embeddings/](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/embeddings/)**, **[local_llm/](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/local_llm/)**, **[api_llm/](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/api_llm/)**: Folder-isolated benchmark code modules and cached evaluation outputs.
+*   **[benchmarks_source/](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/benchmarks_source/)**: Reference databases containing CPU (PassMark) and GPU (NanoReview) canonical names and scores.
+*   **[test_data/](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/test_data/)**: The evaluation datasets and ground truth mappings (with older files stored under `backups/`).
+*   **[results/](file:///home/nikosthedev/Desktop/ECEDiTS/score_extraction_benchmarks/results/)**: Generated plots, compiled accuracy reports, and global benchmarks output CSV files.
+
 ## 📊 Visualized Comparisons
 
 ### 1. Accuracy (Intelligence)

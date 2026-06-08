@@ -1,0 +1,10 @@
+pandas
+matplotlib
+seaborn
+rapidfuzz
+sentence-transformers
+scikit-learn
+scipy
+ollama
+gensim
+google-generativeai

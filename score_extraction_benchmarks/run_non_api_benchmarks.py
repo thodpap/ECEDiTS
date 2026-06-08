@@ -1,15 +1,46 @@
-import csv
+import sys
 import os
+import subprocess
+
+# 1. Auto-reexecute using the project's virtual environment (.venv) if run with system python
+venv_python = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.venv/bin/python"))
+if sys.executable != venv_python and os.path.exists(venv_python):
+    os.execv(venv_python, [venv_python] + sys.argv)
+
+# 2. Auto-check and install missing benchmark dependencies in the virtual environment
+try:
+    import pandas
+    import matplotlib
+    import seaborn
+    import rapidfuzz
+    import sentence_transformers
+    import sklearn
+    import scipy
+    import ollama
+    import gensim
+except ImportError:
+    print("📦 Installing/updating benchmark dependencies...")
+    requirements_file = os.path.join(os.path.dirname(__file__), "requirements.txt")
+    if os.path.exists(requirements_file):
+        pip_cmd = [sys.executable, "-m", "pip", "install", "-r", requirements_file]
+        uv_path = os.path.abspath(os.path.join(os.path.dirname(venv_python), "uv"))
+        if os.path.exists(uv_path):
+            pip_cmd = [uv_path, "pip", "install", "-r", requirements_file]
+        elif subprocess.run(["command", "-v", "uv"], shell=True, capture_output=True).returncode == 0:
+            pip_cmd = ["uv", "pip", "install", "-r", requirements_file, "--python", sys.executable]
+        subprocess.run(pip_cmd, check=True)
+        print("✅ Dependencies installed successfully! Restarting script...")
+        os.execv(sys.executable, [sys.executable] + sys.argv)
+
+import csv
 import time
 import pandas as pd
-import sys
 
 # Add subfolders to path for imports
 sys.path.append(os.path.dirname(__file__))
 from fuzzy_matching.fuzzy_benchmark import benchmark_fuzzy
 from embeddings.embeddings_benchmark import EmbeddingMatcher, run_benchmark as run_embedding_benchmark
 from local_llm.local_llm_benchmark import benchmark_local_llm as benchmark_ministral
-from local_llm_qwen.local_llm_benchmark import benchmark_local_llm as benchmark_qwen
 
 def load_ground_truth(path):
     return pd.read_csv(path)
@@ -81,7 +112,7 @@ def main():
     gpu_gt = load_ground_truth(gpu_gt_path)
     
     all_metrics = []
-    print("🚀 Starting Non-API Benchmarks (Fuzzy, Local LLM Ministral & Qwen, Embeddings)...")
+    print("🚀 Starting Non-API Benchmarks (Fuzzy, Local LLM Ministral, Embeddings)...")
     print(f"📊 Using PASSMARK for CPUs and NANOREVIEW for GPUs.")
     
     # 1. Fuzzy Matching
@@ -102,14 +133,6 @@ def main():
     combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
     all_metrics.append({"Method": "Local LLM (Ministral-3:3b)", **combined})
 
-    # 3. Local LLM Qwen
-    print("--- Running Local LLM (Qwen-2.5:7b) ---")
-    cpu_res = benchmark_qwen(cpu_test, cpu_csv, 'cpu', "CPU Name", "CPU Mark")
-    gpu_res = benchmark_qwen(gpu_test, gpu_csv, 'gpu', "gpu_name", "geekbench_opencl")
-    cpu_m = calculate_metrics(cpu_res, cpu_gt)
-    gpu_m = calculate_metrics(gpu_res, gpu_gt)
-    combined = {k: (cpu_m[k] + gpu_m[k]) / 2 for k in cpu_m}
-    all_metrics.append({"Method": "Local LLM (Qwen-2.5:7b)", **combined})
 
     # 4. Embeddings
     print("--- Running Embeddings (TF-IDF, Word2Vec, BERT) ---")

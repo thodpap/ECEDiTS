@@ -6,7 +6,7 @@ from google.api_core import retry
 
 # Configure Gemini API
 def get_gemini_client_or_model():
-    api_key = "AQ.Ab8RN6J1omslkQElVV8XpWp-DtGgEhsUxhYy-KK-u-lZqXk6zg" # os.getenv("GOOGLE_API_KEY")
+    api_key = "AQ.Ab8RN6J1omslkQElVV8XpWp-DtGgEhsUxhYy-KK-u-lZqXk6zg"
     if not api_key:
         print("❌ Error: GOOGLE_API_KEY environment variable not found.")
         print("Please export it in your terminal: export GOOGLE_API_KEY='your_key'")
@@ -26,12 +26,12 @@ def get_gemini_client_or_model():
         model = genai.GenerativeModel("models/gemini-3.1-flash-lite")
         return model, "old_sdk"
 
-# Batch prompt template
-PROMPT_TEMPLATE = """
+# Prompt template for Batches 1-32 (Name Mapping)
+MAPPING_PROMPT_TEMPLATE = """
 You are an elite AI data synthesis engineer. I am fine-tuning a local 3B model (Ministral-3B) to make it an expert hardware name normalization agent.
 
 Your task is to generate 25 diverse, high-quality training examples in JSON format.
-This batch (Batch #{batch_num}/32) must focus on: {focus_area}.
+This batch (Batch #{batch_num}/40) must focus on: {focus_area}.
 
 ### CRITICAL RULES:
 1. DO NOT include benchmark scores anywhere in the CANDIDATES list or the output JSON.
@@ -60,6 +60,32 @@ Output a JSON list with this exact schema for each item:
 Return ONLY the raw JSON list of 25 objects. Do not include markdown code block backticks (like ```json).
 """
 
+# Prompt template for Batches 33-40 (Informative Knowledge)
+KNOWLEDGE_PROMPT_TEMPLATE = """
+You are an elite AI data synthesis engineer. I am fine-tuning a local 3B model (Ministral-3B) to make it deeply knowledgeable about modern, post-2023 hardware (CPUs and GPUs) that was released after its knowledge cutoff.
+
+Your task is to generate exactly 25 diverse, high-quality informative training examples in JSON format.
+This batch (Batch #{batch_num}/40) must focus on: {focus_area}.
+
+### CRITICAL RULES:
+1. The batch must contain exactly 25 INFORMATIVE KNOWLEDGE examples.
+2. For each example:
+   - Instruction: "You are an elite hardware expert. You possess comprehensive, detailed knowledge of post-2023 hardware releases, architectures, and specifications."
+   - Input: A direct, realistic user question asking about modern post-2023 hardware (e.g., "Do you recognise the new series of rtx 4000?", "What is the AMD Ryzen 9000 series?", "Tell me about the new Intel Core Ultra 200 series").
+   - Output: A highly detailed, informative paragraph that acts as an expert-level response. It must describe the architecture, release year, names of major models in the lineup, specifications (like VRAM, cores, cache, process node, etc.), and their positions/features, so that the model being fine-tuned will deeply internalize and know this modern hardware information.
+   - For Batch #33, one of the inputs MUST be exactly: "do you recognise the new series of rtx 4000" and the output must be a comprehensive breakdown of the RTX 4000 series lineup (RTX 4090, 4080 Super, 4070 Ti Super, 4070 Super, 4060 Ti, 4060, laptop and desktop variants, Ada Lovelace, etc.) showing deep, expert recognition of it.
+
+### Format of Each Generated Example:
+Output a JSON list with this exact schema for each item:
+{{
+  "instruction": "You are an elite hardware expert. You possess comprehensive, detailed knowledge of post-2023 hardware releases, architectures, and specifications.",
+  "input": "User question",
+  "output": "Detailed expert paragraph text"
+}}
+
+Return ONLY the raw JSON list of 25 objects. Do not include markdown code block backticks (like ```json).
+"""
+
 client_or_model = None
 sdk_type = None
 
@@ -70,7 +96,6 @@ def call_gemini(prompt):
         client_or_model, sdk_type = get_gemini_client_or_model()
         
     if sdk_type == "new_sdk":
-        # Target gemini-3.1-flash-lite as requested
         response = client_or_model.models.generate_content(
             model="gemini-3.1-flash-lite",
             contents=prompt,
@@ -79,7 +104,7 @@ def call_gemini(prompt):
     else:
         response = client_or_model.generate_content(
             prompt,
-            generation_config=google.generativeai.types.GenerationConfig(temperature=0.7)
+            generation_config=genai.types.GenerationConfig(temperature=0.7)
         )
         return response.text.strip()
 
@@ -87,8 +112,9 @@ def main():
     global client_or_model, sdk_type
     client_or_model, sdk_type = get_gemini_client_or_model()
     
-    # 32 batches of 25 examples = 800 total examples
+    # 40 batches: 1-32 are name mapping, 33-40 are informative knowledge
     batches = [
+        # Mapping Batches (1-32)
         {"num": 1, "focus": "Intel Core Desktop CPUs (12th, 13th, 14th gen K/KF/KS Core i5/i7/i9)"},
         {"num": 2, "focus": "Intel Core Ultra Desktop CPUs (Series 2 - e.g., Ultra 9 285K, Ultra 7 265K, Ultra 5 245K)"},
         {"num": 3, "focus": "Intel Core Laptop / Mobile CPUs (H, HX, U series i5/i7/i9)"},
@@ -97,7 +123,7 @@ def main():
         {"num": 6, "focus": "AMD Ryzen X3D Gaming CPUs (Ryzen 7 5800X3D, 7 7800X3D, 9 7900X3D, 7 9800X3D, 9 9950X3D)"},
         {"num": 7, "focus": "AMD Ryzen Mobile & APU processors (U/HS series and new Ryzen AI 9 mobile chips)"},
         {"num": 8, "focus": "Intel Xeon Scalable Enterprise CPUs (Silver, Gold, Platinum 3rd, 4th, and 5th generation)"},
-        {"num": 9, "focus": "Intel Xeon 6 Server processors (6900 and 6700 series - e.g., Xeon 6980P)"},
+        {"num": 9, "focus": "Intel Xeon 6 Server processors (6900 and 6700 series - e.g., Xeon 6 6980P)"},
         {"num": 10, "focus": "Intel Xeon Workstation processors (Xeon W-2400 and W-3400 series)"},
         {"num": 11, "focus": "AMD EPYC 9004 Server processors (Rome, Genoa, Bergamo, Genoa-X)"},
         {"num": 12, "focus": "AMD EPYC 9005 Server processors (new Turin series - e.g., EPYC 9965, 9755, 9655)"},
@@ -120,17 +146,59 @@ def main():
         {"num": 29, "focus": "Transposition and extreme spelling errors in high-end EPYC/Xeon names (resolving typo queries like epyc9357f, epyc 9725f, epyc 7736, epyc 6743, epyc 9d25, epyc 93155p, epyc 9454p, epyc 945emb, epyc 9554p, epyc 9474f)"},
         {"num": 30, "focus": "GPU naming and mobile suffix mismatch corrections (resolving typos/confusions like rtx050 mobile, rtx 3050 lptp, gtx 1660 super, gtx 1080 mobiel, arc b370 mobile, arc b390 laptop)"},
         {"num": 31, "focus": "Apple Silicon M3 & M4 (Base, Pro, Max, Ultra) naming and core configuration resolving (typos like m4max, apple m3ultra, m3 max 16 core, apple m4 pro)"},
-        {"num": 32, "focus": "Intel Core Ultra Series 2 Arrow Lake & Lunar Lake naming structures (Ultra 9 285K, Ultra 7 265K, Ultra 5 245K, Ultra 7 258V, resolving typos like ultra 9 285, core ultra 7 265, ultra 7 258v)"}
+        {"num": 32, "focus": "Intel Core Ultra Series 2 Arrow Lake & Lunar Lake naming structures (Ultra 9 285K, Ultra 7 265K, Ultra 5 245K, Ultra 7 258V, resolving typos like ultra 9 285, core ultra 7 265, ultra 7 258v)"},
+        
+        # Informative Knowledge Batches (33-40)
+        {"num": 33, "focus": "NVIDIA GeForce RTX 40 series desktop and laptop GPUs (Ada Lovelace). One of the informative questions must be exactly: 'do you recognise the new series of rtx 4000'"},
+        {"num": 34, "focus": "NVIDIA GeForce RTX 50 series desktop and laptop GPUs (Blackwell) and NVIDIA RTX Ada/Blackwell Generation workstation GPUs (RTX 6000 Ada, RTX 5000 Ada, etc.)"},
+        {"num": 35, "focus": "AMD Ryzen 9000 & 9000X3D series desktop CPUs (Zen 5 - Ryzen 9 9950X, Ryzen 9 9900X, Ryzen 7 9700X, Ryzen 5 9600X, Ryzen 7 9800X3D, Ryzen 9 9950X3D)"},
+        {"num": 36, "focus": "Intel Core Ultra series desktop & laptop/mobile CPUs (Arrow Lake & Lunar Lake & Meteor Lake - Core Ultra 9 285K, Ultra 7 265K, Ultra 5 245K, Ultra 7 155H, Ultra 7 258V, etc.)"},
+        {"num": 37, "focus": "AMD EPYC 9005 series 'Turin' server CPUs (Zen 5, e.g., EPYC 9965, EPYC 9755, EPYC 9655, EPYC 9535)"},
+        {"num": 38, "focus": "Intel Xeon 6 series server CPUs (Granite Rapids / Sierra Forest - e.g., Xeon 6 6980P, Xeon 6 6781P, Xeon 6 674X) and Xeon Scalable 5th Gen"},
+        {"num": 39, "focus": "Apple Silicon M3 & M4 families (Base, Pro, Max, Ultra variants - M3 Max, M4 Pro, M4 Max, etc.)"},
+        {"num": 40, "focus": "General comparison, architecture mapping, and recognition queries for modern post-2023 CPUs & GPUs (RTX 4000/5000, Intel Core Ultra, AMD Ryzen 9000, EPYC Turin, Apple M3/M4)"}
     ]
     
-    all_examples = []
+    # Sort batches by number to run in chronological order
+    batches = sorted(batches, key=lambda x: x["num"])
     
-    print("🧠 Starting synthetic dataset generation with Gemini...")
+    # Destination paths
+    dest_dir = os.path.join(os.path.dirname(__file__), "ministral")
+    os.makedirs(dest_dir, exist_ok=True)
+    dest_path = os.path.join(dest_dir, "hardware_dataset.json")
+    partial_path = os.path.join(dest_dir, "hardware_dataset_partial.json")
+    
+    all_examples = []
+    completed_batch_numbers = []
+    
+    # Check if a partial file exists to resume progress
+    if os.path.exists(partial_path):
+        try:
+            with open(partial_path, 'r', encoding='utf-8') as f:
+                checkpoint = json.load(f)
+            if isinstance(checkpoint, dict) and "examples" in checkpoint and "completed_batch_numbers" in checkpoint:
+                all_examples = checkpoint["examples"]
+                completed_batch_numbers = checkpoint["completed_batch_numbers"]
+                print(f"🔄 Resuming from checkpoint. Loaded {len(completed_batch_numbers)} completed batches (Total {len(all_examples)} examples).")
+        except Exception as e:
+            print(f"⚠️ Failed to load checkpoint: {e}. Starting fresh.")
+            all_examples = []
+            completed_batch_numbers = []
+            
+    print("🧠 Starting/Resuming synthetic dataset generation with Gemini...")
     
     for b in batches:
-        print(f"📦 Generating Batch {b['num']}/{len(batches)} (Focus: {b['focus']})...")
-        prompt = PROMPT_TEMPLATE.format(batch_num=b['num'], focus_area=b['focus'])
-        
+        b_num = b["num"]
+        if b_num in completed_batch_numbers:
+            print(f"⏭️ Skipping Batch {b_num}/{len(batches)} (Already completed)")
+            continue
+            
+        print(f"📦 Generating Batch {b_num}/{len(batches)} (Focus: {b['focus']})...")
+        if b_num <= 32:
+            prompt = MAPPING_PROMPT_TEMPLATE.format(batch_num=b_num, focus_area=b['focus'])
+        else:
+            prompt = KNOWLEDGE_PROMPT_TEMPLATE.format(batch_num=b_num, focus_area=b['focus'])
+            
         while True:
             try:
                 raw_response = call_gemini(prompt)
@@ -144,33 +212,41 @@ def main():
                 parsed_json = json.loads(raw_response)
                 if isinstance(parsed_json, list):
                     all_examples.extend(parsed_json)
+                    completed_batch_numbers.append(b_num)
+                    
                     print(f"✅ Successfully added {len(parsed_json)} examples. (Total: {len(all_examples)})")
                     
-                    # Respect 4 QPM rate limit (15s delay between queries)
+                    # Save checkpoint
+                    checkpoint_data = {
+                        "completed_batch_numbers": completed_batch_numbers,
+                        "examples": all_examples
+                    }
+                    with open(partial_path, 'w', encoding='utf-8') as f:
+                        json.dump(checkpoint_data, f, indent=2)
+                        
+                    # Respect rate limits (15s delay between queries)
                     print("⏳ Sleeping 15s before next batch...")
                     time.sleep(15.0)
                     break
                 else:
                     raise ValueError("Response was not a JSON list")
             except Exception as e:
-                print(f"❌ Failed to process batch {b['num']}: {e}")
+                print(f"❌ Failed to process batch {b_num}: {e}")
                 print("⏳ Retrying same batch in 15 seconds...")
                 time.sleep(15.0)
         
-    # Define destination paths
-    dest_paths = [
-        os.path.join(os.path.dirname(__file__), "ministral/hardware_dataset.json"),
-        os.path.join(os.path.dirname(__file__), "qwen2.5/hardware_dataset.json")
-    ]
+    # Final save
+    print("\n💾 Saving final dataset file...")
+    with open(dest_path, 'w', encoding='utf-8') as f:
+        json.dump(all_examples, f, indent=2)
+    print(f"✅ Saved directly to: {dest_path}")
     
-    print("\n💾 Saving dataset files...")
-    for path in dest_paths:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, 'w', encoding='utf-8') as f:
-            json.dump(all_examples, f, indent=2)
-        print(f"✅ Saved directly to: {path}")
+    # Delete checkpoint file
+    if os.path.exists(partial_path):
+        os.remove(partial_path)
+        print("🗑️ Removed temporary checkpoint file.")
         
-    print(f"\n🎉 Dataset Generation Complete! Generated {len(all_examples)} examples for both models.")
+    print(f"\n🎉 Dataset Generation Complete! Generated {len(all_examples)} examples for SFT.")
 
 if __name__ == "__main__":
     main()

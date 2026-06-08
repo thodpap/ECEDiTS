@@ -1,0 +1,14 @@
+torch
+torchvision
+torchaudio
+transformers
+datasets
+trl
+peft
+bitsandbytes
+xformers
+gguf
+sentencepiece
+protobuf
+accelerate
+ollama

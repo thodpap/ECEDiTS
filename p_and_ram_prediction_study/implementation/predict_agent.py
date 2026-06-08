@@ -99,7 +99,7 @@ def predict_p_and_ram(workload_name: str) -> tuple[float, float]:
         print(f"[predict_agent] Could not load workload code for {workload_name}. Using default p=0.5, RAM=1024 MB")
         return 0.5, 1024.0
 
-    model_name = "qwen2.5:7b"
+    model_name = os.getenv("OLLAMA_MODEL_P_RAM", "p-and-ram-tuned-ministral")
     ollama_host = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")
 
     # Ensure Ollama has the model running
@@ -109,7 +109,11 @@ def predict_p_and_ram(workload_name: str) -> tuple[float, float]:
         print(f"[predict_agent] Ollama initialization check failed: {runtime_err}. Using default p=0.5, RAM=1024 MB")
         return 0.5, 1024.0
 
-    system_msg = """You are an expert system performance engineer.
+    if model_name == "p-and-ram-tuned-ministral":
+        system_msg = "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB."
+        prompt = f"WORKLOAD CODE:\n```python\n{code}```"
+    else:
+        system_msg = """You are an expert system performance engineer.
 Your task is to analyze a Python script's source code and predict:
 1. Its Amdahl's Law parallelizable fraction 'p' (between 0.0 and 1.0) on a target worker node.
 2. Its estimated peak RAM/memory usage in megabytes (MB).
@@ -120,7 +124,7 @@ If it has moderate parallelization or is bottlenecked by CPU/IO mix, 'p' should 
 Analyze the code structure, check if it uses multiple processes/threads or parallel loops, and estimate how much memory/RAM it will load or process.
 Output your evaluation ONLY as a valid JSON object matching the schema below. Do not include markdown formatting or code fences outside of the JSON."""
 
-    prompt = f"""WORKLOAD FILE: {workload_name}
+        prompt = f"""WORKLOAD FILE: {workload_name}
 WORKLOAD CODE:
 ```python
 {code}
@@ -168,9 +172,17 @@ JSON SCHEMA:
         cleaned = re.sub(r"\s*```$", "", cleaned)
         
         parsed = json.loads(cleaned)
-        p = float(parsed["p_value"])
-        ram_mb = float(parsed["ram_usage_mb"])
-        reasoning = parsed.get("reasoning", "")
+        
+        # Robust parsing supporting both SFT and baseline key names
+        p_key = next((k for k in ["p_value", "p"] if k in parsed), None)
+        ram_key = next((k for k in ["ram_usage_mb", "ram", "ram_usage"] if k in parsed), None)
+        
+        if p_key is None or ram_key is None:
+            raise KeyError(f"Missing required keys in response: {parsed}")
+            
+        p = float(parsed[p_key])
+        ram_mb = float(parsed[ram_key])
+        reasoning = parsed.get("reasoning", "Parsed from fine-tuned response")
         
         p = max(0.0, min(1.0, p))
         ram_mb = max(16.0, ram_mb) # clamp minimal RAM
