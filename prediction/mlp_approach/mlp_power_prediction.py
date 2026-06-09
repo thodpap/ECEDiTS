@@ -68,6 +68,8 @@ parser.add_argument("--loss", choices=["mse", "l1", "huber", "smoothl1", "logcos
 parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
 parser.add_argument("--validation_split", type=float, default=0.1, help="Validation split within train+val: newest (1-validation_split) fraction becomes validation")
 parser.add_argument("--target_scaling", action="store_true", help="Enable StandardScaler on target (power). Off by default so MineLoss thresholds work in real watts.")
+parser.add_argument("--arch", choices=["a", "b"], default="b", help="Architecture a (in->n->n/2->n/4->1) or b (in->n->n->1)")
+
 
 args = parser.parse_args()
 
@@ -125,7 +127,8 @@ val_loader   = DataLoader(JobDataset(X_val, y_val),     batch_size=args.batch_si
 from power_mlp import PowerMLP
 
 model = PowerMLP(len(feature_cols), hidden=args.hidden, dropout=args.dropout,
-                 use_batchnorm=args.use_batchnorm).to(DEVICE)
+                 use_batchnorm=args.use_batchnorm, arch=args.arch).to(DEVICE)
+
 
 # ═════════════════════════════════════════════════════════════════════════════════
 # YOUR CUSTOM LOSS FUNCTION – Implement your own logic here!
@@ -394,7 +397,9 @@ bundle = {
     "dropout": args.dropout,
     "use_batchnorm": args.use_batchnorm,
     "loss": args.loss,
+    "arch": args.arch,
 }
+
 
 torch.save(bundle, "mlp_power_predictor.pth")
 torch.save(bundle, "best_mlp.pt")
@@ -414,8 +419,10 @@ def _load_bundle(path):
         hidden=b["hidden"],
         dropout=b["dropout"],
         use_batchnorm=b["use_batchnorm"],
+        arch=b.get("arch", "b"),
     ).to(DEVICE)
     mdl.load_state_dict(b["model_state_dict"])
+
     mdl.eval()
     return b, mdl
 

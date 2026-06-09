@@ -302,7 +302,8 @@ JSON SCHEMA:
         match = re.search(r'\{.*\}', clean_json, re.DOTALL)
         if match:
             parsed = json.loads(match.group())
-            p = float(parsed["p_value"])
+            p_key = next((k for k in ["p_value", "p"] if k in parsed), None)
+            p = float(parsed[p_key]) if p_key is not None else 0.5
             p = max(0.0, min(1.0, p))
             reasoning = parsed.get("reasoning", "")
             print(f"🔮 [Amdahl LLM Agent] Predicted p={p:.3f} for {workload_name}. Reason: {reasoning}")

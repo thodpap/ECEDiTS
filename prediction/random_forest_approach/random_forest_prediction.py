@@ -80,6 +80,25 @@ evaluate("TRAIN",  X_train,  y_train)
 evaluate("VAL",    X_val,    y_val)
 y_pred_f = evaluate("FUTURE", X_future, y_future)
 
+# Save predictions with errors
+if target_scaler is not None:
+    y_true_f = target_scaler.inverse_transform(y_future.reshape(-1, 1)).ravel()
+else:
+    y_true_f = y_future
+err = y_pred_f - y_true_f
+abs_err = np.abs(err)
+pct_error = np.where(y_true_f != 0, (abs_err / y_true_f) * 100.0, np.nan)
+results_df = pd.DataFrame({
+    "y_true": y_true_f,
+    "y_pred": y_pred_f,
+    "error": err,
+    "abs_error": abs_err,
+    "pct_error": pct_error
+})
+results_df.to_csv("future_predictions_with_errors_job_table.csv", index=False)
+print("Saved predictions -> future_predictions_with_errors_job_table.csv")
+
+
 # ── Feature importances ─────────────────────────────────────────────────────
 
 print("\nFeature importances:")

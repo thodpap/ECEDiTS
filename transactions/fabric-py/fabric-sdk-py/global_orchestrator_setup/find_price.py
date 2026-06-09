@@ -488,7 +488,8 @@ JSON SCHEMA:
         response_text = query_ollama(model_name, messages, format_json=True)
         payload = _strip_code_fences(response_text)
         parsed = json.loads(payload)
-        p = float(parsed["p_value"])
+        p_key = next((k for k in ["p_value", "p"] if k in parsed), None)
+        p = float(parsed[p_key]) if p_key is not None else 0.5
         reasoning = parsed.get("reasoning", "")
         p = max(0.0, min(1.0, p))
         print(f"🔮 [Amdahl LLM Agent] Workload: {workload_name} | Cores: {total_cores} | Predicted p: {p:.3f} | Reasoning: {reasoning}")

@@ -1,32 +1,41 @@
 import torch
 import torch.nn as nn
 
-PARAMETER = 600
 class CNNPrototype(nn.Module):
     def __init__(self, input_channels: int = 1, num_outputs: int = 1):
         super().__init__()
 
         self.features = nn.Sequential(
-            nn.Conv1d(input_channels, PARAMETER, kernel_size=3, stride=1, padding=1),
+            # First Conv Block: 1 -> 512 filters
+            nn.Conv1d(input_channels, 512, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm1d(512),
             nn.ReLU(inplace=True),
-            # nn.BatchNorm1d(PARAMETER),
-            nn.Conv1d(PARAMETER, PARAMETER//2, kernel_size=3, stride=1, padding=1),
+            
+            # Second Conv Block: 512 -> 64 filters
+            nn.Conv1d(512, 64, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm1d(64),
             nn.ReLU(inplace=True),
-            # nn.BatchNorm1d(PARAMETER//2),
-            nn.Conv1d(PARAMETER//2, PARAMETER//4, kernel_size=3, stride=1, padding=1),
+            
+            # Third Conv Block: 64 -> 512 filters
+            nn.Conv1d(64, 512, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm1d(512),
             nn.ReLU(inplace=True),
+            
+            # Global Average Pooling
             nn.AdaptiveAvgPool1d(1),
         )
 
         self.regressor = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(PARAMETER//4, PARAMETER//8),
+            # Regressor: 512 -> 64
+            nn.Linear(512, 64),
             nn.ReLU(inplace=True),
-            nn.Linear(PARAMETER//8, num_outputs),
+            # Output layer: 64 -> 1
+            nn.Linear(64, num_outputs),
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # expected input shape: [batch, 1, num_features]
+        # Expected input shape: [batch, 1, num_features]
         x = self.features(x)
         x = self.regressor(x)
         return x

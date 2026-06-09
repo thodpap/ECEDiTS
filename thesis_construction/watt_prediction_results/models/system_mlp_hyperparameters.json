@@ -1,0 +1,21 @@
+{
+  "metrics": {
+    "validation_mae_watts": 744.2637787537576
+  },
+  "best_hyperparameters": {
+    "num_layers": 2,
+    "num_neurons": 192,
+    "dropout": 0.3176882790965253,
+    "learning_rate": 0.008322906501498322,
+    "weight_decay": 0.0073290259863139666
+  },
+  "architecture_details": {
+    "in_feats": 3,
+    "feature_cols": [
+      "num_cores_req",
+      "num_gpus_req",
+      "mem_req"
+    ],
+    "out_feats": 1
+  }
+}
