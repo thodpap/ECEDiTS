@@ -1,0 +1,44 @@
+% =============================================================================
+% CHAPTER 1: INTRODUCTION
+% =============================================================================
+
+\chapter{Introduction}
+\label{ch:introduction}
+
+In recent years, Artificial Intelligence (AI) and Large Language Models (LLMs) have triggered a paradigm shift across various industries, particularly in software engineering. Tools like GitHub Copilot and ChatGPT have demonstrated remarkable abilities in generating code snippets, translating programming languages, and writing unit tests. However, these tools still operate primarily under a "single-turn" interaction model, where a developer prompts the system and receives a direct completion. For complex, multi-step engineering tasks—such as debugging a large repository, refactoring legacy code, or integrating APIs—this simple model often falls short.
+
+This thesis introduces a multi-agent framework designed to address these limitations. By employing autonomous coding agents that can interact with shell environments, write files, run test suites, and iteratively refine their solutions, we enable the automation of complex software maintenance tasks.
+
+\section{Problem Statement}
+\label{sec:problem_statement}
+
+Software maintenance occupies up to 80\% of the total lifecycle cost of software systems. Debugging and resolving bug reports are highly time-consuming tasks. The key challenges in automating these tasks include:
+\begin{itemize}
+    \item \textbf{Context Window Limitations}: Large codebases contain millions of lines of code, far exceeding the context window of standard LLMs.
+    \item \textbf{Hallucination \& Correctness}: LLMs frequently produce code that is syntactically invalid or fails to integrate with the existing codebase.
+    \item \textbf{Lack of Feedback Loops}: Without execution feedback (compilation errors, test failures), an LLM cannot verify or correct its proposed changes.
+\end{itemize}
+
+\section{Proposed Solution}
+\label{sec:proposed_solution}
+
+To overcome these challenges, we propose an autonomous agent framework, illustrated in subsequent chapters. Our system utilizes a loop of:
+\begin{enumerate}
+    \item \textbf{Plan}: Analyze the problem statement and locate the relevant files.
+    \item \textbf{Act}: Apply modifications or run scripts.
+    \item \textbf{Observe}: Capture standard output, compile errors, or test results.
+    \item \textbf{Refine}: Iterate on the plan if the observations indicate failure.
+\end{enumerate}
+
+For instance, as shown by Vaswani et al.~\cite{vaswani2017attention}, attention-based transformer models form the backbone of these agents. In Chapter~\ref{ch:background}, we cover the necessary technical background.
+
+\section{Thesis Outline}
+\label{sec:thesis_outline}
+
+The remainder of this thesis is structured as follows:
+\begin{description}
+    \item[Chapter 2: Background] reviews the literature on Transformers, LLMs, and agentic workflows.
+    \item[Chapter 3: Methodology] presents the architecture of our proposed multi-agent system.
+    \item[Chapter 4: Evaluation] details the experimental setup and results.
+    \item[Chapter 5: Conclusion] summarizes our contributions and suggests future research directions.
+\end{description}

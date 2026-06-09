@@ -1,0 +1,55 @@
+% =============================================================================
+% CHAPTER 3: METHODOLOGY
+% =============================================================================
+
+\chapter{Methodology}
+\label{ch:methodology}
+
+This chapter describes the design and implementation of our proposed multi-agent framework, which we name \textbf{Antigravity-Agent}. The system is structured around two main roles: a Router Agent and a Developer Agent, both integrated with a sandboxed environment.
+
+\section{System Architecture}
+\label{sec:architecture}
+
+Our architecture separates concerns by delegating high-level coordination and low-level codebase edits to specialized agents:
+\begin{enumerate}
+    \item \textbf{Router Agent}: Analyzes the incoming request, searches the repository structure, and breaks down the task into subtasks.
+    \item \textbf{Developer Agent}: Executes the subtasks. It is equipped with tools to view files, make edits, and compile/test code.
+\end{enumerate}
+
+\section{Tool Integration and Execution Loop}
+\label{sec:tools}
+
+Agents communicate with the host operating system via pre-defined tool calls. Listing~\ref{lst:tool_definition} shows a typical python interface definition for the file edit tool used by the Developer Agent.
+
+\begin{lstlisting}[language=Python, caption={Python interface for the file editing tool.}, label={lst:tool_definition}]
+def replace_file_content(
+    target_file: str,
+    start_line: int,
+    end_line: int,
+    target_content: str,
+    replacement_content: str
+) -> bool:
+    """
+    Replaces a contiguous block of text in target_file.
+    Returns True if the operation succeeded, False otherwise.
+    """
+    try:
+        with open(target_file, 'r') as f:
+            lines = f.readlines()
+        
+        # Verify target_content matches
+        selected_text = "".join(lines[start_line-1:end_line])
+        if selected_text.strip() != target_content.strip():
+            raise ValueError("Target content mismatch")
+            
+        # Perform replacement...
+        return True
+    except Exception as e:
+        print(f"Error during replace: {e}")
+        return False
+\end{lstlisting}
+
+\section{Sandboxed Execution Environment}
+\label{sec:sandbox}
+
+To prevent destructive command execution (e.g., recursive directory deletion or unauthorized network access), all actions are executed inside a sandboxed environment. The environment logs all commands, capturing stderr and stdout, which are returned to the agent loop as Observations.

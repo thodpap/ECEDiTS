@@ -1,0 +1,135 @@
+% =============================================================================
+% PREAMBLE CONFIGURATION
+% Includes packages, formatting, and layout styles.
+% =============================================================================
+
+% --- Language and Encoding ---
+\usepackage[utf8]{inputenc}
+\usepackage[LGR,T1]{fontenc}
+\usepackage[greek,english]{babel}
+\usepackage{alphabeta} % Allows direct Greek characters in English text and math
+
+% --- Document Geometry ---
+\usepackage[
+  top=2.5cm,
+  bottom=2.5cm,
+  left=3.0cm,    % Extra space on left for binding
+  right=2.5cm,
+  headheight=15pt,
+  headsep=15pt,
+  footskip=25pt
+]{geometry}
+
+% --- Layout & Typography ---
+\usepackage{lmodern}         % Scalable Latin Modern font
+\usepackage{microtype}       % Improves character protrusion and font expansion
+\usepackage{setspace}        % Custom line spacing
+\onehalfspacing              % 1.5 line spacing (standard for theses)
+
+% --- Colors ---
+\usepackage{xcolor}
+\definecolor{ThesisBlue}{RGB}{20, 60, 120}       % Elegant primary color
+\definecolor{ThesisDarkGray}{RGB}{60, 60, 60}     % Dark gray for text accents
+\definecolor{CodeBackground}{RGB}{245, 246, 248}  % Light gray for listings
+\definecolor{CodeKeyword}{RGB}{0, 50, 180}        % Blue for code keywords
+\definecolor{CodeComment}{RGB}{100, 110, 120}     % Slate gray for comments
+\definecolor{CodeString}{RGB}{160, 40, 40}        % Dark red for strings
+
+% --- Hyperlinks Setup ---
+\usepackage[pdftex]{hyperref}
+\hypersetup{
+  pdftitle={\thesisTitleEN},
+  pdfauthor={\thesisAuthorEN},
+  pdfsubject={\thesisSubtitleEN},
+  pdfkeywords={\pdfKeywords},
+  colorlinks=true,
+  linkcolor=ThesisBlue,
+  citecolor=ThesisBlue,
+  urlcolor=ThesisBlue,
+  bookmarksnumbered=true,
+  bookmarksopen=true
+}
+
+% --- Math Packages ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{mathtools}
+
+% --- Figures & Tables ---
+\usepackage{graphicx}
+\usepackage{booktabs}        % High-quality table rules
+\usepackage{array}           % For advanced table formatting
+\usepackage{caption}         % Caption styling
+\usepackage{subcaption}      % Subfigures support
+\captionsetup{
+  font=small,
+  labelfont={bf,color=ThesisBlue},
+  margin=10pt,
+  labelsep=colon
+}
+
+% --- Headers & Footers ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{} % Clear all headers and footers
+\fancyhead[LE,RO]{\thepage} % Page number on left-even/right-odd
+\fancyhead[LO]{\nouppercase{\rightmark}} % Section title on right pages
+\fancyhead[RE]{\nouppercase{\leftmark}}  % Chapter title on left pages
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.0pt}
+
+% Fix for blank pages (cleared pages before new chapters)
+\makeatletter
+\def\cleardoublepage{\clearpage\if@twoside \ifodd\c@page\else
+  \hbox{}
+  \thispagestyle{empty}
+  \newpage
+  \if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% --- Chapter and Section Styling ---
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{ThesisBlue}}
+  {\filleft\textsf{\color{ThesisBlue}\fontsize{60}{60}\selectfont\thechapter}}
+  {20pt}
+  {\filleft\Huge}
+  [\vspace{10pt}{\color{ThesisBlue}\titlerule[1.5pt]}]
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{ThesisBlue}}
+  {\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{ThesisDarkGray}}
+  {\thesubsection}{1em}{}
+
+% --- Code Listings Configuration ---
+\usepackage{listings}
+\lstdefinestyle{ThesisStyle}{
+  backgroundcolor=\color{CodeBackground},
+  commentstyle=\color{CodeComment}\itshape,
+  keywordstyle=\color{CodeKeyword}\bfseries,
+  numberstyle=\tiny\color{ThesisDarkGray},
+  stringstyle=\color{CodeString},
+  basicstyle=\ttfamily\small,
+  breakatwhitespace=false,
+  breaklines=true,
+  captionpos=b,
+  keepspaces=true,
+  numbers=left,
+  numbersep=8pt,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  tabsize=2,
+  frame=single,
+  rulecolor=\color{ThesisBlue!30},
+  frameround=tttt
+}
+\lstset{style=ThesisStyle}
+
+% --- Bibliography ---
+\usepackage{cite}
+

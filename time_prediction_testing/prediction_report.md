@@ -13,9 +13,9 @@ Notably, this simulation separates CPU and GPU workloads. CPU workloads are scal
 | `cpu_recursion` | CPU | 0.950 | 2 | 16.2% | 10.0% | **6.2%** |
 | `cpu_matrix_mul` | CPU | 0.950 | 2 | 24.6% | 18.6% | **6.1%** |
 | `cpu_prime_search` | CPU | 0.950 | 2 | 29.1% | 23.1% | **6.0%** |
-| `gpu_memory_stress` | GPU | 0.950 | 2 | 8.6% | 13.2% | **-4.6%** |
-| `gpu_fft_stress` | GPU | 0.980 | 2 | 7.0% | 8.9% | **-1.8%** |
-| `gpu_matrix_mul` | GPU | 0.980 | 2 | 7.3% | 11.7% | **-4.4%** |
+| `gpu_memory_stress` | GPU | 0.950 | 2 | 5.7% | 10.4% | **-4.7%** |
+| `gpu_fft_stress` | GPU | 0.980 | 2 | 4.1% | 6.0% | **-1.9%** |
+| `gpu_matrix_mul` | GPU | 0.980 | 2 | 4.4% | 8.9% | **-4.5%** |
 
 ## Analytical Findings
 
@@ -107,15 +107,15 @@ Notably, this simulation separates CPU and GPU workloads. CPU workloads are scal
 ### 🎯 Case Study: `gpu_memory_stress` (GPU Workload)
 
 - **LLM Predicted parallel fraction (p)**: `0.950`  
-- **Linear Scaling Fallacy MAPE**: `8.6%`  
-- **Amdahl's Law (LLM) MAPE**: `13.2%` (An error reduction of **-4.6 percentage points**!)  
+- **Linear Scaling Fallacy MAPE**: `5.7%`  
+- **Amdahl's Law (LLM) MAPE**: `10.4%` (An error reduction of **-4.7 percentage points**!)  
 
 #### Permutations breakdown:
 
 | Reference Config | Target Config | Actual Time | Predicted (Linear) | Predicted (LLM Amdahl) |
 | :--- | :--- | :---: | :---: | :---: |
-| RTX 5060 Ti (C=24) | RTX 3050 (C=12) | 290.39s | 266.53s | 259.21s |
-| RTX 3050 (C=12) | RTX 5060 Ti (C=24) | 120.20s | 130.96s | 138.93s |
+| RTX 5060 Ti (C=24) | RTX 3050 (C=12) | 290.39s | 274.33s | 266.63s |
+| RTX 3050 (C=12) | RTX 5060 Ti (C=24) | 120.20s | 127.24s | 135.39s |
 
 ![Exhaustive scaling curve chart for gpu_memory_stress](gpu_memory_stress_exhaustive_predictions.png)
 
@@ -124,15 +124,15 @@ Notably, this simulation separates CPU and GPU workloads. CPU workloads are scal
 ### 🎯 Case Study: `gpu_fft_stress` (GPU Workload)
 
 - **LLM Predicted parallel fraction (p)**: `0.980`  
-- **Linear Scaling Fallacy MAPE**: `7.0%`  
-- **Amdahl's Law (LLM) MAPE**: `8.9%` (An error reduction of **-1.8 percentage points**!)  
+- **Linear Scaling Fallacy MAPE**: `4.1%`  
+- **Amdahl's Law (LLM) MAPE**: `6.0%` (An error reduction of **-1.9 percentage points**!)  
 
 #### Permutations breakdown:
 
 | Reference Config | Target Config | Actual Time | Predicted (Linear) | Predicted (LLM Amdahl) |
 | :--- | :--- | :---: | :---: | :---: |
-| RTX 5060 Ti (C=24) | RTX 3050 (C=12) | 287.80s | 268.26s | 265.31s |
-| RTX 3050 (C=12) | RTX 5060 Ti (C=24) | 120.98s | 129.79s | 132.95s |
+| RTX 5060 Ti (C=24) | RTX 3050 (C=12) | 287.80s | 276.11s | 273.01s |
+| RTX 3050 (C=12) | RTX 5060 Ti (C=24) | 120.98s | 126.10s | 129.33s |
 
 ![Exhaustive scaling curve chart for gpu_fft_stress](gpu_fft_stress_exhaustive_predictions.png)
 
@@ -141,15 +141,15 @@ Notably, this simulation separates CPU and GPU workloads. CPU workloads are scal
 ### 🎯 Case Study: `gpu_matrix_mul` (GPU Workload)
 
 - **LLM Predicted parallel fraction (p)**: `0.980`  
-- **Linear Scaling Fallacy MAPE**: `7.3%`  
-- **Amdahl's Law (LLM) MAPE**: `11.7%` (An error reduction of **-4.4 percentage points**!)  
+- **Linear Scaling Fallacy MAPE**: `4.4%`  
+- **Amdahl's Law (LLM) MAPE**: `8.9%` (An error reduction of **-4.5 percentage points**!)  
 
 #### Permutations breakdown:
 
 | Reference Config | Target Config | Actual Time | Predicted (Linear) | Predicted (LLM Amdahl) |
 | :--- | :--- | :---: | :---: | :---: |
-| RTX 5060 Ti (C=24) | RTX 3050 (C=12) | 567.54s | 527.56s | 519.39s |
-| RTX 3050 (C=12) | RTX 5060 Ti (C=24) | 118.96s | 127.98s | 136.77s |
+| RTX 5060 Ti (C=24) | RTX 3050 (C=12) | 567.54s | 543.01s | 534.53s |
+| RTX 3050 (C=12) | RTX 5060 Ti (C=24) | 118.96s | 124.33s | 133.20s |
 
 ![Exhaustive scaling curve chart for gpu_matrix_mul](gpu_matrix_mul_exhaustive_predictions.png)
 

@@ -119,26 +119,53 @@ def get_gpu_score(gpu_model: str) -> float:
     }
     
     clean_name = gpu_model.lower()
-    csv_path = PROJECT_ROOT / "score_extraction_benchmarks" / "test_data" / "gpus_ground_truth.csv"
-    if csv_path.exists():
-        try:
-            import csv
-            with open(csv_path, 'r', encoding='utf-8') as f:
-                reader = csv.DictReader(f)
-                for row in reader:
-                    db_name = row["Ground Truth Name"].lower()
-                    user_input = row["User Input"].lower()
-                    if (clean_name in db_name or db_name in clean_name or
-                        clean_name in user_input or user_input in clean_name or
-                        "3050" in clean_name and "3050" in db_name or
-                        "5060" in clean_name and "5060" in db_name or
-                        "4070" in clean_name and "4070" in db_name):
-                        score = float(row["Ground Truth Score"])
-                        print(f"Resolved GPU Score: '{gpu_model}' -> '{row['Ground Truth Name']}' = {score}")
-                        return score
-        except Exception as e:
-            print(f"Error reading GPU list: {e}")
-            
+    is_laptop = is_laptop_gpu(gpu_model)
+    
+    # Resolve directories
+    nanoreview_dir = PROJECT_ROOT / "score_extraction_benchmarks" / "benchmarks_source" / "nanoreview"
+    
+    # Prioritize searching laptop database if query is laptop GPU, else desktop database first
+    if is_laptop:
+        csv_paths = [
+            nanoreview_dir / "laptop_gpu_nanoreview.csv",
+            nanoreview_dir / "desktop_gpu_nanoreview.csv"
+        ]
+    else:
+        csv_paths = [
+            nanoreview_dir / "desktop_gpu_nanoreview.csv",
+            nanoreview_dir / "laptop_gpu_nanoreview.csv"
+        ]
+        
+    def clean_gpu_string(s):
+        s = s.lower()
+        s = s.replace("nvidia", "").replace("geforce", "").replace("amd", "").replace("radeon", "")
+        s = s.replace("graphics", "").replace("gpu", "").replace("mobile", "").replace("laptop", "")
+        # Remove parentheticals like (8gb) or (16gb) or (ada)
+        s = re.sub(r'\(.*?\)', '', s)
+        return " ".join(s.split())
+
+    target_cleaned = clean_gpu_string(gpu_model)
+    
+    for path in csv_paths:
+        if path.exists():
+            try:
+                import csv
+                with open(path, 'r', encoding='utf-8') as f:
+                    reader = csv.DictReader(f)
+                    for row in reader:
+                        db_name = row["gpu_name"]
+                        db_cleaned = clean_gpu_string(db_name)
+                        db_is_laptop = is_laptop_gpu(db_name)
+                        
+                        # Match laptop status and model name
+                        if is_laptop == db_is_laptop:
+                            if target_cleaned == db_cleaned or target_cleaned in db_cleaned or db_cleaned in target_cleaned:
+                                score = float(row["geekbench_opencl"])
+                                print(f"Resolved GPU Geekbench OpenCL Score: '{gpu_model}' -> '{db_name}' = {score}")
+                                return score
+            except Exception as e:
+                print(f"Error reading {path}: {e}")
+                
     for k, v in fallbacks.items():
         if k in clean_name:
             return v

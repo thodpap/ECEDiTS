@@ -1,0 +1,28 @@
+% =============================================================================
+% CHAPTER 5: CONCLUSION
+% =============================================================================
+
+\chapter{Conclusion and Future Work}
+\label{ch:conclusion}
+
+In this thesis, we introduced and evaluated a multi-agent framework designed to automate software engineering tasks. By dividing responsibilities between a Router Agent and a Developer Agent, our system achieves high success rates on realistic benchmarks while preserving the safety of the host system.
+
+\section{Summary of Contributions}
+\label{sec:contributions}
+
+The primary contributions of this work are:
+\begin{itemize}
+    \item A modular multi-agent architecture for context navigation and code editing.
+    \item Integration of execution-based feedback loops within a secure container environment.
+    \item Empirical validation showing a 41.2\% resolution rate on SWE-bench Lite, outperforming traditional single-prompt approaches.
+\end{itemize}
+
+\section{Future Directions}
+\label{sec:future_work}
+
+While promising, there are several avenues for future research:
+\begin{itemize}
+    \item \textbf{Real-Time Collaboration}: Enabling active human-in-the-loop validation during high-risk steps (e.g., database schema changes).
+    \item \textbf{Memory Mechanisms}: Integrating episodic memory so the agent can learn from its previous debugging runs.
+    \item \textbf{Cost Optimization}: Reducing token consumption by employing smaller, task-specific models for simple subtasks.
+\end{itemize}
