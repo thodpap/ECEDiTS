@@ -17,7 +17,7 @@ Initial attempts used basic fuzzy string matching (Levenshtein distance). While 
 We introduced a multi-stage pipeline that combines the analytical power of LLMs with the speed of traditional token-based scoring.
 
 1.  **Two-Step Prompting**:
-    -   **Normalization**: A small LLM (e.g., `ministral-3:3b`) is used to strip noise and isolate the "core model identifier."
+    -   **Normalization**: A small LLM (e.g., `nikosvolos2003/hardware-extractor-tuned-ministral:latest`) is used to strip noise and isolate the "core model identifier."
     -   **Final Selection**: The LLM picks the single best match from a pre-filtered list of candidates.
 2.  **50/20 Point Scoring System**:
     -   To maintain low latency, we don't send the entire 5,000+ entry database to the LLM.
@@ -36,7 +36,7 @@ These personas are instructed to prioritize suffixes (K, KF, XT) and core counts
 
 ## Final Results: The "Gold Standard"
 The research finalized on the following standards, now synchronized across the repository:
-- **Default Model**: `ministral-3:3b` (Balanced for low latency and high accuracy on local nodes).
+- **Default Model**: `nikosvolos2003/hardware-extractor-tuned-ministral:latest` (Balanced for low latency and high accuracy on local nodes).
 - **Candidate Limit**: 40 entries.
 - **Accuracy**: Achieved ~85% accuracy on complex, commoner-entropy queries, a +16% improvement over the baseline.
 

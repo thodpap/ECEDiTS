@@ -16,7 +16,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN curl -fsSL https://ollama.com/install.sh | sh
 
 ENV OLLAMA_HOST=http://127.0.0.1:11434
-ENV OLLAMA_MODEL=ministral-3:3b
+ENV OLLAMA_MODEL=nikosvolos2003/hardware-extractor-tuned-ministral:latest
+ENV OLLAMA_MODEL_P_RAM=nikosvolos2003/p-and-ram-tuned-ministral:latest
 
 # Pre-install model in image so each container is immediately ready.
 RUN set -eux; \
@@ -29,6 +30,7 @@ RUN set -eux; \
             sleep 1; \
         done; \
         ollama pull "${OLLAMA_MODEL}"; \
+        ollama pull "${OLLAMA_MODEL_P_RAM}"; \
         kill "${OLLAMA_PID}" || true; \
         wait "${OLLAMA_PID}" || true
 

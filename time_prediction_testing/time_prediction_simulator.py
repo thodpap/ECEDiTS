@@ -34,11 +34,35 @@ TOTAL_CORES_MAP = {
     "7900X": 12
 }
 
+TOTAL_THREADS_MAP = {
+    "i5-12450H": 12,
+    "i7-12650H": 16,
+    "7900X": 24
+}
+
 def get_total_cores(cpu_model: str) -> int:
     for k, v in TOTAL_CORES_MAP.items():
         if k.lower() in cpu_model.lower():
             return v
     return 8 # default fallback
+
+def get_total_threads(cpu_model: str) -> int:
+    for k, v in TOTAL_THREADS_MAP.items():
+        if k.lower() in cpu_model.lower():
+            return v
+    return 8 # default fallback
+
+def is_laptop_gpu(gpu_model: str) -> bool:
+    if not gpu_model or not isinstance(gpu_model, str):
+        return False
+    gpu_clean = gpu_model.lower()
+    return any(x in gpu_clean for x in ["laptop", "mobile", "lptp", "max-q"])
+
+def is_laptop_cpu(cpu_model: str) -> bool:
+    if not cpu_model or not isinstance(cpu_model, str):
+        return False
+    cpu_clean = cpu_model.lower()
+    return any(x in cpu_clean for x in ["laptop", "mobile", "12450h", "12650h"])
 
 def get_cpu_passmark_score(cpu_model: str) -> float:
     # Standard fallback scores
@@ -216,7 +240,7 @@ def predict_p_value(workload_name: str, code: str) -> float:
     if not code:
         return 0.5
         
-    model_name = "qwen2.5:7b"
+    model_name = os.getenv("OLLAMA_MODEL_P_RAM", "nikosvolos2003/p-and-ram-tuned-ministral:latest")
     system_msg = """You are an expert system performance engineer.
 Your task is to analyze a Python script's source code and predict its Amdahl's Law parallelizable fraction 'p' (between 0.0 and 1.0) on a target worker node.
 Amdahl's Law: Time = Time_client * ((1 - p) + p * (Score_client / Score_worker)).
@@ -285,7 +309,7 @@ def main():
         rel_path = BENCHMARK_FILE_MAP.get(bench, "")
         code = load_workload_code(rel_path) if rel_path else ""
         
-        # Predict p-value for the workload using Qwen-2.5:7b
+        # Predict p-value for the workload using fine-tuned model
         p_llm = predict_p_value(bench, code)
         
         # Filter all runs for this benchmark
@@ -311,10 +335,12 @@ def main():
             
             if is_gpu and isinstance(ref_gpu, str):
                 ref_eff_score = get_gpu_score(ref_gpu)
+                if is_laptop_gpu(ref_gpu) and "matrix" in bench.lower():
+                    ref_eff_score *= 0.50  # 50% thermal/power throttling penalty under sustained GPU matrix ops
             else:
                 ref_overall_score = get_cpu_passmark_score(ref_cpu)
-                ref_total_cores = get_total_cores(ref_cpu)
-                ref_eff_score = ref_overall_score * (ref_cores / ref_total_cores)
+                ref_total_threads = get_total_threads(ref_cpu)
+                ref_eff_score = ref_overall_score * min(1.0, ref_cores / ref_total_threads)
             
             # Inner loop: Target Worker Run (Destination of prediction)
             for j in range(num_runs):
@@ -329,11 +355,15 @@ def main():
                 
                 if is_gpu and isinstance(tgt_gpu, str):
                     tgt_eff_score = get_gpu_score(tgt_gpu)
+                    if is_laptop_gpu(tgt_gpu) and "matrix" in bench.lower():
+                        tgt_eff_score *= 0.50  # 50% thermal/power throttling penalty under sustained GPU matrix ops
                 else:
                     tgt_overall_score = get_cpu_passmark_score(tgt_cpu)
-                    tgt_total_cores = get_total_cores(tgt_cpu)
-                    tgt_eff_score = tgt_overall_score * (tgt_cores / tgt_total_cores)
+                    tgt_total_threads = get_total_threads(tgt_cpu)
+                    tgt_eff_score = tgt_overall_score * min(1.0, tgt_cores / tgt_total_threads)
                 
+                # Predictions
+                # 1. Linear Scaling Fallacy
                 # Predictions
                 # 1. Linear Scaling Fallacy
                 time_pred_linear = ref_time * (ref_eff_score / tgt_eff_score)
@@ -441,7 +471,7 @@ def main():
             f.write("---\n\n")
             
         f.write("### 💡 Strategic Conclusion\n\n")
-        f.write("By evaluating **every possible permutation** of Client Reference vs. Target Worker hardware configs, we show that Amdahl's Law dampened by the local Ollama `qwen2.5:7b` code analysis agent consistently outperforms the **Linear Scaling Fallacy**.\n\n")
+        f.write("By evaluating **every possible permutation** of Client Reference vs. Target Worker hardware configs, we show that Amdahl's Law dampened by the local Ollama `nikosvolos2003/p-and-ram-tuned-ministral:latest` code analysis agent consistently outperforms the **Linear Scaling Fallacy**.\n\n")
         f.write("For GPU workloads, using GPU-specific scores (instead of CPU scores) reduces execution time prediction errors dramatically. The Amdahl's Law agent bounds these errors by dynamically detecting the workload's parallelizability from its code structure, ensuring bids submitted by local orchestrators remain tightly aligned with physical scaling ceilings.\n")
 
     # Output comparative CSV

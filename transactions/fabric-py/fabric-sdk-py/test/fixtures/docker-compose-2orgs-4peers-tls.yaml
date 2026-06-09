@@ -165,7 +165,8 @@ services:
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
       - OLLAMA_HOST=http://127.0.0.1:11434
-      - OLLAMA_MODEL=ministral-3:3b
+      - OLLAMA_MODEL=nikosvolos2003/hardware-extractor-tuned-ministral:latest
+      - OLLAMA_MODEL_P_RAM=nikosvolos2003/p-and-ram-tuned-ministral:latest
     volumes:
       - ./gpu_worker:/app
       - /var/run/docker.sock:/var/run/docker.sock
@@ -186,7 +187,8 @@ services:
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
       - OLLAMA_HOST=http://127.0.0.1:11434
-      - OLLAMA_MODEL=ministral-3:3b
+      - OLLAMA_MODEL=nikosvolos2003/hardware-extractor-tuned-ministral:latest
+      - OLLAMA_MODEL_P_RAM=nikosvolos2003/p-and-ram-tuned-ministral:latest
     volumes:
       - ./gpu_worker:/app
       - /var/run/docker.sock:/var/run/docker.sock

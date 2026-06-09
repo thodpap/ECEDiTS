@@ -99,7 +99,7 @@ def predict_p_and_ram(workload_name: str) -> tuple[float, float]:
         print(f"[predict_agent] Could not load workload code for {workload_name}. Using default p=0.5, RAM=1024 MB")
         return 0.5, 1024.0
 
-    model_name = os.getenv("OLLAMA_MODEL_P_RAM", "p-and-ram-tuned-ministral")
+    model_name = os.getenv("OLLAMA_MODEL_P_RAM", "nikosvolos2003/p-and-ram-tuned-ministral:latest")
     ollama_host = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")
 
     # Ensure Ollama has the model running

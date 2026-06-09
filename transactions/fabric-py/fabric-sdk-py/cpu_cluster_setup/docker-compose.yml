@@ -23,7 +23,8 @@ services:
       - ORCHESTRATOR_URL=http://global_orchestrator:3000
       - WORKER_HOSTS=http://cpu_worker_1:8001,http://cpu_worker_2:8001,http://cpu_worker_3:8001,http://cpu_worker_4:8001
       - OLLAMA_HOST=http://127.0.0.1:11434
-      - OLLAMA_MODEL=ministral-3:3b
+      - OLLAMA_MODEL=nikosvolos2003/hardware-extractor-tuned-ministral:latest
+      - OLLAMA_MODEL_P_RAM=nikosvolos2003/p-and-ram-tuned-ministral:latest
     networks:
       - ecedits_network
 

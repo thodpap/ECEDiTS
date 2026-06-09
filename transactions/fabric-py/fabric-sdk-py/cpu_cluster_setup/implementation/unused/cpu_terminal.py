@@ -183,7 +183,7 @@ Examples:
 - "xeon dual core" -> "xeon"
 """
 	response: ChatResponse = chat(
-		model='ministral-3:3b',
+		model='nikosvolos2003/hardware-extractor-tuned-ministral:latest',
 		messages=[
       		{'role': 'system','content' : "You are a CPU name normalization expert. Your role: Convert informal CPU name inputs into official canonical CPU names used in benchmarks."},
 			{'role': 'user','content': prompt}
@@ -383,7 +383,7 @@ Output format (ONLY valid JSON, no markdown, no explanation):
 				  multi_core: (multi-core score from benchmark list)}"""
 	try:
 		response: ChatResponse = chat(
-			model='ministral-3:3b',
+			model='nikosvolos2003/hardware-extractor-tuned-ministral:latest',
 			messages=[
 				{'role': 'system','content': "You are a CPU benchmark database matcher expert. You are in charge of understanding what cpu the user means he has and then find it from a cpu list and provide the score. You pick the closest in generation cpu if the one is not inside the list provided"},
 				{'role': 'user','content': prompt}

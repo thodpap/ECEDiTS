@@ -23,8 +23,8 @@ done
 # We pull the model in the background so the API starts immediately
 echo "Starting Local Orchestrator brain..."
 (
-    echo "Ensuring model ${OLLAMA_MODEL:-ministral-3:3b} is ready (background)..."
-    ollama pull ${OLLAMA_MODEL:-ministral-3:3b}
+    echo "Ensuring model ${OLLAMA_MODEL:-nikosvolos2003/hardware-extractor-tuned-ministral:latest} is ready (background)..."
+    ollama pull ${OLLAMA_MODEL:-nikosvolos2003/hardware-extractor-tuned-ministral:latest}
 ) &
 
 python3 local_orchestrator.py

@@ -59,7 +59,7 @@ def _resolve_bench_config():
 MODE, TERMINAL_SCRIPT, CSV_FILES, HTML_FILES, EXTRACTOR_SCRIPT, BENCH_DIR = _resolve_bench_config()
 
 OLLAMA_API_URL = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")
-OLLAMA_MODEL_NAME = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+OLLAMA_MODEL_NAME = os.getenv("OLLAMA_MODEL", "nikosvolos2003/hardware-extractor-tuned-ministral:latest")
 OLLAMA_READY_TIMEOUT_SECONDS = int(os.getenv("OLLAMA_READY_TIMEOUT_SECONDS", "300"))
 MODEL_TIMEOUT_SECONDS = int(os.getenv("MODEL_TIMEOUT_SECONDS", "900"))
 
@@ -445,7 +445,7 @@ def predict_p_value(workload_name: str, total_cores: int, num_gpus: int) -> floa
         print(f"DEBUG: Could not load workload code for {workload_name}, using default p=0.5")
         return 0.5
         
-    model_name = "qwen2.5:7b"
+    model_name = os.getenv("OLLAMA_MODEL_P_RAM", "nikosvolos2003/p-and-ram-tuned-ministral:latest")
     
     system_msg = """You are an expert system performance engineer.
 Your task is to analyze a Python script's source code and predict its Amdahl's Law parallelizable fraction 'p' (between 0.0 and 1.0) on a target worker node.
@@ -496,6 +496,40 @@ JSON SCHEMA:
     except Exception as e:
         print(f"⚠️ [Amdahl LLM Agent] Prediction failed: {e}. Using default p = 0.5")
         return 0.5
+def get_total_threads(cpu_model: str) -> int:
+    if not cpu_model or not isinstance(cpu_model, str):
+        return 8
+    clean = cpu_model.lower()
+    TOTAL_THREADS_MAP = {
+        "i5-12450H": 12,
+        "i7-12650H": 16,
+        "7900X": 24,
+        "7900": 24,
+        "12450h": 12,
+        "12650h": 16
+    }
+    for k, v in TOTAL_THREADS_MAP.items():
+        if k.lower() in clean:
+            return v
+            
+    match = re.search(r'\bc=(\d+)\b', clean)
+    if match:
+        return int(match.group(1))
+        
+    return 8
+
+def is_laptop_gpu(gpu_model: str) -> bool:
+    if not gpu_model or not isinstance(gpu_model, str):
+        return False
+    gpu_clean = gpu_model.lower()
+    return any(x in gpu_clean for x in ["laptop", "mobile", "lptp", "max-q"])
+
+def is_laptop_cpu(cpu_model: str) -> bool:
+    if not cpu_model or not isinstance(cpu_model, str):
+        return False
+    cpu_clean = cpu_model.lower()
+    return any(x in cpu_clean for x in ["laptop", "mobile", "12450h", "12650h"])
+
 
 
 def find_price(model_name: str, client_model: str, client_time: str, location: str, total_cores: int = 1, total_memory_mb: int = 1024, num_gpus: int = 0, workload_name: str = None, p_value: float = None):
@@ -517,15 +551,37 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
         print("WARNING: [FIND_PRICE] My score is 0, using 1.0 to avoid division by zero")
         my_score = 1.0
 
-    # Use pre-calculated p_value if available, else predict it using local Ollama qwen2.5:7b agent
+    # Use pre-calculated p_value if available, else predict it using local Ollama p-and-ram-tuned-ministral agent
     if p_value is not None:
         p = p_value
         print(f"DEBUG: [FIND_PRICE] Using provided p_value={p:.3f} (bypassing local prediction)")
     else:
         p = predict_p_value(workload_name, total_cores, num_gpus)
     
+    # Calculate effective scores based on core scaling and laptop penalties
+    score_client_eff = score_client
+    my_score_eff = my_score
+    
+    if MODE == "gpu":
+        # Apply laptop GPU thermal throttling penalty for sustained matrix workloads
+        if workload_name and "matrix" in workload_name.lower():
+            if is_laptop_gpu(client_model):
+                score_client_eff *= 0.50
+            if is_laptop_gpu(model_name):
+                my_score_eff *= 0.50
+    else:
+        # For CPU, scale based on the fraction of logical threads utilized
+        # The client model benchmark runs at 100% capacity of the client machine, so client score is unscaled.
+        # The worker allocates `total_cores` threads to the job.
+        my_total_threads = get_total_threads(model_name)
+        my_score_eff = my_score * min(1.0, total_cores / my_total_threads)
+
+    if my_score_eff == 0:
+        my_score_eff = 1.0
+
     # Calculate execution time using Amdahl's Law as a dampener
-    scaling_factor = (1.0 - p) + p * (score_client / my_score)
+    # Calculate execution time using Amdahl's Law as a dampener
+    scaling_factor = (1.0 - p) + p * (score_client_eff / my_score_eff)
     execution_time = float(client_time) * scaling_factor
     print(f"DEBUG: [FIND_PRICE] Amdahl's Law dampener applied: p={p:.3f}, scaling_factor={scaling_factor:.4f} -> execution time: {execution_time:.2f}s")
     

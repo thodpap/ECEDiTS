@@ -65,5 +65,5 @@ Our research concludes that **Local LLMs via Ollama** are the only viable soluti
 
 ---
 **Status**: Finalized & Pushed  
-**Primary Configuration**: `ministral-3:3b` via Ollama  
+**Primary Configuration**: `nikosvolos2003/hardware-extractor-tuned-ministral:latest` via Ollama  
 **Dataset**: 300 Samples (150 PassMark CPU / 150 NanoReview GPU)

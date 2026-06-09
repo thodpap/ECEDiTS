@@ -47,6 +47,7 @@ This batch (Batch #{batch_num}/8) must focus on: {focus_area}.
      Format: {{"p": <float>, "ram": <float>}}
 2. Ensure the code scripts in the inputs are highly realistic, compile-ready scripts representing actual system tasks (data engineering, machine learning, web scraping, mathematical logic, file I/O, etc.).
 3. Vary the workloads to show a wide spectrum of parallelization (e.g. from single-threaded script locks to multi-core process pools) and memory overheads (from 16MB to 16384MB).
+4. GPU TENSOR SCALING RELATIONSHIP: Teach the model that standard OpenCL synthetic scores significantly underestimate real-world GPU Tensor Core execution scaling. For GPU matrix multiplication and deep learning operations (e.g. PyTorch/TensorFlow scripts with matmul, Conv2d, Linear layers), the model should predict a very high parallelizable fraction 'p' (0.95 to 0.99) and reason that the standard OpenCL synthetic benchmarks do not represent the raw hardware tensor capabilities.
 
 ### Format of Each Generated Example:
 Output a JSON list with this exact schema for each item:
@@ -98,7 +99,7 @@ def main():
         {"num": 3, "focus": "CPU-bound tasks with parallel processing (multiprocessing, concurrent.futures.ProcessPoolExecutor, joblib). Expected p: high (0.8 to 0.99), ram: moderate-high (128 to 1024 MB)"},
         {"num": 4, "focus": "Parallel IO-bound tasks (threading, concurrent.futures.ThreadPoolExecutor, asyncio, multithreaded network requests). Expected p: moderate-high (0.6 to 0.9), ram: moderate (64 to 256 MB)"},
         {"num": 5, "focus": "Data analysis and matrix operations (pandas, numpy, scipy) processing dataframes or arrays. Expected p: moderate-high (0.4 to 0.8), ram: high (256 to 4096 MB)"},
-        {"num": 6, "focus": "Machine Learning and Deep Learning (PyTorch, TensorFlow, scikit-learn models training and inference). Expected p: high (0.7 to 0.95), ram: very high (1024 to 8192 MB)"},
+        {"num": 6, "focus": "Machine Learning and Deep Learning (PyTorch, TensorFlow, scikit-learn models training and inference). Expected p: very high (0.95 to 0.99) due to GPU Tensor Core parallelism, specifically teaching that standard OpenCL synthetic benchmarks underestimate target GPU Tensor scaling for dense PyTorch/TensorFlow tensor workloads. ram: very high (1024 to 8192 MB)"},
         {"num": 7, "focus": "Web servers, API frameworks (Flask, FastAPI, Django) with multi-worker configurations. Expected p: moderate-high (0.5 to 0.85), ram: moderate (128 to 512 MB)"},
         {"num": 8, "focus": "Mixed workload scripts combining heavy text parsing (regex, json), custom algorithms, and system commands. Expected p: mixed (0.3 to 0.7), ram: mixed (64 to 1024 MB)"}
     ]

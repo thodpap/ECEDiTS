@@ -1,1002 +1,1002 @@
 [
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(20))```",
-    "output": "{\"p\": 0.0, \"ram\": 16.5}"
+    "input": "WORKLOAD CODE:\n```python\ndef factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n\nif __name__ == '__main__':\n    print(factorial(1000))```",
+    "output": "{\"p\": 0.01, \"ram\": 18.5}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n\nprint(fib(500))```",
-    "output": "{\"p\": 0.0, \"ram\": 18.2}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef bubble_sort(arr):\n    n = len(arr)\n    for i in range(n):\n        for j in range(0, n-i-1):\n            if arr[j] > arr[j+1]:\n                arr[j], arr[j+1] = arr[j+1], arr[j]\n    return arr\n\ndata = [64, 34, 25, 12, 22, 11, 90]\nprint(bubble_sort(data))```",
-    "output": "{\"p\": 0.05, \"ram\": 17.1}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef linear_search(arr, target):\n    for i in range(len(arr)):\n        if arr[i] == target:\n            return i\n    return -1\n\nprint(linear_search(list(range(1000)), 999))```",
-    "output": "{\"p\": 0.02, \"ram\": 22.4}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef is_prime(n):\n    if n < 2: return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0: return False\n    return True\n\nprimes = [x for x in range(1000) if is_prime(x)]\nprint(len(primes))```",
-    "output": "{\"p\": 0.08, \"ram\": 25.8}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport math\n\ndef calculate_series(n):\n    total = 0.0\n    for i in range(1, n + 1):\n        total += math.sqrt(i) / i\n    return total\n\nprint(calculate_series(5000))```",
-    "output": "{\"p\": 0.0, \"ram\": 19.3}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef collatz(n):\n    while n > 1:\n        if n % 2 == 0: n //= 2\n        else: n = 3 * n + 1\n    return n\n\nprint(collatz(27))```",
-    "output": "{\"p\": 0.0, \"ram\": 16.2}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef insertion_sort(arr):\n    for i in range(1, len(arr)):\n        key = arr[i]\n        j = i - 1\n        while j >= 0 and key < arr[j]:\n            arr[j + 1] = arr[j]\n            j -= 1\n        arr[j + 1] = key\n    return arr\n\nprint(insertion_sort([12, 11, 13, 5, 6]))```",
-    "output": "{\"p\": 0.01, \"ram\": 16.4}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a\n\nprint(gcd(48, 18))```",
-    "output": "{\"p\": 0.0, \"ram\": 16.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ntext = \"hello world\"\ncounts = {}\nfor char in text:\n    counts[char] = counts.get(char, 0) + 1\nprint(counts)```",
-    "output": "{\"p\": 0.05, \"ram\": 16.1}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef power_set(arr):\n    res = [[]]\n    for i in arr:\n        res += [curr + [i] for curr in res]\n    return res\n\nprint(len(power_set([1, 2, 3, 4, 5])))```",
-    "output": "{\"p\": 0.0, \"ram\": 20.5}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef harmonic_sum(n):\n    s = 0.0\n    for i in range(1, n + 1):\n        s += 1/i\n    return s\n\nprint(harmonic_sum(10000))```",
-    "output": "{\"p\": 0.0, \"ram\": 18.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef binary_search(arr, x):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (high + low) // 2\n        if arr[mid] < x: low = mid + 1\n        elif arr[mid] > x: high = mid - 1\n        else: return mid\n    return -1\n\nprint(binary_search([1, 2, 3, 4, 5], 3))```",
-    "output": "{\"p\": 0.0, \"ram\": 16.8}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef reverse_string(s):\n    return s[::-1]\n\nprint(reverse_string(\"Data Engineering\"))```",
-    "output": "{\"p\": 0.0, \"ram\": 16.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef is_palindrome(s):\n    return s == s[::-1]\n\nprint(is_palindrome(\"racecar\"))```",
-    "output": "{\"p\": 0.0, \"ram\": 16.2}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef sum_digits(n):\n    s = 0\n    while n:\n        s += n % 10\n        n //= 10\n    return s\n\nprint(sum_digits(123456789))```",
-    "output": "{\"p\": 0.0, \"ram\": 16.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nnames = [\"Alice\", \"Bob\", \"Charlie\", \"David\"]\nlengths = [len(n) for n in names]\nprint(sum(lengths))```",
-    "output": "{\"p\": 0.1, \"ram\": 16.5}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nvals = [1, 2, 3, 4, 5]\nsquared = [x**2 for x in vals]\nprint(sum(squared))```",
-    "output": "{\"p\": 0.08, \"ram\": 16.4}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef find_max(arr):\n    m = arr[0]\n    for x in arr:\n        if x > m: m = x\n    return m\n\nprint(find_max([1, 5, 2, 9, 3]))```",
+    "input": "WORKLOAD CODE:\n```python\ndef fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n\nprint(fib(5000))```",
     "output": "{\"p\": 0.02, \"ram\": 16.2}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ncount = 0\nfor i in range(1000):\n    if i % 3 == 0 or i % 5 == 0:\n        count += i\nprint(count)```",
-    "output": "{\"p\": 0.05, \"ram\": 16.8}"
+    "input": "WORKLOAD CODE:\n```python\ndef linear_search(arr, target):\n    for i in range(len(arr)):\n        if arr[i] == target:\n            return i\n    return -1\n\ndata = list(range(100000))\nprint(linear_search(data, 99999))```",
+    "output": "{\"p\": 0.05, \"ram\": 22.4}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef camel_case(s):\n    return ''.join(x.capitalize() for x in s.split('_'))\n\nprint(camel_case(\"hello_world_test\"))```",
-    "output": "{\"p\": 0.03, \"ram\": 17.5}"
+    "input": "WORKLOAD CODE:\n```python\ndef bubble_sort(arr):\n    n = len(arr)\n    for i in range(n):\n        for j in range(0, n-i-1):\n            if arr[j] > arr[j+1]:\n                arr[j], arr[j+1] = arr[j+1], arr[j]\n    return arr\n\ndata = [64, 34, 25, 12, 22, 11, 90]\nprint(bubble_sort(data))```",
+    "output": "{\"p\": 0.02, \"ram\": 16.8}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef count_vowels(s):\n    v = \"aeiou\"\n    return sum(1 for char in s if char in v)\n\nprint(count_vowels(\"performance engineering\"))```",
+    "input": "WORKLOAD CODE:\n```python\nimport math\n\ndef compute_primes(limit):\n    primes = []\n    for num in range(2, limit):\n        is_prime = True\n        for i in range(2, int(math.sqrt(num)) + 1):\n            if num % i == 0:\n                is_prime = False\n                break\n        if is_prime:\n            primes.append(num)\n    return primes\n\nprint(len(compute_primes(1000)))```",
+    "output": "{\"p\": 0.08, \"ram\": 19.5}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef collatz(n):\n    while n != 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n    return n\n\nprint(collatz(871))```",
+    "output": "{\"p\": 0.01, \"ram\": 16.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef is_palindrome(s):\n    return s == s[::-1]\n\ntext = \"racecar\" * 1000\nprint(is_palindrome(text))```",
+    "output": "{\"p\": 0.04, \"ram\": 20.1}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef calculate_pi(n):\n    pi = 0\n    for i in range(n):\n        pi += 4 * ((-1)**i) / (2*i + 1)\n    return pi\n\nprint(calculate_pi(100000))```",
+    "output": "{\"p\": 0.03, \"ram\": 17.2}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef power_set(arr):\n    res = [[]]\n    for i in arr:\n        res.extend([subset + [i] for subset in res])\n    return res\n\nprint(len(power_set(range(10))))```",
+    "output": "{\"p\": 0.06, \"ram\": 25.4}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a\n\nprint(gcd(48, 18))```",
+    "output": "{\"p\": 0.01, \"ram\": 16.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef insertion_sort(arr):\n    for i in range(1, len(arr)):\n        key = arr[i]\n        j = i - 1\n        while j >= 0 and key < arr[j]:\n            arr[j + 1] = arr[j]\n            j -= 1\n        arr[j + 1] = key\n    return arr\n\ndata = [12, 11, 13, 5, 6]\nprint(insertion_sort(data))```",
+    "output": "{\"p\": 0.02, \"ram\": 16.5}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef sum_squares(n):\n    total = 0\n    for i in range(n):\n        total += i**2\n    return total\n\nprint(sum_squares(100000))```",
+    "output": "{\"p\": 0.05, \"ram\": 17.8}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef reverse_list(l):\n    new_list = []\n    for i in range(len(l)-1, -1, -1):\n        new_list.append(l[i])\n    return new_list\n\nprint(reverse_list([1, 2, 3, 4, 5]))```",
+    "output": "{\"p\": 0.03, \"ram\": 16.4}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef is_armstrong(n):\n    s = str(n)\n    n_digits = len(s)\n    return sum(int(digit)**n_digits for digit in s) == n\n\nprint(is_armstrong(153))```",
+    "output": "{\"p\": 0.02, \"ram\": 16.1}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef count_vowels(s):\n    vowels = \"aeiouAEIOU\"\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count\n\nprint(count_vowels(\"hello world\"))```",
     "output": "{\"p\": 0.04, \"ram\": 16.3}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef get_factors(n):\n    factors = []\n    for i in range(1, int(n**0.5) + 1):\n        if n % i == 0:\n            factors.append(i)\n            if i*i != n: factors.append(n // i)\n    return factors\n\nprint(len(get_factors(123456)))```",
-    "output": "{\"p\": 0.0, \"ram\": 17.2}"
+    "input": "WORKLOAD CODE:\n```python\ndef decimal_to_binary(n):\n    return bin(n).replace(\"0b\", \"\")\n\nprint(decimal_to_binary(1024))```",
+    "output": "{\"p\": 0.01, \"ram\": 16.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef anagram_check(s1, s2):\n    return sorted(s1) == sorted(s2)\n\nprint(anagram_check(\"listen\", \"silent\"))```",
-    "output": "{\"p\": 0.01, \"ram\": 16.9}"
+    "input": "WORKLOAD CODE:\n```python\ndef find_max(arr):\n    m = arr[0]\n    for x in arr:\n        if x > m:\n            m = x\n    return m\n\ndata = [1, 5, 2, 8, 3]\nprint(find_max(data))```",
+    "output": "{\"p\": 0.05, \"ram\": 16.2}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\ndef fib_recursive(n):\n    if n <= 1: return n\n    return fib_recursive(n-1) + fib_recursive(n-2)\n\nprint(fib_recursive(20))```",
-    "output": "{\"p\": 0.0, \"ram\": 16.7}"
+    "input": "WORKLOAD CODE:\n```python\ndef harmonic_series(n):\n    s = 0\n    for i in range(1, n+1):\n        s += 1/i\n    return s\n\nprint(harmonic_series(10000))```",
+    "output": "{\"p\": 0.07, \"ram\": 17.5}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport requests\nimport time\n\ndef fetch_metadata(url):\n    response = requests.get(url, timeout=5)\n    return response.headers\n\nurls = [f'https://api.example.com/data/{i}' for i in range(10)]\nfor url in urls:\n    meta = fetch_metadata(url)\n    time.sleep(0.5)\n```",
-    "output": "{\"p\": 0.15, \"ram\": 42.5}"
+    "input": "WORKLOAD CODE:\n```python\ndef sieve_of_eratosthenes(n):\n    primes = [True for _ in range(n+1)]\n    p = 2\n    while (p * p <= n):\n        if primes[p] == True:\n            for i in range(p * p, n+1, p):\n                primes[i] = False\n        p += 1\n    return [p for p in range(2, n+1) if primes[p]]\n\nprint(len(sieve_of_eratosthenes(5000)))```",
+    "output": "{\"p\": 0.1, \"ram\": 32.5}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport csv\n\ndef process_log_file(filename):\n    with open(filename, 'r') as f:\n        reader = csv.reader(f)\n        for row in reader:\n            if 'ERROR' in row:\n                pass\n\nprocess_log_file('server.log')\n```",
-    "output": "{\"p\": 0.1, \"ram\": 35.2}"
+    "input": "WORKLOAD CODE:\n```python\ndef get_factors(n):\n    factors = []\n    for i in range(1, int(n**0.5) + 1):\n        if n % i == 0:\n            factors.append(i)\n            if i*i != n:\n                factors.append(n // i)\n    return sorted(factors)\n\nprint(get_factors(100))```",
+    "output": "{\"p\": 0.03, \"ram\": 16.7}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport sqlite3\n\nconn = sqlite3.connect(':memory:')\ncursor = conn.cursor()\ncursor.execute('CREATE TABLE data (id INT, val TEXT)')\nfor i in range(500):\n    cursor.execute('INSERT INTO data VALUES (?, ?)', (i, 'sample_data'))\nconn.commit()\nconn.close()\n```",
+    "input": "WORKLOAD CODE:\n```python\ndef is_perfect(n):\n    sum_div = sum(i for i in range(1, n) if n % i == 0)\n    return sum_div == n\n\nprint(is_perfect(28))```",
+    "output": "{\"p\": 0.05, \"ram\": 16.4}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef reverse_string(s):\n    return \"\".join(reversed(list(s)))\n\nprint(reverse_string(\"abcdefg\"))```",
+    "output": "{\"p\": 0.02, \"ram\": 16.1}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef sum_list(l):\n    s = 0\n    for x in l:\n        s += x\n    return s\n\nprint(sum_list([1, 2, 3, 4, 5]))```",
+    "output": "{\"p\": 0.06, \"ram\": 16.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef count_char_occurrence(s, char):\n    count = 0\n    for c in s:\n        if c == char:\n            count += 1\n    return count\n\nprint(count_char_occurrence(\"banana\", \"a\"))```",
+    "output": "{\"p\": 0.04, \"ram\": 16.1}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\ndef simple_interest(p, r, t):\n    return (p * r * t) / 100\n\nprint(simple_interest(1000, 5, 2))```",
+    "output": "{\"p\": 0.01, \"ram\": 16.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport requests\n\ndef fetch_site(url):\n    response = requests.get(url)\n    with open('output.txt', 'a') as f:\n        f.write(response.text[:100])\n\nurls = ['http://example.com' for _ in range(50)]\nfor url in urls:\n    fetch_site(url)\n```",
+    "output": "{\"p\": 0.15, \"ram\": 45.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport sqlite3\n\ndef log_data(val):\n    conn = sqlite3.connect('test.db')\n    cursor = conn.cursor()\n    cursor.execute('INSERT INTO logs (data) VALUES (?)', (val,))\n    conn.commit()\n    conn.close()\n\nfor i in range(100):\n    log_data(str(i))\n```",
+    "output": "{\"p\": 0.1, \"ram\": 32.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport time\n\nwith open('large_input.txt', 'r') as f:\n    for line in f:\n        if 'error' in line:\n            with open('errors.log', 'a') as log:\n                log.write(line)\n```",
     "output": "{\"p\": 0.2, \"ram\": 55.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport json\n\ndef update_config(config_path):\n    with open(config_path, 'r') as f:\n        data = json.load(f)\n    data['last_updated'] = '2023-10-01'\n    with open(config_path, 'w') as f:\n        json.dump(data, f)\n\nupdate_config('settings.json')\n```",
-    "output": "{\"p\": 0.12, \"ram\": 32.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport time\n\ndef write_report(content):\n    with open('report.txt', 'a') as f:\n        f.write(content + '\\n')\n\nfor i in range(100):\n    write_report(f'Line index: {i}')\n    time.sleep(0.01)\n```",
-    "output": "{\"p\": 0.1, \"ram\": 33.5}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport requests\n\ndef ping_services(endpoints):\n    results = {}\n    for ep in endpoints:\n        try:\n            res = requests.head(ep)\n            results[ep] = res.status_code\n        except:\n            results[ep] = 500\n    return results\n\nping_services(['https://google.com', 'https://github.com'])\n```",
-    "output": "{\"p\": 0.25, \"ram\": 45.8}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport os\n\ndef scan_directory(path):\n    files = []\n    for root, dirs, filenames in os.walk(path):\n        for f in filenames:\n            files.append(os.path.join(root, f))\n    return files\n\nscan_directory('.')\n```",
-    "output": "{\"p\": 0.2, \"ram\": 64.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport sqlite3\n\ndef fetch_records():\n    db = sqlite3.connect('local.db')\n    cursor = db.cursor()\n    cursor.execute('SELECT * FROM users WHERE active = 1')\n    data = cursor.fetchall()\n    db.close()\n    return len(data)\n\nfetch_records()\n```",
-    "output": "{\"p\": 0.15, \"ram\": 48.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport urllib.request\n\ndef get_web_content(url):\n    with urllib.request.urlopen(url) as response:\n        html = response.read()\n        return len(html)\n\nget_web_content('https://www.python.org')\n```",
-    "output": "{\"p\": 0.2, \"ram\": 40.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport csv\n\ndef aggregate_csv(file_list):\n    total = 0\n    for f_path in file_list:\n        with open(f_path, 'r') as f:\n            reader = csv.DictReader(f)\n            for row in reader:\n                total += float(row['value'])\n    return total\n\naggregate_csv(['data1.csv', 'data2.csv'])\n```",
-    "output": "{\"p\": 0.18, \"ram\": 72.5}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport time\n\ndef logger_task():\n    for i in range(50):\n        with open('app.log', 'a') as f:\n            f.write(f'Timestamp: {time.time()} - Status: OK\\n')\n        time.sleep(0.1)\n\nlogger_task()\n```",
-    "output": "{\"p\": 0.05, \"ram\": 32.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport requests\n\ndef download_file(url, target):\n    r = requests.get(url, stream=True)\n    with open(target, 'wb') as f:\n        for chunk in r.iter_content(chunk_size=1024):\n            f.write(chunk)\n\ndownload_file('https://example.com/file.bin', 'out.bin')\n```",
-    "output": "{\"p\": 0.3, \"ram\": 85.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport json\n\ndef process_json_stream(stream):\n    results = []\n    for line in stream:\n        obj = json.loads(line)\n        if obj['type'] == 'event':\n            results.append(obj['id'])\n    return results\n\nwith open('stream.jsonl', 'r') as f:\n    process_json_stream(f)\n```",
-    "output": "{\"p\": 0.12, \"ram\": 110.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport sqlite3\n\ndef batch_insert(data):\n    conn = sqlite3.connect('local.db')\n    cursor = conn.cursor()\n    for item in data:\n        cursor.execute('INSERT INTO logs VALUES (?, ?)', item)\n    conn.commit()\n    conn.close()\n\nbatch_insert([(i, 'msg') for i in range(1000)])\n```",
-    "output": "{\"p\": 0.15, \"ram\": 52.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport requests\n\ndef check_api_status(urls):\n    for u in urls:\n        try:\n            requests.get(u, timeout=1)\n        except:\n            pass\n\ncheck_api_status(['http://a.com', 'http://b.com', 'http://c.com'])\n```",
+    "input": "WORKLOAD CODE:\n```python\nimport csv\n\nwith open('data.csv', 'r') as f:\n    reader = csv.reader(f)\n    for row in reader:\n        with open('processed.csv', 'a') as out:\n            writer = csv.writer(out)\n            writer.writerow([r.upper() for r in row])\n```",
     "output": "{\"p\": 0.25, \"ram\": 40.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport csv\nimport time\n\ndef transform_data(in_file, out_file):\n    with open(in_file, 'r') as fr, open(out_file, 'w') as fw:\n        writer = csv.writer(fw)\n        for row in csv.reader(fr):\n            writer.writerow([r.upper() for r in row])\n\ntransform_data('raw.csv', 'clean.csv')\n```",
-    "output": "{\"p\": 0.15, \"ram\": 60.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport json\nimport requests\n\nfor i in range(20):\n    r = requests.get('https://api.github.com')\n    data = r.json()\n    with open(f'data_{i}.json', 'w') as f:\n        json.dump(data, f)\n```",
+    "output": "{\"p\": 0.12, \"ram\": 65.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport os\n\ndef cleanup(directory):\n    for filename in os.listdir(directory):\n        if filename.endswith('.tmp'):\n            os.remove(os.path.join(directory, filename))\n\ncleanup('./temp_files')\n```",
-    "output": "{\"p\": 0.1, \"ram\": 36.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport sqlite3\n\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE data (val text)')\nfor i in range(500):\n    conn.execute('INSERT INTO data VALUES (?)', (str(i),))\n    conn.execute('SELECT * FROM data')\nconn.close()\n```",
+    "output": "{\"p\": 0.18, \"ram\": 75.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport requests\nimport json\n\ndef get_config_from_web(url):\n    r = requests.get(url)\n    return json.loads(r.text)\n\nconfig = get_config_from_web('https://config.example.com/v1')\n```",
-    "output": "{\"p\": 0.1, \"ram\": 45.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport os\n\nfiles = ['log1.txt', 'log2.txt', 'log3.txt']\nfor f_name in files:\n    with open(f_name, 'r') as fin:\n        content = fin.read()\n        with open('combined.txt', 'a') as fout:\n            fout.write(content)\n```",
+    "output": "{\"p\": 0.1, \"ram\": 48.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport sqlite3\n\nconn = sqlite3.connect('analytics.db')\ncursor = conn.cursor()\ncursor.execute('SELECT count(*) FROM traffic')\ncount = cursor.fetchone()[0]\nprint(count)\nconn.close()\n```",
-    "output": "{\"p\": 0.1, \"ram\": 42.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport requests\n\nendpoints = ['/user/1', '/user/2', '/user/3']\nfor ep in endpoints:\n    r = requests.get('http://api.example.com' + ep)\n    print(r.status_code)\n```",
+    "output": "{\"p\": 0.15, \"ram\": 38.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport time\n\ndef sequential_file_write(n):\n    f = open('output.txt', 'w')\n    for i in range(n):\n        f.write(f'Record {i}\\n')\n    f.close()\n\nsequential_file_write(1000)\n```",
-    "output": "{\"p\": 0.05, \"ram\": 32.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport sqlite3\n\ndb = sqlite3.connect('inventory.db')\nfor i in range(100):\n    db.execute('UPDATE items SET stock = stock - 1 WHERE id = ?', (i,))\n    db.commit()\ndb.close()\n```",
+    "output": "{\"p\": 0.05, \"ram\": 42.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport requests\n\ndef fetch_all_pages(base_url):\n    results = []\n    for i in range(5):\n        r = requests.get(f'{base_url}?page={i}')\n        results.extend(r.json())\n    return results\n\nfetch_all_pages('https://api.site.com/data')\n```",
-    "output": "{\"p\": 0.25, \"ram\": 75.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport requests\nimport time\n\nfor i in range(10):\n    time.sleep(0.5)\n    requests.get('https://google.com')\n```",
+    "output": "{\"p\": 0.1, \"ram\": 35.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport json\n\ndef read_large_config():\n    with open('large_config.json', 'r') as f:\n        data = json.load(f)\n    return data.get('api_key')\n\nread_large_config()\n```",
-    "output": "{\"p\": 0.1, \"ram\": 120.0}"
+    "input": "WORKLOAD CODE:\n```python\nwith open('data.bin', 'wb') as f:\n    for i in range(100000):\n        f.write(b'\\x00' * 1024)\n```",
+    "output": "{\"p\": 0.2, \"ram\": 32.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport sqlite3\n\ncon = sqlite3.connect('catalog.db')\ncur = con.cursor()\nfor row in cur.execute('SELECT item_name FROM items'):\n    print(row)\ncon.close()\n```",
+    "input": "WORKLOAD CODE:\n```python\nimport requests\n\nheaders = {'User-Agent': 'Bot'}\nfor i in range(50):\n    requests.get('http://api.test.com/data', headers=headers)\n```",
     "output": "{\"p\": 0.15, \"ram\": 50.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport requests\n\ndef verify_ssl(url):\n    try:\n        requests.get(url, verify=True, timeout=2)\n        return True\n    except:\n        return False\n\nverify_ssl('https://secure.site.com')\n```",
-    "output": "{\"p\": 0.1, \"ram\": 45.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport sqlite3\n\nconn = sqlite3.connect('analytics.db')\ncursor = conn.cursor()\nfor i in range(200):\n    cursor.execute('INSERT INTO visits VALUES (?, ?)', (i, 'page'))\nconn.commit()\nconn.close()\n```",
+    "output": "{\"p\": 0.1, \"ram\": 40.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport csv\n\ndef export_to_csv(data, filename):\n    with open(filename, 'w') as f:\n        writer = csv.writer(f)\n        for entry in data:\n            writer.writerow(entry)\n\nexport_to_csv([['a', 'b'], ['c', 'd']], 'test.csv')\n```",
-    "output": "{\"p\": 0.1, \"ram\": 33.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport json\n\nwith open('config.json', 'r') as f:\n    data = json.load(f)\n\nfor key in data:\n    with open(f'{key}.txt', 'w') as out:\n        out.write(str(data[key]))\n```",
+    "output": "{\"p\": 0.2, \"ram\": 60.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\nimport math\ndef compute_factorial(n):\n    return math.factorial(n)\nif __name__ == '__main__':\n    data = [50000 + i for i in range(100)]\n    with multiprocessing.Pool(processes=4) as pool:\n        results = pool.map(compute_factorial, data)\n```",
+    "input": "WORKLOAD CODE:\n```python\nimport requests\n\nurls = ['http://site1.com', 'http://site2.com', 'http://site3.com']\nresults = []\nfor u in urls:\n    results.append(requests.get(u).status_code)\n\nwith open('status.txt', 'w') as f:\n    f.write(str(results))\n```",
+    "output": "{\"p\": 0.15, \"ram\": 36.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport sqlite3\n\nconn = sqlite3.connect('logs.db')\nfor i in range(50):\n    conn.execute('CREATE TABLE IF NOT EXISTS t (c text)')\n    conn.execute('INSERT INTO t VALUES (?)', (str(i),))\nconn.close()\n```",
+    "output": "{\"p\": 0.1, \"ram\": 55.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport requests\n\nfor i in range(100):\n    try:\n        requests.head('https://www.google.com')\n    except:\n        pass\n```",
+    "output": "{\"p\": 0.1, \"ram\": 32.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport os\n\nfor i in range(20):\n    with open(f'temp_{i}.txt', 'w') as f:\n        f.write('data')\n    os.remove(f'temp_{i}.txt')\n```",
+    "output": "{\"p\": 0.2, \"ram\": 32.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport requests\n\nsession = requests.Session()\nfor i in range(50):\n    session.get('https://httpbin.org/get')\n```",
+    "output": "{\"p\": 0.15, \"ram\": 45.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport sqlite3\n\nconn = sqlite3.connect('data.db')\ncursor = conn.cursor()\ncursor.execute('SELECT * FROM table1')\nresults = cursor.fetchall()\nwith open('export.txt', 'w') as f:\n    f.write(str(results))\nconn.close()\n```",
+    "output": "{\"p\": 0.1, \"ram\": 120.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport requests\n\nfor i in range(10):\n    res = requests.post('https://httpbin.org/post', data={'key': i})\n    print(res.json())\n```",
+    "output": "{\"p\": 0.15, \"ram\": 55.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport csv\n\nwith open('input.csv', 'r') as f_in, open('output.csv', 'w') as f_out:\n    reader = csv.reader(f_in)\n    writer = csv.writer(f_out)\n    for row in reader:\n        writer.writerow(row)\n```",
+    "output": "{\"p\": 0.2, \"ram\": 40.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport sqlite3\n\nconn = sqlite3.connect('store.db')\nfor i in range(100):\n    conn.execute('UPDATE products SET price = ? WHERE id = ?', (i * 1.5, i))\nconn.commit()\nconn.close()\n```",
+    "output": "{\"p\": 0.05, \"ram\": 45.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport requests\n\nurls = ['http://site1.org', 'http://site2.org']\nfor url in urls:\n    resp = requests.get(url)\n    with open('page.html', 'w') as f:\n        f.write(resp.text)\n```",
+    "output": "{\"p\": 0.15, \"ram\": 60.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport json\n\nlogs = []\nfor i in range(1000):\n    logs.append({'id': i, 'val': 'data'})\n\nwith open('dump.json', 'w') as f:\n    json.dump(logs, f)\n```",
+    "output": "{\"p\": 0.3, \"ram\": 128.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\nimport math\n\ndef compute_factorial(n):\n    return math.factorial(n)\n\nif __name__ == '__main__':\n    data = [50000 + i for i in range(100)]\n    with multiprocessing.Pool(processes=4) as pool:\n        results = pool.map(compute_factorial, data)\n```",
     "output": "{\"p\": 0.98, \"ram\": 256.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\nimport numpy as np\ndef process_matrix(seed):\n    np.random.seed(seed)\n    return np.linalg.inv(np.random.rand(100, 100))\nwith ProcessPoolExecutor(max_workers=4) as executor:\n    res = list(executor.map(process_matrix, range(20)))\n```",
-    "output": "{\"p\": 0.95, \"ram\": 512.0}"
+    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\nimport numpy as np\n\ndef process_array(arr):\n    return np.std(arr)\n\nif __name__ == '__main__':\n    arrays = [np.random.rand(1000, 1000) for _ in range(8)]\n    with ProcessPoolExecutor(max_workers=4) as executor:\n        list(executor.map(process_array, arrays))\n```",
+    "output": "{\"p\": 0.95, \"ram\": 850.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom joblib import Parallel, delayed\nimport math\ndef heavy_calculation(x):\n    return sum(math.sqrt(i) for i in range(x))\nresults = Parallel(n_jobs=4)(delayed(heavy_calculation)(10**6) for _ in range(50))\n```",
+    "input": "WORKLOAD CODE:\n```python\nfrom joblib import Parallel, delayed\n\ndef is_prime(n):\n    if n < 2: return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0: return False\n    return True\n\nif __name__ == '__main__':\n    nums = range(100000, 101000)\n    results = Parallel(n_jobs=4)(delayed(is_prime)(n) for n in nums)\n```",
     "output": "{\"p\": 0.99, \"ram\": 128.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\nimport numpy as np\ndef rotate_image(data):\n    return np.rot90(data)\nif __name__ == '__main__':\n    tasks = [np.random.rand(500, 500) for _ in range(10)]\n    with multiprocessing.Pool(4) as p:\n        out = p.map(rotate_image, tasks)\n```",
-    "output": "{\"p\": 0.92, \"ram\": 640.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\n\ndef heavy_transform(s):\n    return ''.join(sorted(s * 100))\n\nif __name__ == '__main__':\n    strings = ['data' + str(i) for i in range(50)]\n    pool = multiprocessing.Pool(processes=4)\n    pool.map(heavy_transform, strings)\n```",
+    "output": "{\"p\": 0.92, \"ram\": 320.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\ndef is_prime(n):\n    if n < 2: return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0: return False\n    return True\nwith ProcessPoolExecutor() as executor:\n    primes = list(executor.map(is_prime, range(100000, 110000)))\n```",
-    "output": "{\"p\": 0.99, \"ram\": 192.0}"
+    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\nimport math\n\ndef heavy_calc(x):\n    res = 0\n    for i in range(1000000):\n        res += math.sin(x) * math.cos(x)\n    return res\n\nif __name__ == '__main__':\n    with ProcessPoolExecutor(max_workers=4) as ex:\n        ex.map(heavy_calc, range(20))\n```",
+    "output": "{\"p\": 0.99, \"ram\": 150.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\ndef transform_text(text):\n    return text.upper().replace('A', 'E')\nif __name__ == '__main__':\n    data = [\"sample text\" * 1000 for _ in range(200)]\n    pool = multiprocessing.Pool(processes=8)\n    results = pool.map(transform_text, data)\n```",
-    "output": "{\"p\": 0.85, \"ram\": 384.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\nimport numpy as np\n\ndef compute_norm(size):\n    mat = np.random.randn(size, size)\n    return np.linalg.norm(mat)\n\nif __name__ == '__main__':\n    with multiprocessing.Pool(4) as p:\n        p.map(compute_norm, [500]*10)\n```",
+    "output": "{\"p\": 0.96, \"ram\": 450.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom joblib import Parallel, delayed\nimport numpy as np\ndef compute_stats(arr):\n    return np.mean(arr), np.std(arr)\nlarge_data = [np.random.randn(10000) for _ in range(100)]\nres = Parallel(n_jobs=4)(delayed(compute_stats)(d) for d in large_data)\n```",
-    "output": "{\"p\": 0.96, \"ram\": 448.0}"
+    "input": "WORKLOAD CODE:\n```python\nfrom joblib import Parallel, delayed\nimport numpy as np\n\ndef process_batch(n):\n    return np.fft.fft(np.random.rand(n))\n\nif __name__ == '__main__':\n    Parallel(n_jobs=4)(delayed(process_batch)(100000) for _ in range(20))\n```",
+    "output": "{\"p\": 0.97, \"ram\": 600.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\ndef fib(n):\n    if n <= 1: return n\n    return fib(n-1) + fib(n-2)\nif __name__ == '__main__':\n    nums = [30, 31, 32, 33]\n    with multiprocessing.Pool(4) as p:\n        res = p.map(fib, nums)\n```",
+    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\n\ndef find_divisors(n):\n    return [i for i in range(1, n+1) if n % i == 0]\n\nif __name__ == '__main__':\n    pool = multiprocessing.Pool(processes=4)\n    pool.map(find_divisors, range(10000, 10200))\n```",
+    "output": "{\"p\": 0.98, \"ram\": 180.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\n\ndef mock_crypto(n):\n    val = n\n    for i in range(50000):\n        val = (val ^ 0xDEADBEEF) * 0x5\n    return val\n\nif __name__ == '__main__':\n    with ProcessPoolExecutor(max_workers=4) as executor:\n        executor.map(mock_crypto, range(100))\n```",
+    "output": "{\"p\": 0.99, \"ram\": 130.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\nimport numpy as np\n\ndef simulate_walk(steps):\n    return np.cumsum(np.random.randn(steps))\n\nif __name__ == '__main__':\n    with multiprocessing.Pool(4) as pool:\n        pool.map(simulate_walk, [100000]*20)\n```",
+    "output": "{\"p\": 0.95, \"ram\": 350.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom joblib import Parallel, delayed\n\ndef factorial_sum(n):\n    return sum(range(n))\n\nif __name__ == '__main__':\n    results = Parallel(n_jobs=4)(delayed(factorial_sum)(500000) for _ in range(50))\n```",
+    "output": "{\"p\": 0.99, \"ram\": 200.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\n\ndef compute_poly(x):\n    return 3*x**3 + 2*x**2 + x + 5\n\nif __name__ == '__main__':\n    pool = multiprocessing.Pool(processes=4)\n    pool.map(compute_poly, range(1000000))\n```",
+    "output": "{\"p\": 0.99, \"ram\": 250.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\nimport numpy as np\n\ndef sort_matrix(n):\n    mat = np.random.rand(500, 500)\n    mat.sort()\n    return mat.mean()\n\nif __name__ == '__main__':\n    with ProcessPoolExecutor(max_workers=4) as ex:\n        ex.map(sort_matrix, range(10))\n```",
+    "output": "{\"p\": 0.94, \"ram\": 750.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\n\ndef word_count_sim(n):\n    text = \"word \" * 100000\n    return text.count(\"word\")\n\nif __name__ == '__main__':\n    pool = multiprocessing.Pool(processes=4)\n    pool.map(word_count_sim, range(20))\n```",
+    "output": "{\"p\": 0.96, \"ram\": 400.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom joblib import Parallel, delayed\nimport numpy as np\n\ndef check_matrix(seed):\n    np.random.seed(seed)\n    return np.linalg.inv(np.random.rand(200, 200))\n\nif __name__ == '__main__':\n    Parallel(n_jobs=4)(delayed(check_matrix)(i) for i in range(20))\n```",
+    "output": "{\"p\": 0.95, \"ram\": 550.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\n\ndef intense_math(x):\n    for i in range(100000):\n        x = x**1.0001\n    return x\n\nif __name__ == '__main__':\n    with multiprocessing.Pool(4) as p:\n        p.map(intense_math, range(40))\n```",
     "output": "{\"p\": 0.99, \"ram\": 160.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\nimport math\ndef sigmoid(x):\n    return 1 / (1 + math.exp(-x))\nwith ProcessPoolExecutor(max_workers=4) as exec:\n    vals = list(exec.map(sigmoid, range(-10000, 10000)))\n```",
-    "output": "{\"p\": 0.97, \"ram\": 128.0}"
+    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\n\ndef string_reverse(s):\n    return s[::-1]\n\nif __name__ == '__main__':\n    data = [\"string\" * 10000 for _ in range(100)]\n    with ProcessPoolExecutor(max_workers=4) as ex:\n        ex.map(string_reverse, data)\n```",
+    "output": "{\"p\": 0.93, \"ram\": 300.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\nimport numpy as np\ndef perform_fft(n):\n    data = np.random.rand(1024, 1024)\n    return np.fft.fft2(data)\nif __name__ == '__main__':\n    with multiprocessing.Pool(2) as p:\n        p.map(perform_fft, range(4))\n```",
-    "output": "{\"p\": 0.90, \"ram\": 1024.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\nimport numpy as np\n\ndef calc_dot(n):\n    a = np.random.rand(100, 100)\n    b = np.random.rand(100, 100)\n    return np.dot(a, b)\n\nif __name__ == '__main__':\n    pool = multiprocessing.Pool(4)\n    pool.map(calc_dot, range(50))\n```",
+    "output": "{\"p\": 0.97, \"ram\": 420.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom joblib import Parallel, delayed\ndef search_string(s):\n    return s.find('target')\ndata = [\"random string\" * 100 for _ in range(1000)]\nresults = Parallel(n_jobs=4)(delayed(search_string)(d) for d in data)\n```",
-    "output": "{\"p\": 0.88, \"ram\": 256.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\ndef calculate_hashes(val):\n    import hashlib\n    return hashlib.sha256(str(val).encode()).hexdigest()\nif __name__ == '__main__':\n    with multiprocessing.Pool(processes=4) as pool:\n        results = pool.map(calculate_hashes, range(100000))\n```",
-    "output": "{\"p\": 0.98, \"ram\": 224.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\nimport random\ndef simulate_walk(n):\n    pos = 0\n    for _ in range(n):\n        pos += 1 if random.random() > 0.5 else -1\n    return pos\nwith ProcessPoolExecutor() as exec:\n    res = list(exec.map(simulate_walk, [100000]*50))\n```",
-    "output": "{\"p\": 0.95, \"ram\": 128.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\nimport numpy as np\ndef sort_array(size):\n    arr = np.random.rand(size)\n    arr.sort()\n    return arr[0]\nif __name__ == '__main__':\n    with multiprocessing.Pool(4) as p:\n        res = p.map(sort_array, [1000000]*20)\n```",
-    "output": "{\"p\": 0.94, \"ram\": 768.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom joblib import Parallel, delayed\ndef check_pal(s):\n    return s == s[::-1]\nstrings = [\"abcba\" * 1000 for _ in range(500)]\nres = Parallel(n_jobs=4)(delayed(check_pal)(s) for s in strings)\n```",
-    "output": "{\"p\": 0.90, \"ram\": 320.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\ndef compute_log(n):\n    import math\n    return sum(math.log(i+1) for i in range(n))\nif __name__ == '__main__':\n    with multiprocessing.Pool(4) as pool:\n        res = pool.map(compute_log, [1000000]*10)\n```",
-    "output": "{\"p\": 0.97, \"ram\": 192.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\nimport numpy as np\ndef dot_product(n):\n    a = np.random.rand(1000)\n    b = np.random.rand(1000)\n    return np.dot(a, b)\nwith ProcessPoolExecutor(max_workers=4) as exec:\n    res = list(exec.map(dot_product, range(100)))\n```",
-    "output": "{\"p\": 0.93, \"ram\": 256.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\ndef count_chars(s):\n    return {c: s.count(c) for c in set(s)}\nif __name__ == '__main__':\n    data = [\"a\" * 50000 + \"b\" * 50000 for _ in range(50)]\n    with multiprocessing.Pool(4) as p:\n        out = p.map(count_chars, data)\n```",
-    "output": "{\"p\": 0.88, \"ram\": 448.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom joblib import Parallel, delayed\nimport numpy as np\ndef mat_mul(n):\n    A = np.random.rand(200, 200)\n    return np.matmul(A, A)\nres = Parallel(n_jobs=4)(delayed(mat_mul)(i) for i in range(20))\n```",
-    "output": "{\"p\": 0.95, \"ram\": 896.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\ndef generate_primes(n):\n    primes = []\n    for i in range(2, n):\n        if all(i % d != 0 for d in range(2, int(i**0.5)+1)):\n            primes.append(i)\n    return len(primes)\nif __name__ == '__main__':\n    with multiprocessing.Pool(4) as pool:\n        res = pool.map(generate_primes, [5000]*20)\n```",
-    "output": "{\"p\": 0.99, \"ram\": 160.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\nimport math\ndef solve_quadratic(a, b, c):\n    d = (b**2 - 4*a*c)**0.5\n    return (-b + d) / (2*a), (-b - d) / (2*a)\nwith ProcessPoolExecutor() as exec:\n    tasks = [(1, 5, i) for i in range(1, 1000)]\n    res = list(exec.map(lambda p: solve_quadratic(*p), tasks))\n```",
-    "output": "{\"p\": 0.96, \"ram\": 128.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\ndef encode_data(val):\n    return bin(val)[2:].zfill(64)\nif __name__ == '__main__':\n    with multiprocessing.Pool(4) as p:\n        res = p.map(encode_data, range(100000))\n```",
-    "output": "{\"p\": 0.95, \"ram\": 256.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom joblib import Parallel, delayed\nimport numpy as np\ndef sum_array(n):\n    arr = np.ones(10**6)\n    return np.sum(arr)\nres = Parallel(n_jobs=4)(delayed(sum_array)(i) for i in range(20))\n```",
-    "output": "{\"p\": 0.92, \"ram\": 512.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\nimport time\ndef heavy_sleep(n):\n    time.sleep(0.1)\n    return n * 2\nif __name__ == '__main__':\n    with multiprocessing.Pool(8) as p:\n        res = p.map(heavy_sleep, range(50))\n```",
+    "input": "WORKLOAD CODE:\n```python\nfrom joblib import Parallel, delayed\n\ndef collatz(n):\n    count = 0\n    while n > 1:\n        n = n // 2 if n % 2 == 0 else 3*n + 1\n        count += 1\n    return count\n\nif __name__ == '__main__':\n    Parallel(n_jobs=4)(delayed(collatz)(i) for i in range(10000, 10500))\n```",
     "output": "{\"p\": 0.99, \"ram\": 128.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\nimport math\ndef calc_poly(x):\n    return 3*x**3 + 2*x**2 + x + 5\nwith ProcessPoolExecutor(max_workers=4) as exec:\n    res = list(exec.map(calc_poly, range(100000)))\n```",
-    "output": "{\"p\": 0.98, \"ram\": 192.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\nimport math\n\ndef task(x):\n    return math.sqrt(x) * math.log(x)\n\nif __name__ == '__main__':\n    p = multiprocessing.Pool(4)\n    p.map(task, range(1000000))\n```",
+    "output": "{\"p\": 0.99, \"ram\": 140.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport concurrent.futures\nimport time\n\ndef fetch_url(i):\n    time.sleep(0.1)\n    return f'data_{i}'\n\nwith concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:\n    results = list(executor.map(fetch_url, range(50)))\n```",
-    "output": "{\"p\": 0.85, \"ram\": 72.0}"
+    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\nimport numpy as np\n\ndef process_matrices(seed):\n    np.random.seed(seed)\n    m1 = np.random.rand(300, 300)\n    m2 = np.random.rand(300, 300)\n    return np.matmul(m1, m2).sum()\n\nif __name__ == '__main__':\n    with ProcessPoolExecutor(4) as ex:\n        ex.map(process_matrices, range(10))\n```",
+    "output": "{\"p\": 0.98, \"ram\": 900.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def mock_io():\n    await asyncio.sleep(0.05)\n    return b'X' * 1024\n\nasync def main():\n    tasks = [mock_io() for _ in range(100)]\n    data = await asyncio.gather(*tasks)\n\nasyncio.run(main())\n```",
-    "output": "{\"p\": 0.9, \"ram\": 96.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\n\ndef heavy_list_op(size):\n    data = [x**2 for x in range(size)]\n    return sum(data)\n\nif __name__ == '__main__':\n    with multiprocessing.Pool(4) as pool:\n        pool.map(heavy_list_op, [100000]*20)\n```",
+    "output": "{\"p\": 0.95, \"ram\": 380.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ThreadPoolExecutor\n\ndef read_file_chunk(n):\n    return [i for i in range(1000)]\n\nwith ThreadPoolExecutor(max_workers=4) as executor:\n    files = list(executor.map(read_file_chunk, range(20)))\n```",
-    "output": "{\"p\": 0.75, \"ram\": 88.0}"
+    "input": "WORKLOAD CODE:\n```python\nfrom joblib import Parallel, delayed\nimport numpy as np\n\ndef find_eigen(seed):\n    np.random.seed(seed)\n    return np.linalg.eigvals(np.random.rand(100, 100))\n\nif __name__ == '__main__':\n    Parallel(n_jobs=4)(delayed(find_eigen)(i) for i in range(50))\n```",
+    "output": "{\"p\": 0.96, \"ram\": 650.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport threading\n\ndef worker():\n    res = sum(i*i for i in range(10000))\n    return res\n\nthreads = [threading.Thread(target=worker) for _ in range(8)]\nfor t in threads: t.start()\nfor t in threads: t.join()\n```",
-    "output": "{\"p\": 0.65, \"ram\": 64.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing\n\ndef power_set_calc(n):\n    return pow(2, n)\n\nif __name__ == '__main__':\n    pool = multiprocessing.Pool(4)\n    pool.map(power_set_calc, range(100000))\n```",
+    "output": "{\"p\": 0.99, \"ram\": 128.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def ping_service(i):\n    await asyncio.sleep(0.1)\n    return True\n\nasync def run():\n    await asyncio.gather(*(ping_service(i) for i in range(200)))\n\nasyncio.run(run())\n```",
-    "output": "{\"p\": 0.88, \"ram\": 112.0}"
+    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ProcessPoolExecutor\nimport numpy as np\n\ndef array_copy_op(size):\n    arr = np.random.rand(size, size)\n    arr2 = arr.copy()\n    return arr2.mean()\n\nif __name__ == '__main__':\n    with ProcessPoolExecutor(4) as ex:\n        ex.map(array_copy_op, [400]*20)\n```",
+    "output": "{\"p\": 0.94, \"ram\": 1024.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ThreadPoolExecutor\n\ndef process_stream(x):\n    time.sleep(0.01)\n    return x + 1\n\nwith ThreadPoolExecutor(max_workers=20) as executor:\n    list(executor.map(process_stream, range(1000)))\n```",
-    "output": "{\"p\": 0.82, \"ram\": 128.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport threading\nimport queue\n\nq = queue.Queue()\ndef task():\n    item = q.get()\n    time.sleep(0.1)\n\nthreads = [threading.Thread(target=task) for _ in range(15)]\nfor t in threads: t.start()\n```",
-    "output": "{\"p\": 0.7, \"ram\": 70.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def download(i):\n    await asyncio.sleep(0.2)\n    return bytearray(10000)\n\nasync def main():\n    await asyncio.gather(*[download(i) for i in range(50)])\n\nasyncio.run(main())\n```",
-    "output": "{\"p\": 0.85, \"ram\": 256.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ThreadPoolExecutor\n\ndef compute(n):\n    import time\n    time.sleep(0.05)\n    return n * n\n\nwith ThreadPoolExecutor(max_workers=5) as ex:\n    out = list(ex.map(compute, range(100)))\n```",
-    "output": "{\"p\": 0.72, \"ram\": 80.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport threading\nimport time\n\nresults = []\ndef worker():\n    time.sleep(0.1)\n    results.append(1)\n\nthreads = [threading.Thread(target=worker) for _ in range(30)]\nfor t in threads: t.start()\nfor t in threads: t.join()\n```",
-    "output": "{\"p\": 0.78, \"ram\": 90.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def fetch():\n    await asyncio.sleep(0.01)\n    return [1] * 1000\n\nasync def main():\n    res = await asyncio.gather(*[fetch() for _ in range(100)])\n\nasyncio.run(main())\n```",
-    "output": "{\"p\": 0.88, \"ram\": 150.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ThreadPoolExecutor\n\ndef task(x):\n    import time\n    time.sleep(0.02)\n    return x\n\nwith ThreadPoolExecutor(max_workers=12) as ex:\n    list(ex.map(task, range(200)))\n```",
-    "output": "{\"p\": 0.8, \"ram\": 110.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport threading\n\ndef heavy_io():\n    data = [x for x in range(1000)]\n    time.sleep(0.05)\n\nthreads = [threading.Thread(target=heavy_io) for _ in range(10)]\nfor t in threads: t.start()\n```",
-    "output": "{\"p\": 0.68, \"ram\": 85.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def job():\n    await asyncio.sleep(0.05)\n    return sum(range(100))\n\nasync def run():\n    await asyncio.gather(*[job() for _ in range(50)])\n\nasyncio.run(run())\n```",
-    "output": "{\"p\": 0.85, \"ram\": 75.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ThreadPoolExecutor\n\ndef slow_func(n):\n    import time\n    time.sleep(0.01)\n    return n\n\nwith ThreadPoolExecutor(max_workers=8) as executor:\n    executor.map(slow_func, range(100))\n```",
-    "output": "{\"p\": 0.75, \"ram\": 68.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def worker(i):\n    await asyncio.sleep(0.02)\n    return i ** 2\n\nasync def main():\n    [await f for f in asyncio.as_completed([worker(i) for i in range(100)])]\n\nasyncio.run(main())\n```",
-    "output": "{\"p\": 0.82, \"ram\": 95.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport threading\nimport time\n\ndef task():\n    time.sleep(0.05)\n\nthreads = [threading.Thread(target=task) for _ in range(25)]\nfor t in threads: t.start()\nfor t in threads: t.join()\n```",
-    "output": "{\"p\": 0.8, \"ram\": 72.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ThreadPoolExecutor\n\ndef io_bound(n):\n    return [i for i in range(5000)]\n\nwith ThreadPoolExecutor(max_workers=4) as ex:\n    res = list(ex.map(io_bound, range(10)))\n```",
-    "output": "{\"p\": 0.65, \"ram\": 180.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def fetch_api():\n    await asyncio.sleep(0.05)\n    return {'val': 1}\n\nasync def main():\n    await asyncio.gather(*[fetch_api() for _ in range(100)])\n\nasyncio.run(main())\n```",
-    "output": "{\"p\": 0.88, \"ram\": 110.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ThreadPoolExecutor\n\ndef run_task(i):\n    time.sleep(0.1)\n    return i\n\nwith ThreadPoolExecutor(max_workers=50) as ex:\n    list(ex.map(run_task, range(100)))\n```",
-    "output": "{\"p\": 0.86, \"ram\": 140.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport threading\n\ndef calc():\n    time.sleep(0.02)\n    return [1]*10000\n\nthreads = [threading.Thread(target=calc) for _ in range(5)]\nfor t in threads: t.start()\n```",
-    "output": "{\"p\": 0.6, \"ram\": 220.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def task(x):\n    await asyncio.sleep(0.01)\n    return x\n\nasync def main():\n    await asyncio.gather(*(task(i) for i in range(500)))\n\nasyncio.run(main())\n```",
-    "output": "{\"p\": 0.9, \"ram\": 120.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom concurrent.futures import ThreadPoolExecutor\n\ndef worker(n):\n    time.sleep(0.05)\n    return n * 0.5\n\nwith ThreadPoolExecutor(max_workers=10) as ex:\n    ex.map(worker, range(50))\n```",
-    "output": "{\"p\": 0.8, \"ram\": 66.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport threading\n\ndef task():\n    x = [i for i in range(10000)]\n    time.sleep(0.01)\n\nthreads = [threading.Thread(target=task) for _ in range(8)]\nfor t in threads: t.start()\n```",
-    "output": "{\"p\": 0.65, \"ram\": 240.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def poll():\n    await asyncio.sleep(0.01)\n    return True\n\nasync def run():\n    await asyncio.gather(*[poll() for _ in range(200)])\n\nasyncio.run(run())\n```",
-    "output": "{\"p\": 0.87, \"ram\": 90.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\nimport numpy as np\n\ndata = pd.DataFrame(np.random.randn(500000, 10))\n# Vectorized operations are highly parallelizable\nresult = (data * 1.5).rolling(window=10).mean()\nprint(result.iloc[0])\n```",
-    "output": "{\"p\": 0.75, \"ram\": 1200.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\nfrom scipy.linalg import svd\n\nmatrix = np.random.rand(1000, 1000)\n# SVD is compute intensive and highly parallelized in MKL/OpenBLAS\nu, s, vh = svd(matrix)\n```",
-    "output": "{\"p\": 0.8, \"ram\": 800.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf = pd.read_csv('data.csv', chunksize=10000)\n# Processing chunks with apply often limited by GIL if using standard functions\nprocessed = [chunk.apply(lambda x: x**2) for chunk in df]\n```",
-    "output": "{\"p\": 0.45, \"ram\": 2500.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\narr = np.random.rand(2000, 2000)\n# Matrix multiplication is highly parallel\nres = np.dot(arr, arr.T)\n```",
-    "output": "{\"p\": 0.78, \"ram\": 3200.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf = pd.DataFrame({'a': range(1000000), 'b': range(1000000)})\n# Groupby aggregation is moderately parallelizable\nres = df.groupby('a').sum()\n```",
-    "output": "{\"p\": 0.55, \"ram\": 450.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\nfrom scipy.stats import norm\n\ndata = np.random.normal(0, 1, 10000000)\n# Element-wise operations are highly parallel\ncdf = norm.cdf(data)\n```",
-    "output": "{\"p\": 0.7, \"ram\": 800.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\n# Multi-step filtering in pandas is mostly serial due to index alignment\ndf = pd.DataFrame(np.random.randint(0, 100, size=(1000000, 5)))\nres = df[df[0] > 50][df[1] < 20].sort_values(by=2)\n```",
-    "output": "{\"p\": 0.4, \"ram\": 600.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\n# FFT operations are compute-heavy and parallelized internally\nsignal = np.random.rand(1000000)\nfreq = np.fft.fft(signal)\n```",
-    "output": "{\"p\": 0.72, \"ram\": 400.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf1 = pd.DataFrame(np.random.rand(100000, 10))\ndf2 = pd.DataFrame(np.random.rand(100000, 10))\n# Merging is memory intensive and partially parallel\nres = pd.merge(df1, df2, left_index=True, right_index=True)\n```",
-    "output": "{\"p\": 0.5, \"ram\": 1500.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\n# Large array assignment\nmat = np.zeros((5000, 5000))\nfor i in range(5000):\n    mat[i, :] = np.random.rand(5000)\n```",
-    "output": "{\"p\": 0.45, \"ram\": 2000.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame(np.random.rand(500000, 5))\n# Pivot tables are complex serial structures\nres = df.pivot_table(index=0, values=1, aggfunc=np.sum)\n```",
-    "output": "{\"p\": 0.42, \"ram\": 900.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\nfrom scipy.ndimage import gaussian_filter\n\nimg = np.random.rand(2000, 2000)\n# Image filtering is highly parallelizable\nblurred = gaussian_filter(img, sigma=2)\n```",
-    "output": "{\"p\": 0.75, \"ram\": 350.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf = pd.DataFrame(np.random.randn(2000000, 2))\n# Rolling correlation is highly CPU bound but parallelizable\nres = df.rolling(window=100).corr()\n```",
-    "output": "{\"p\": 0.65, \"ram\": 2800.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\n# Large scale element-wise power and sum\narr = np.random.rand(1000, 1000)\nres = np.sum(np.power(arr, 3))\n```",
-    "output": "{\"p\": 0.7, \"ram\": 500.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf = pd.DataFrame({'vals': np.random.rand(1000000)})\n# Applying a function across rows\nres = df['vals'].apply(lambda x: np.log(x) if x > 0 else 0)\n```",
-    "output": "{\"p\": 0.5, \"ram\": 300.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\n# Eigendecomposition is highly parallelizable\nmat = np.random.rand(800, 800)\nw, v = np.linalg.eig(mat)\n```",
-    "output": "{\"p\": 0.78, \"ram\": 1200.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf = pd.DataFrame(np.random.randint(0, 10, (1000000, 10)))\n# Boolean masking and counting\nres = df[df[0] == 5].count()\n```",
-    "output": "{\"p\": 0.6, \"ram\": 400.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\n# Large scale matrix inversion\nmat = np.random.rand(1200, 1200)\ninv = np.linalg.inv(mat)\n```",
-    "output": "{\"p\": 0.75, \"ram\": 1800.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndata = {'A': np.random.rand(1000000), 'B': np.random.rand(1000000)}\ndf = pd.DataFrame(data)\n# Complex transformation pipeline\ndf['C'] = df['A'] + df['B']\ndf['D'] = df['C'] * 2\n```",
-    "output": "{\"p\": 0.65, \"ram\": 350.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\n# Creating massive arrays and dot product\na = np.random.random((2000, 2000))\nb = np.random.random((2000, 2000))\nres = np.matmul(a, b)\n```",
-    "output": "{\"p\": 0.8, \"ram\": 3800.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf = pd.DataFrame(np.random.rand(200000, 10))\n# Sorting large dataframes is moderately parallel\ndf = df.sort_values(by=[0, 1, 2])\n```",
-    "output": "{\"p\": 0.55, \"ram\": 500.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\n# Fast fourier transform on a 3D volume\nvol = np.random.rand(256, 256, 256)\nres = np.fft.fftn(vol)\n```",
-    "output": "{\"p\": 0.75, \"ram\": 2000.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf = pd.DataFrame(np.random.rand(500000, 5))\n# String operations are generally slow and less parallel\ndf['str'] = df[0].astype(str)\ndf['len'] = df['str'].apply(len)\n```",
-    "output": "{\"p\": 0.45, \"ram\": 700.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\nfrom scipy.cluster.vq import kmeans\n\npts = np.random.rand(100000, 2)\n# KMeans is moderately parallelizable\ncentroids, distortion = kmeans(pts, 10)\n```",
-    "output": "{\"p\": 0.6, \"ram\": 400.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf = pd.DataFrame(np.random.rand(1000000, 4))\n# Filling NaNs and standard scalar operations\ndf.fillna(0, inplace=True)\nres = (df - df.mean()) / df.std()\n```",
-    "output": "{\"p\": 0.7, \"ram\": 450.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport torch\nimport torch.nn as nn\nmodel = nn.Sequential(nn.Linear(1024, 2048), nn.ReLU(), nn.Linear(2048, 1024))\ninput_data = torch.randn(5000, 1024)\noutput = model(input_data)\nprint(output.shape)\n```",
-    "output": "{\"p\": 0.85, \"ram\": 1250.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom sklearn.ensemble import RandomForestRegressor\nimport numpy as np\nX = np.random.rand(100000, 50)\ny = np.random.rand(100000)\nrf = RandomForestRegressor(n_estimators=200, n_jobs=-1)\nrf.fit(X, y)\n```",
-    "output": "{\"p\": 0.95, \"ram\": 3200.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport torch\nfrom torchvision import models\nmodel = models.resnet50(pretrained=False)\ninput_batch = torch.randn(64, 3, 224, 224)\nmodel.eval()\nwith torch.no_grad():\n    features = model(input_batch)\n```",
-    "output": "{\"p\": 0.92, \"ram\": 2100.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\nfrom sklearn.cluster import KMeans\ndata = np.random.rand(500000, 10)\nkmeans = KMeans(n_clusters=10, n_init=10, max_iter=300)\nkmeans.fit(data)\n```",
-    "output": "{\"p\": 0.88, \"ram\": 1800.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport torch\nimport torch.nn as nn\n# Simulating large batch transformer training\nweights = torch.randn(8000, 8000, requires_grad=True)\ntensor_a = torch.randn(10000, 8000)\ntensor_b = torch.randn(8000, 8000)\nloss = torch.matmul(tensor_a, tensor_b).sum()\nloss.backward()\n```",
-    "output": "{\"p\": 0.94, \"ram\": 5500.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom sklearn.svm import SVC\nimport numpy as np\nX = np.random.rand(20000, 100)\ny = np.random.randint(0, 2, 20000)\nclf = SVC(kernel='rbf', cache_size=2000)\nclf.fit(X, y)\n```",
-    "output": "{\"p\": 0.75, \"ram\": 4200.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport torch\ndata = torch.randn(10000, 2048, 2048)\n# Performing element-wise operations across high-dimensional tensor\nresult = torch.sin(data) + torch.cos(data)\nprint(result.mean())\n```",
-    "output": "{\"p\": 0.95, \"ram\": 7800.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport xgboost as xgb\nimport numpy as np\nX = np.random.rand(100000, 100)\ny = np.random.rand(100000)\ndtrain = xgb.DMatrix(X, label=y)\nparams = {'nthread': 16, 'max_depth': 10}\nmodel = xgb.train(params, dtrain, num_boost_round=100)\n```",
-    "output": "{\"p\": 0.90, \"ram\": 3500.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Large scale matrix multiplication to simulate neural network layers\nA = torch.randn(16384, 16384)\nB = torch.randn(16384, 16384)\nC = torch.matmul(A, B)\n```",
-    "output": "{\"p\": 0.95, \"ram\": 8192.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom sklearn.ensemble import GradientBoostingClassifier\nimport numpy as np\nX = np.random.rand(50000, 200)\ny = np.random.randint(0, 2, 50000)\nmodel = GradientBoostingClassifier(n_estimators=100)\nmodel.fit(X, y)\n```",
-    "output": "{\"p\": 0.82, \"ram\": 2500.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Convolutional layer inference on high res images\nconv = torch.nn.Conv2d(3, 64, kernel_size=3)\ninputs = torch.randn(32, 3, 1024, 1024)\noutput = conv(inputs)\n```",
-    "output": "{\"p\": 0.93, \"ram\": 3800.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\nfrom sklearn.decomposition import PCA\ndata = np.random.rand(100000, 500)\npca = PCA(n_components=50)\npca.fit(data)\n```",
-    "output": "{\"p\": 0.89, \"ram\": 2200.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Multi-head attention simulation\nseq_len = 1024\nembed_dim = 1024\nQ = torch.randn(16, 8, seq_len, embed_dim // 8)\nK = torch.randn(16, 8, seq_len, embed_dim // 8)\nattn = torch.matmul(Q, K.transpose(-2, -1))\n```",
-    "output": "{\"p\": 0.91, \"ram\": 1800.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom sklearn.linear_model import LogisticRegression\nimport numpy as np\nX = np.random.rand(200000, 100)\ny = np.random.randint(0, 2, 200000)\nclf = LogisticRegression(n_jobs=-1, solver='saga')\nclf.fit(X, y)\n```",
-    "output": "{\"p\": 0.85, \"ram\": 1500.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport torch\nmodel = torch.nn.LSTM(1024, 512, 4)\ndata = torch.randn(128, 500, 1024)\nout, _ = model(data)\n```",
-    "output": "{\"p\": 0.78, \"ram\": 3100.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\nfrom sklearn.neighbors import NearestNeighbors\nX = np.random.rand(50000, 128)\nnn = NearestNeighbors(n_neighbors=5, algorithm='ball_tree')\nnn.fit(X)\nneighbors = nn.kneighbors(X[:1000])\n```",
-    "output": "{\"p\": 0.72, \"ram\": 2900.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Batch matrix inversion for high-dimensional data\nA = torch.randn(500, 1024, 1024)\ninv = torch.linalg.inv(A)\n```",
-    "output": "{\"p\": 0.94, \"ram\": 4500.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom sklearn.ensemble import ExtraTreesClassifier\nimport numpy as np\nX = np.random.rand(200000, 50)\ny = np.random.randint(0, 2, 200000)\net = ExtraTreesClassifier(n_estimators=100, n_jobs=-1)\net.fit(X, y)\n```",
-    "output": "{\"p\": 0.95, \"ram\": 5200.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Simulating deep MLP training step\nlayer = torch.nn.Linear(2048, 2048)\ninputs = torch.randn(1024, 2048)\nfor i in range(100):\n    out = layer(inputs).relu()\n    loss = out.sum()\n    loss.backward()\n```",
-    "output": "{\"p\": 0.88, \"ram\": 1400.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\nfrom sklearn.manifold import TSNE\ndata = np.random.rand(5000, 100)\ntsne = TSNE(n_components=2, n_jobs=-1)\nembedding = tsne.fit_transform(data)\n```",
-    "output": "{\"p\": 0.80, \"ram\": 3800.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Global Pooling across a massive feature map\nfeatures = torch.randn(16, 512, 128, 128)\npooled = torch.mean(features, dim=(2, 3))\n```",
-    "output": "{\"p\": 0.92, \"ram\": 2800.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom sklearn.discriminant_analysis import LinearDiscriminantAnalysis\nimport numpy as np\nX = np.random.rand(50000, 256)\ny = np.random.randint(0, 5, 50000)\nlda = LinearDiscriminantAnalysis()\nlda.fit(X, y)\n```",
-    "output": "{\"p\": 0.79, \"ram\": 1900.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport torch\n# FFT transformation of large tensors\nsignal = torch.randn(1024, 1024)\nfft_res = torch.fft.fft2(signal)\n```",
-    "output": "{\"p\": 0.94, \"ram\": 1200.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom sklearn.neural_network import MLPClassifier\nimport numpy as np\nX = np.random.rand(10000, 500)\ny = np.random.randint(0, 2, 10000)\nclf = MLPClassifier(hidden_layer_sizes=(1000, 1000), max_iter=20)\nclf.fit(X, y)\n```",
-    "output": "{\"p\": 0.84, \"ram\": 2600.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Large-scale broadcasting operations\nA = torch.randn(10000, 1)\nB = torch.randn(1, 10000)\nresult = A + B  # Broadcasted outer sum\n```",
-    "output": "{\"p\": 0.95, \"ram\": 1100.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\nimport uvicorn\napp = FastAPI()\n@app.get(\"/\")\ndef read_root():\n    return {\"data\": [i*i for i in range(1000)]}\nif __name__ == \"__main__\":\n    # Using 4 workers to handle parallel requests\n    uvicorn.run(app, host=\"0.0.0.0\", port=8000, workers=4)\n```",
-    "output": "{\"p\": 0.75, \"ram\": 145.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\nimport numpy as np\napp = Flask(__name__)\n@app.route('/compute')\ndef compute():\n    arr = np.random.rand(1000, 1000)\n    return str(np.mean(arr))\nif __name__ == '__main__':\n    # Gunicorn style 4 worker setup\n    app.run(threaded=True, processes=4)\n```",
-    "output": "{\"p\": 0.82, \"ram\": 280.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom django.http import HttpResponse\n# Mock Django view logic\ndef index(request):\n    data = [x**2 for x in range(5000)]\n    return HttpResponse(\"Processed\")\n# Configured for 6 workers behind gunicorn\n# WSGI Application simulated\n```",
-    "output": "{\"p\": 0.65, \"ram\": 210.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport fastapi\nimport multiprocessing\napp = fastapi.FastAPI()\n@app.get(\"/heavy\")\ndef heavy():\n    # Heavy CPU task\n    res = sum(i*i for i in range(10**6))\n    return {\"res\": res}\nif __name__ == \"__main__\":\n    # 8 worker process pool\n    pass\n```",
-    "output": "{\"p\": 0.85, \"ram\": 180.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\napp = Flask(__name__)\n@app.route(\"/io\")\ndef io_task():\n    # Simulated I/O delay\n    import time\n    time.sleep(0.1)\n    return \"Done\"\n# 4 workers configured for concurrent connections\n```",
-    "output": "{\"p\": 0.78, \"ram\": 135.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport uvicorn\nfrom fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/sort\")\ndef sort_list():\n    data = list(range(100000))\n    data.sort(reverse=True)\n    return {\"status\": \"ok\"}\n# Deployed with 4 worker nodes\n```",
-    "output": "{\"p\": 0.72, \"ram\": 160.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom django.views import View\nclass DataView(View):\n    def get(self, request):\n        # Large JSON response generation\n        large_dict = {i: \"val\" for i in range(50000)}\n        return str(large_dict)\n# Multi-process backend deployment\n```",
-    "output": "{\"p\": 0.55, \"ram\": 450.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport flask\napp = flask.Flask(__name__)\n@app.route(\"/math\")\ndef math_heavy():\n    # Matrix calculation\n    m = [[x for x in range(100)] for y in range(100)]\n    return \"Complete\"\n# Running under Gunicorn 4 workers\n```",
-    "output": "{\"p\": 0.68, \"ram\": 220.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/\")\ndef index():\n    # String concatenation loop\n    s = \"\"\n    for i in range(10000):\n        s += \"a\"\n    return {\"len\": len(s)}\n# 4 workers enabled\n```",
-    "output": "{\"p\": 0.70, \"ram\": 150.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport flask\napp = flask.Flask(__name__)\n@app.route(\"/load\")\ndef load():\n    # Dictionary operations\n    d = {i: i*2 for i in range(20000)}\n    return \"Success\"\n# Multi-process configuration (8 workers)\n```",
-    "output": "{\"p\": 0.74, \"ram\": 290.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/proc\")\ndef proc():\n    # List comprehension\n    l = [x**3 for x in range(10000)]\n    return {\"sum\": sum(l)}\n# 6 workers\n```",
-    "output": "{\"p\": 0.80, \"ram\": 175.0}"
-  },
-  {
-    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\napp = Flask(__name__)\n@app.route(\"/simple\")\ndef simple():\n    # Minimal endpoint\n    return {\"status\": 200}\n# 12 workers\n```",
+    "input": "WORKLOAD CODE:\n```python\nimport concurrent.futures\nimport requests\n\ndef fetch_url(url):\n    return requests.get(url, timeout=5).status_code\n\nurls = ['http://api.example.com/data/' + str(i) for i in range(50)]\nwith concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:\n    results = list(executor.map(fetch_url, urls))\n```",
     "output": "{\"p\": 0.85, \"ram\": 128.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport django\n# Simulating view logic in Django\ndef get_user_data(request):\n    data = [\"user\" + str(i) for i in range(10000)]\n    return \"Count: \" + str(len(data))\n# Deployed with 8 gunicorn workers\n```",
-    "output": "{\"p\": 0.62, \"ram\": 310.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport asyncio\nimport aiohttp\n\nasync def download(url):\n    async with aiohttp.ClientSession() as session:\n        async with session.get(url) as resp:\n            return await resp.read()\n\nasync def main():\n    tasks = [download(f'http://cdn.example.com/asset_{i}.jpg') for i in range(30)]\n    await asyncio.gather(*tasks)\n\nasyncio.run(main())\n```",
+    "output": "{\"p\": 0.9, \"ram\": 180.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/compute\")\ndef compute():\n    # Set operations\n    s = set(range(50000))\n    return len(s)\n# 4 workers\n```",
-    "output": "{\"p\": 0.77, \"ram\": 205.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport threading\nfrom queue import Queue\n\ndef worker(q):\n    while not q.empty():\n        item = q.get()\n        _ = [x**2 for x in range(1000)]\n        q.task_done()\n\nq = Queue()\nfor i in range(1000): q.put(i)\nthreads = [threading.Thread(target=worker, args=(q,)) for _ in range(8)]\nfor t in threads: t.start()\nfor t in threads: t.join()\n```",
+    "output": "{\"p\": 0.75, \"ram\": 64.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\napp = Flask(__name__)\n@app.route(\"/calc\")\ndef calc():\n    # Array mapping\n    res = list(map(lambda x: x*2, range(10000)))\n    return str(res[0])\n# 4 workers\n```",
-    "output": "{\"p\": 0.81, \"ram\": 195.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport concurrent.futures\nimport time\n\ndef io_task(n):\n    time.sleep(0.1)\n    return n * n\n\nwith concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:\n    results = list(ex.map(io_task, range(20)))\n```",
+    "output": "{\"p\": 0.8, \"ram\": 75.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/\")\ndef read():\n    # Zip operation\n    a = range(5000)\n    b = range(5000)\n    z = list(zip(a, b))\n    return {\"len\": len(z)}\n# 8 workers\n```",
-    "output": "{\"p\": 0.79, \"ram\": 185.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def process_batch(n):\n    await asyncio.sleep(0.05)\n    return f\"Processed {n}\"\n\nasync def main():\n    results = await asyncio.gather(*(process_batch(i) for i in range(100)))\n\nasyncio.run(main())\n```",
+    "output": "{\"p\": 0.95, \"ram\": 96.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\napp = Flask(__name__)\n@app.route(\"/data\")\ndef data():\n    # Large list generation\n    l = [0] * 100000\n    return \"OK\"\n# 4 workers\n```",
-    "output": "{\"p\": 0.50, \"ram\": 480.0}"
+    "input": "WORKLOAD CODE:\n```python\nfrom threading import Thread\n\ndef file_read_task(filename):\n    with open(filename, 'w') as f:\n        f.write('data' * 1024)\n\nthreads = [Thread(target=file_read_task, args=(f'temp_{i}.txt',)) for i in range(20)]\nfor t in threads: t.start()\nfor t in threads: t.join()\n```",
+    "output": "{\"p\": 0.65, \"ram\": 150.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom django.http import HttpResponse\n# Complex logic\ndef process(request):\n    data = [x for x in range(20000)]\n    res = [x**0.5 for x in data]\n    return HttpResponse(\"Done\")\n# 4 workers\n```",
-    "output": "{\"p\": 0.60, \"ram\": 350.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport concurrent.futures\nimport random\n\ndef simulate_io(n):\n    data = [random.random() for _ in range(10000)]\n    return sum(data)\n\nwith concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:\n    executor.map(simulate_io, range(40))\n```",
+    "output": "{\"p\": 0.7, \"ram\": 200.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/\")\ndef root():\n    # Nested loop simulation\n    res = 0\n    for i in range(100):\n        for j in range(100):\n            res += i*j\n    return {\"res\": res}\n# 4 workers\n```",
-    "output": "{\"p\": 0.83, \"ram\": 140.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def network_ping(host):\n    # Simulate network latency\n    await asyncio.sleep(0.2)\n    return True\n\nasync def run_swarm():\n    return await asyncio.gather(*(network_ping(i) for i in range(50)))\n\nasyncio.run(run_swarm())\n```",
+    "output": "{\"p\": 0.92, \"ram\": 80.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\napp = Flask(__name__)\n@app.route(\"/\")\ndef run():\n    # String formatting\n    data = \"-\".join([str(i) for i in range(5000)])\n    return data[:10]\n# 4 workers\n```",
-    "output": "{\"p\": 0.66, \"ram\": 225.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport threading\nimport time\n\nshared_buffer = []\nlock = threading.Lock()\n\ndef producer():\n    for i in range(100):\n        with lock:\n            shared_buffer.append(i)\n        time.sleep(0.01)\n\nthreads = [threading.Thread(target=producer) for _ in range(3)]\nfor t in threads: t.start()\nfor t in threads: t.join()\n```",
+    "output": "{\"p\": 0.6, \"ram\": 70.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/\")\ndef root():\n    # Filtering data\n    data = [x for x in range(20000) if x % 2 == 0]\n    return {\"count\": len(data)}\n# 6 workers\n```",
-    "output": "{\"p\": 0.73, \"ram\": 190.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport concurrent.futures\n\ndef heavy_io(n):\n    with open('log.txt', 'a') as f:\n        f.write(f'Operation {n}\\n')\n    return n\n\nwith concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:\n    ex.map(heavy_io, range(100))\n```",
+    "output": "{\"p\": 0.62, \"ram\": 110.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\napp = Flask(__name__)\n@app.route(\"/\")\ndef task():\n    # List multiplication\n    l = [1, 2, 3] * 5000\n    return str(sum(l))\n# 4 workers\n```",
-    "output": "{\"p\": 0.70, \"ram\": 165.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def task(delay):\n    await asyncio.sleep(delay)\n\nasync def main():\n    await asyncio.gather(*(task(0.1) for _ in range(200)))\n\nasyncio.run(main())\n```",
+    "output": "{\"p\": 0.88, \"ram\": 140.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/\")\ndef root():\n    # Dict keys extraction\n    d = {i: i for i in range(30000)}\n    keys = list(d.keys())\n    return {\"first\": keys[0]}\n# 4 workers\n```",
-    "output": "{\"p\": 0.64, \"ram\": 380.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport threading\n\ndef compute():\n    data = [x for x in range(100000)]\n    return sum(data)\n\nthreads = [threading.Thread(target=compute) for _ in range(4)]\nfor t in threads: t.start()\nfor t in threads: t.join()\n```",
+    "output": "{\"p\": 0.68, \"ram\": 160.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\napp = Flask(__name__)\n@app.route(\"/test\")\ndef test():\n    # Simple math loop\n    total = 0\n    for i in range(50000):\n        total += i\n    return str(total)\n# 8 workers\n```",
-    "output": "{\"p\": 0.76, \"ram\": 155.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport concurrent.futures\n\ndef fetch_data(idx):\n    return f\"Payload_{idx}\"\n\nwith concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:\n    futures = [ex.submit(fetch_data, i) for i in range(1000)]\n    results = [f.result() for f in futures]\n```",
+    "output": "{\"p\": 0.78, \"ram\": 220.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/\")\ndef get():\n    # List insertion\n    l = []\n    for i in range(1000):\n        l.insert(0, i)\n    return {\"done\": True}\n# 4 workers\n```",
-    "output": "{\"p\": 0.58, \"ram\": 145.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def fetch():\n    await asyncio.sleep(0.05)\n    return \"OK\"\n\nasync def main():\n    results = await asyncio.gather(*(fetch() for _ in range(500)))\n\nasyncio.run(main())\n```",
+    "output": "{\"p\": 0.89, \"ram\": 190.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport re, json\nfrom multiprocessing import Pool\ndef process(data):\n    return len(re.findall(r'\\w+', data))\nwith open('data.json', 'r') as f:\n    payload = json.load(f)\nwith Pool(4) as p:\n    results = p.map(process, payload['segments'])\n```",
-    "output": "{\"p\": 0.65, \"ram\": 256.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport threading\n\ndef io_bound_operation():\n    import time\n    time.sleep(0.02)\n\ndef worker():\n    for _ in range(50):\n        io_bound_operation()\n\nthreads = [threading.Thread(target=worker) for _ in range(10)]\nfor t in threads: t.start()\nfor t in threads: t.join()\n```",
+    "output": "{\"p\": 0.82, \"ram\": 85.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport json, math\ndef transform(x):\n    return math.factorial(x % 100)\nconfigs = json.loads('[{\"val\": i} for i in range(1000)]')\nres = [transform(c['val']) for c in configs]\n```",
-    "output": "{\"p\": 0.4, \"ram\": 64.0}"
+    "input": "WORKLOAD CODE:\n```python\nimport concurrent.futures\n\ndef simple_task(n):\n    return n * 2\n\nwith concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:\n    future_to_n = {executor.submit(simple_task, i): i for i in range(20)}\n    for future in concurrent.futures.as_completed(future_to_n):\n        _ = future.result()\n```",
+    "output": "{\"p\": 0.72, \"ram\": 75.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport re, concurrent.futures\ndef extract(text):\n    return re.sub(r'[^a-zA-Z]', '', text)\nlines = [''.join([chr(65+i%26) for i in range(1000)]) for _ in range(500)]\nwith concurrent.futures.ThreadPoolExecutor() as ex:\n    out = list(ex.map(extract, lines))\n```",
+    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def read_file(i):\n    await asyncio.sleep(0.01)\n    return i\n\nasync def run():\n    await asyncio.gather(*(read_file(i) for i in range(100)))\n\nasyncio.run(run())\n```",
+    "output": "{\"p\": 0.86, \"ram\": 105.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport threading\n\ndef printer(msg):\n    print(msg)\n\nthreads = [threading.Thread(target=printer, args=(f'Thread {i}',)) for i in range(20)]\nfor t in threads: t.start()\nfor t in threads: t.join()\n```",
+    "output": "{\"p\": 0.67, \"ram\": 64.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport concurrent.futures\nimport math\n\ndef calc(n):\n    return math.factorial(n % 100)\n\nwith concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:\n    list(ex.map(calc, range(100)))\n```",
+    "output": "{\"p\": 0.74, \"ram\": 130.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def dummy():\n    await asyncio.sleep(0.01)\n\nasync def main():\n    for _ in range(50):\n        await asyncio.create_task(dummy())\n\nasyncio.run(main())\n```",
+    "output": "{\"p\": 0.81, \"ram\": 90.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport threading\n\ndef do_nothing():\n    pass\n\nthreads = [threading.Thread(target=do_nothing) for _ in range(100)]\nfor t in threads: t.start()\nfor t in threads: t.join()\n```",
+    "output": "{\"p\": 0.77, \"ram\": 80.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport concurrent.futures\n\ndef write_data(i):\n    with open(f'data_{i}.txt', 'w') as f:\n        f.write('x' * 1000)\n\nwith concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:\n    ex.map(write_data, range(50))\n```",
+    "output": "{\"p\": 0.79, \"ram\": 145.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport asyncio\n\nasync def nested():\n    await asyncio.sleep(0.1)\n\nasync def main():\n    await asyncio.gather(*(nested() for _ in range(10)))\n\nasyncio.run(main())\n```",
+    "output": "{\"p\": 0.84, \"ram\": 95.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport threading\n\nresults = [0] * 10\ndef worker(i):\n    results[i] = i * 2\n\nthreads = [threading.Thread(target=worker, args=(i,)) for i in range(10)]\nfor t in threads: t.start()\nfor t in threads: t.join()\n```",
+    "output": "{\"p\": 0.63, \"ram\": 68.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport concurrent.futures\n\ndef task(x):\n    return sum([i for i in range(x)])\n\nwith concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:\n    ex.map(task, range(100, 200))\n```",
+    "output": "{\"p\": 0.71, \"ram\": 120.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame(np.random.randn(500000, 10))\ndf_transformed = df.apply(lambda x: np.exp(x) + np.log(np.abs(x) + 1))\nprint(df_transformed.describe())\n```",
+    "output": "{\"p\": 0.75, \"ram\": 1200.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\nfrom scipy.stats import zscore\n\ndata = np.random.rand(10000, 1000)\nscaled = zscore(data, axis=0)\nresult = np.dot(scaled, scaled.T)\n```",
+    "output": "{\"p\": 0.85, \"ram\": 850.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\n# Simulating large dataset join\nleft = pd.DataFrame({'key': range(1000000), 'val1': range(1000000)})\nright = pd.DataFrame({'key': range(1000000), 'val2': range(1000000)})\nmerged = pd.merge(left, right, on='key')\nprint(merged.groupby('key').sum())\n```",
+    "output": "{\"p\": 0.65, \"ram\": 2100.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\nmatrix = np.random.rand(2000, 2000)\nfor i in range(10):\n    matrix = np.linalg.matrix_power(matrix, 2)\n    matrix /= matrix.max()\n```",
+    "output": "{\"p\": 0.8, \"ram\": 350.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf = pd.DataFrame(np.random.rand(2000000, 4), columns=['A', 'B', 'C', 'D'])\ndf['E'] = df.eval('A + B * C - D')\ndf.sort_values(by='E', inplace=True)\n```",
+    "output": "{\"p\": 0.55, \"ram\": 900.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\nfrom scipy.ndimage import gaussian_filter\n\nimg = np.random.rand(4000, 4000)\nblurred = gaussian_filter(img, sigma=2)\n```",
+    "output": "{\"p\": 0.82, \"ram\": 512.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndata = {f'col_{i}': np.random.rand(500000) for i in range(20)}\ndf = pd.DataFrame(data)\nresult = df.rolling(window=100).mean()\n```",
+    "output": "{\"p\": 0.7, \"ram\": 1400.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\na = np.random.rand(5000, 5000)\nb = np.random.rand(5000, 5000)\n# Heavy linear algebra operation\nc = np.linalg.solve(a, b)\n```",
+    "output": "{\"p\": 0.9, \"ram\": 3200.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf = pd.DataFrame({'id': range(1000000), 'val': np.random.randn(1000000)})\ndf['category'] = pd.cut(df['val'], bins=10, labels=False)\ngrouped = df.groupby('category')['val'].agg(['mean', 'std', 'max'])\n```",
+    "output": "{\"p\": 0.45, \"ram\": 450.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\narr = np.random.rand(10000, 10000)\narr_fft = np.fft.fft2(arr)\narr_fft_shifted = np.fft.fftshift(arr_fft)\n```",
+    "output": "{\"p\": 0.88, \"ram\": 1600.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf = pd.DataFrame(np.random.randint(0, 100, size=(1000000, 5)))\n# Filtering and complex aggregation\ndf_filtered = df[df[0] > 50]\ndf_agg = df_filtered.groupby(1).sum()\n```",
+    "output": "{\"p\": 0.5, \"ram\": 600.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\nfrom scipy.linalg import svd\n\nA = np.random.rand(1000, 1000)\nU, s, Vt = svd(A)\n```",
+    "output": "{\"p\": 0.85, \"ram\": 300.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\n# Multi-index operations\ndata = pd.DataFrame(np.random.rand(100000, 10))\ndf = data.set_index([pd.RangeIndex(100000), pd.RangeIndex(100000)])\ndf_unstacked = df.unstack()\n```",
+    "output": "{\"p\": 0.4, \"ram\": 2000.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\n# Monte Carlo simulation using vectorization\nn_simulations = 1000000\nprices = np.random.normal(loc=0.01, scale=0.1, size=n_simulations)\nfinal_vals = 100 * np.exp(np.cumsum(prices))\n```",
+    "output": "{\"p\": 0.78, \"ram\": 400.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\n# Reading and cleaning high-cardinality data\ndf = pd.DataFrame({'A': np.random.choice(['foo', 'bar', 'baz'], 2000000), 'B': np.random.rand(2000000)})\ndf['A'] = df['A'].astype('category')\nprint(df.groupby('A').mean())\n```",
+    "output": "{\"p\": 0.6, \"ram\": 550.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\na = np.random.rand(3000, 3000)\nb = np.random.rand(3000, 3000)\n# Matrix multiply\nc = np.matmul(a, b)\nd = np.matmul(c, a)\n```",
+    "output": "{\"p\": 0.95, \"ram\": 1800.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\n# Time series resampling\ndates = pd.date_range('2020-01-01', periods=1000000, freq='S')\ndf = pd.DataFrame({'val': np.random.randn(1000000)}, index=dates)\nresampled = df.resample('min').mean()\n```",
+    "output": "{\"p\": 0.52, \"ram\": 800.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\n# Heat equation simulation (iterative)\ngrid = np.zeros((1000, 1000))\nfor i in range(50):\n    grid[1:-1, 1:-1] = 0.25 * (grid[0:-2, 1:-1] + grid[2:, 1:-1] + grid[1:-1, 0:-2] + grid[1:-1, 2:])\n```",
+    "output": "{\"p\": 0.72, \"ram\": 256.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\n# Large pivot table operation\ndf = pd.DataFrame({'X': np.random.randint(0, 10, 500000), 'Y': np.random.randint(0, 10, 500000), 'Z': np.random.randn(500000)})\npivoted = df.pivot_table(index='X', columns='Y', values='Z', aggfunc='sum')\n```",
+    "output": "{\"p\": 0.58, \"ram\": 650.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\n# Complex signal processing\nsignal = np.random.rand(1000000)\nwindow = np.hanning(1000)\nfiltered = np.convolve(signal, window, mode='same')\n```",
+    "output": "{\"p\": 0.8, \"ram\": 400.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf = pd.DataFrame(np.random.rand(1000000, 10))\ndf_rank = df.rank(axis=1, pct=True)\ndf_sum = df_rank.sum(axis=0)\n```",
+    "output": "{\"p\": 0.65, \"ram\": 1500.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\n# High dimension dot product\nA = np.random.rand(8000, 8000)\nB = np.random.rand(8000, 8000)\n# Simulating heavy compute\nres = np.dot(A, B)\n```",
+    "output": "{\"p\": 0.99, \"ram\": 4096.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\n\ndf = pd.DataFrame({'a': range(2000000), 'b': np.random.rand(2000000)})\ndf['c'] = df['a'] * df['b']\nresult = df.describe()\n```",
+    "output": "{\"p\": 0.48, \"ram\": 750.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport numpy as np\n\n# Eigenvalue calculation\nmatrix = np.random.rand(2000, 2000)\neigenvalues = np.linalg.eigvals(matrix)\n```",
+    "output": "{\"p\": 0.75, \"ram\": 500.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame(np.random.randn(1000000, 5))\ndf.fillna(method='ffill', inplace=True)\ndf_ma = df.rolling(window=50).median()\n```",
+    "output": "{\"p\": 0.55, \"ram\": 950.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\nimport torch.nn as nn\nmodel = nn.Sequential(nn.Linear(2048, 4096), nn.ReLU(), nn.Linear(4096, 2048)).cuda()\nx = torch.randn(1024, 2048).cuda()\nfor _ in range(100):\n    y = model(x)\n```",
+    "output": "{\"p\": 0.98, \"ram\": 1250.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport tensorflow as tf\ninputs = tf.random.normal((512, 1024))\nlayer = tf.keras.layers.Dense(2048)\nfor i in range(50):\n    output = layer(inputs)\n```",
+    "output": "{\"p\": 0.97, \"ram\": 1450.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\nconv = torch.nn.Conv2d(64, 128, kernel_size=3, padding=1).cuda()\nimg = torch.randn(32, 64, 256, 256).cuda()\noutput = conv(img)\n```",
+    "output": "{\"p\": 0.99, \"ram\": 2100.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\nx = torch.randn(8192, 8192).cuda()\nfor _ in range(10):\n    z = torch.matmul(x, x)\n```",
+    "output": "{\"p\": 0.99, \"ram\": 3800.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom sklearn.ensemble import RandomForestClassifier\nimport numpy as np\nX = np.random.rand(10000, 100)\ny = np.random.randint(0, 2, 10000)\nclf = RandomForestClassifier(n_estimators=500, n_jobs=-1)\nclf.fit(X, y)\n```",
+    "output": "{\"p\": 0.96, \"ram\": 2800.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\nmodel = torch.nn.Transformer(d_model=1024, nhead=8).cuda()\nsrc = torch.rand(64, 32, 1024).cuda()\ntgt = torch.rand(64, 32, 1024).cuda()\nout = model(src, tgt)\n```",
+    "output": "{\"p\": 0.98, \"ram\": 5200.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport tensorflow as tf\nmodel = tf.keras.models.Sequential([tf.keras.layers.Flatten(), tf.keras.layers.Dense(4096, activation='relu'), tf.keras.layers.Dense(1000)])\nmodel.compile(optimizer='adam', loss='mse')\nx = tf.random.normal((128, 224, 224, 3))\nmodel.fit(x, tf.random.normal((128, 1000)), epochs=2)\n```",
+    "output": "{\"p\": 0.97, \"ram\": 6500.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Batch matrix multiplication on GPU\na = torch.randn(100, 1024, 1024).cuda()\nb = torch.randn(100, 1024, 1024).cuda()\nc = torch.bmm(a, b)\n```",
+    "output": "{\"p\": 0.99, \"ram\": 3200.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Large scale tensor reduction\nx = torch.randn(16384, 16384).cuda()\ns = torch.sum(x, dim=0)\n```",
+    "output": "{\"p\": 0.95, \"ram\": 1100.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch.nn as nn\nimport torch\nlayers = [nn.Linear(512, 512).cuda() for _ in range(20)]\nx = torch.randn(1024, 512).cuda()\nfor layer in layers:\n    x = layer(x)\n```",
+    "output": "{\"p\": 0.96, \"ram\": 1800.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport tensorflow as tf\n# Depthwise convolution\ninput_tensor = tf.random.normal((1, 256, 256, 128))\nconv = tf.keras.layers.DepthwiseConv2D(kernel_size=3)(input_tensor)\n```",
+    "output": "{\"p\": 0.98, \"ram\": 1200.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Simulated GPU workload\nx = torch.randn(2048, 2048).cuda()\nfor i in range(200):\n    x = torch.sigmoid(torch.matmul(x, x))\n```",
+    "output": "{\"p\": 0.99, \"ram\": 2500.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Activation function suite\nx = torch.randn(4096, 4096).cuda()\ny = torch.relu(x) + torch.tanh(x) + torch.nn.functional.gelu(x)\n```",
+    "output": "{\"p\": 0.97, \"ram\": 2200.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport tensorflow as tf\n# Large Embedding Layer\nembedding = tf.keras.layers.Embedding(input_dim=50000, output_dim=1024)\nindices = tf.random.uniform((1024,), minval=0, maxval=50000, dtype=tf.int32)\nout = embedding(indices)\n```",
+    "output": "{\"p\": 0.96, \"ram\": 3100.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\n# LSTM Cell loop\ncell = torch.nn.LSTMCell(1024, 1024).cuda()\nhx = torch.randn(1, 1024).cuda()\ncx = torch.randn(1, 1024).cuda()\nfor _ in range(500):\n    hx, cx = cell(torch.randn(1, 1024).cuda(), (hx, cx))\n```",
+    "output": "{\"p\": 0.95, \"ram\": 1900.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\n# 3D Tensor operations\ntensor = torch.randn(128, 128, 128).cuda()\nout = torch.fft.fftn(tensor)\n```",
+    "output": "{\"p\": 0.98, \"ram\": 1500.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\n# BatchNorm on 4D tensor\nbn = torch.nn.BatchNorm2d(512).cuda()\nx = torch.randn(32, 512, 64, 64).cuda()\nout = bn(x)\n```",
+    "output": "{\"p\": 0.99, \"ram\": 2800.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport tensorflow as tf\n# GlobalAveragePooling\ninput_data = tf.random.normal((64, 32, 32, 512))\nout = tf.keras.layers.GlobalAveragePooling2D()(input_data)\n```",
+    "output": "{\"p\": 0.98, \"ram\": 1800.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Matrix inversion (Cholesky)\na = torch.randn(2048, 2048).cuda()\nL = torch.linalg.cholesky(torch.matmul(a, a.t()))\n```",
+    "output": "{\"p\": 0.97, \"ram\": 2600.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Multi-head attention simulation\nq = torch.randn(8, 64, 512).cuda()\nk = torch.randn(8, 64, 512).cuda()\nv = torch.randn(8, 64, 512).cuda()\nattn = torch.matmul(q, k.transpose(-2, -1))\n```",
+    "output": "{\"p\": 0.99, \"ram\": 2200.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport tensorflow as tf\n# Dropout training phase\nx = tf.random.normal((1024, 2048))\nfor _ in range(10):\n    x = tf.nn.dropout(x, rate=0.5)\n```",
+    "output": "{\"p\": 0.95, \"ram\": 1200.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Upsampling operation\nx = torch.randn(16, 128, 32, 32).cuda()\nout = torch.nn.functional.interpolate(x, scale_factor=2, mode='bilinear')\n```",
+    "output": "{\"p\": 0.98, \"ram\": 2100.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Tensor concatenation\ntensors = [torch.randn(1024, 1024).cuda() for _ in range(10)]\nout = torch.cat(tensors, dim=0)\n```",
+    "output": "{\"p\": 0.96, \"ram\": 3500.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport torch\n# Softmax normalization\nx = torch.randn(1024, 8000).cuda()\nout = torch.nn.functional.softmax(x, dim=-1)\n```",
+    "output": "{\"p\": 0.99, \"ram\": 1400.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport tensorflow as tf\n# BatchNormalization during training\nlayer = tf.keras.layers.BatchNormalization()\nx = tf.random.normal((128, 512, 512, 64))\nfor _ in range(10):\n    out = layer(x, training=True)\n```",
+    "output": "{\"p\": 0.97, \"ram\": 8000.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\nimport os\n\napp = Flask(__name__)\n\n@app.route('/')\ndef index():\n    # Simulate moderate data processing per request\n    data = [i**2 for i in range(100000)]\n    return str(sum(data))\n\nif __name__ == '__main__':\n    # Multi-worker setup using gunicorn logic emulation\n    # Simulating 4 worker processes\n    workers = 4\n    app.run(threaded=True)\n```",
+    "output": "{\"p\": 0.72, \"ram\": 145.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\nimport numpy as np\n\napp = FastAPI()\n\n@app.get('/compute')\ndef compute():\n    matrix = np.random.rand(500, 500)\n    res = np.linalg.inv(matrix)\n    return {\"result\": res.shape}\n\n# Assuming Uvicorn worker setup with 2 workers\n```",
+    "output": "{\"p\": 0.82, \"ram\": 210.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom django.http import HttpResponse\nimport json\n\ndef heavy_view(request):\n    # Simulate JSON parsing and data transformation\n    payload = [{\"key\": i} for i in range(50000)]\n    serialized = json.dumps(payload)\n    return HttpResponse(serialized)\n\n# Multi-process Gunicorn configuration active\n```",
+    "output": "{\"p\": 0.65, \"ram\": 185.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\nimport hashlib\n\napp = Flask(__name__)\n\n@app.route('/hash')\ndef hash_data():\n    data = \"secret_data\" * 10000\n    return hashlib.sha256(data.encode()).hexdigest()\n\n# 8 worker processes assigned to this Flask app\n```",
+    "output": "{\"p\": 0.85, \"ram\": 130.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\nimport pandas as pd\n\napp = FastAPI()\n\n@app.get('/stats')\ndef get_stats():\n    df = pd.DataFrame({'a': range(20000), 'b': range(20000)})\n    return df.describe().to_dict()\n\n# Running under Uvicorn with 4 workers\n```",
+    "output": "{\"p\": 0.78, \"ram\": 320.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nimport threading\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route('/io')\ndef io_bound():\n    # Simulate heavy I/O waiting\n    import time\n    time.sleep(0.1)\n    return \"Done\"\n\n# 4 workers handling high request volume\n```",
+    "output": "{\"p\": 0.60, \"ram\": 128.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\nimport numpy as np\n\napp = FastAPI()\n\n@app.get('/calc')\ndef calc():\n    # Matrix addition\n    A = np.ones((1000, 1000))\n    B = np.ones((1000, 1000))\n    C = A + B\n    return str(C[0][0])\n\n# Multi-worker setup\n```",
+    "output": "{\"p\": 0.84, \"ram\": 250.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom django.core.handlers.wsgi import WSGIHandler\n\n# Emulating Django view processing overhead\ndef heavy_logic():\n    data = [x for x in range(1000000)]\n    return sum(data)\n\n# Wrapped in multi-worker Gunicorn\n```",
+    "output": "{\"p\": 0.68, \"ram\": 450.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\nimport json\n\napp = Flask(__name__)\n\n@app.route('/api')\ndef get_json():\n    data = {\"items\": [i for i in range(5000)]}\n    return json.dumps(data)\n\n# 4 worker processes\n```",
+    "output": "{\"p\": 0.75, \"ram\": 160.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\nimport random\n\napp = FastAPI()\n\n@app.get('/random')\ndef get_rand():\n    nums = [random.random() for _ in range(50000)]\n    return sum(nums)\n\n# 4 workers\n```",
+    "output": "{\"p\": 0.79, \"ram\": 190.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route('/sum')\ndef get_sum():\n    # List comprehension complexity\n    res = sum([i*i for i in range(100000)])\n    return str(res)\n\n# Multi-process mode\n```",
+    "output": "{\"p\": 0.70, \"ram\": 140.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\nimport math\n\napp = FastAPI()\n\n@app.get('/log')\ndef get_log():\n    return [math.log(i+1) for i in range(10000)]\n\n# 2 workers\n```",
+    "output": "{\"p\": 0.81, \"ram\": 135.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\nimport time\n\napp = Flask(__name__)\n\n@app.route('/long')\ndef long_task():\n    time.sleep(0.5)\n    return \"Success\"\n\n# Large worker count\n```",
     "output": "{\"p\": 0.55, \"ram\": 128.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport json\nimport random\ndata = [random.random() for _ in range(100000)]\nprocessed = sorted([d**2 for d in data])\nprint(json.dumps(processed[:10]))\n```",
-    "output": "{\"p\": 0.35, \"ram\": 80.0}"
+    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\nimport numpy as np\n\napp = FastAPI()\n\n@app.get('/sort')\ndef sort_data():\n    data = np.random.rand(10000)\n    data.sort()\n    return \"Sorted\"\n\n# Multi-worker deployment\n```",
+    "output": "{\"p\": 0.77, \"ram\": 200.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport re\nimport multiprocessing\ndef parse_and_calc(line):\n    val = float(re.search(r'\\d+\\.\\d+', line).group())\n    return val * 1.5\ndata = [f\"Value is {i}.{i}\" for i in range(50000)]\nwith multiprocessing.Pool(2) as p:\n    res = p.map(parse_and_calc, data)\n```",
-    "output": "{\"p\": 0.6, \"ram\": 320.0}"
+    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route('/count')\ndef count():\n    x = 0\n    for i in range(1000000):\n        x += 1\n    return str(x)\n\n# 4 workers\n```",
+    "output": "{\"p\": 0.68, \"ram\": 150.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport json\ndef heavy_algo(n):\n    return sum(i*i for i in range(n))\nraw = '{\"items\": [1000, 2000, 3000, 4000]}'\ndata = json.loads(raw)\nresults = [heavy_algo(x) for x in data['items']]\n```",
-    "output": "{\"p\": 0.3, \"ram\": 64.0}"
+    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\nimport json\n\napp = FastAPI()\n\n@app.get('/json')\ndef get_data():\n    data = {\"key\": \"value\" * 500}\n    return json.dumps(data)\n\n# Scaled with 4 workers\n```",
+    "output": "{\"p\": 0.74, \"ram\": 135.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport re, concurrent.futures\nlogs = ['ERROR 404', 'INFO 200', 'WARN 403'] * 10000\ndef analyze(log):\n    return bool(re.search(r'ERROR', log))\nwith concurrent.futures.ProcessPoolExecutor() as exe:\n    matches = list(exe.map(analyze, logs))\n```",
-    "output": "{\"p\": 0.7, \"ram\": 256.0}"
+    "input": "WORKLOAD CODE:\n```python\nfrom django.http import JsonResponse\n\ndef view(request):\n    return JsonResponse({\"test\": \"data\"})\n\n# Heavy middleware stack in Django\n```",
+    "output": "{\"p\": 0.52, \"ram\": 280.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport json\nstream = [{\"id\": i, \"val\": i*0.5} for i in range(20000)]\n# Serial parsing\nres = []\nfor item in stream:\n    res.append(json.dumps(item))\n```",
-    "output": "{\"p\": 0.3, \"ram\": 150.0}"
+    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\nimport collections\n\napp = Flask(__name__)\n\n@app.route('/freq')\ndef freq():\n    text = \"abc\" * 10000\n    return str(collections.Counter(text))\n\n# multi-process\n```",
+    "output": "{\"p\": 0.76, \"ram\": 175.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport re, multiprocessing\ndef worker(chunk):\n    return [re.findall(r'\\d+', s) for s in chunk]\nchunks = [['a1', 'b2'], ['c3', 'd4']] * 1000\nwith multiprocessing.Pool(4) as p:\n    res = p.map(worker, chunks)\n```",
+    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\nimport numpy as np\n\napp = FastAPI()\n\n@app.get('/matrix')\ndef mat_mult():\n    A = np.random.rand(200, 200)\n    B = np.random.rand(200, 200)\n    return str(np.dot(A, B).sum())\n\n# Multi-process enabled\n```",
+    "output": "{\"p\": 0.83, \"ram\": 220.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route('/concat')\ndef concat():\n    s = \"\"\n    for i in range(5000):\n        s += str(i)\n    return s\n\n# 4 workers\n```",
+    "output": "{\"p\": 0.62, \"ram\": 140.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\nimport itertools\n\napp = FastAPI()\n\n@app.get('/perms')\ndef get_perms():\n    res = list(itertools.permutations(range(8)))\n    return str(len(res))\n\n# Multi-process\n```",
+    "output": "{\"p\": 0.79, \"ram\": 195.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\nimport base64\n\napp = Flask(__name__)\n\n@app.route('/encode')\ndef enc():\n    data = b\"a\" * 100000\n    return base64.b64encode(data)\n\n# 8 workers\n```",
+    "output": "{\"p\": 0.81, \"ram\": 180.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\nimport os\n\napp = FastAPI()\n\n@app.get('/pid')\ndef get_pid():\n    # Simulate minor system overhead\n    val = os.getpid()\n    return {\"pid\": val}\n\n# 4 workers\n```",
+    "output": "{\"p\": 0.55, \"ram\": 130.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route('/loop')\ndef loop():\n    # Intensive local scope operation\n    total = 0\n    for i in range(500000):\n        total += i % 3\n    return str(total)\n\n# Multi-worker\n```",
+    "output": "{\"p\": 0.73, \"ram\": 140.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\n```python\nfrom fastapi import FastAPI\nimport math\n\napp = FastAPI()\n\n@app.get('/trig')\ndef trig():\n    return [math.sin(i) for i in range(10000)]\n\n# Multi-process worker setup\n```",
+    "output": "{\"p\": 0.80, \"ram\": 155.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\nimport re, json, concurrent.futures\n\ndef process_chunk(data):\n    return [re.findall(r'\\w+', line) for line in data]\n\nwith open('data.json', 'r') as f:\n    raw = json.load(f)\nwith concurrent.futures.ProcessPoolExecutor() as executor:\n    res = list(executor.map(process_chunk, [raw[i:i+100] for i in range(0, len(raw), 100)]))",
     "output": "{\"p\": 0.65, \"ram\": 450.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport math\ndef crunch(n):\n    return sum(math.sqrt(i) for i in range(n))\n# Mixed serial/parallel simulation\ndata = [10000, 20000, 30000, 40000]\n# Serial part\ninit = [d * 2 for d in data]\n# Parallel part\nimport concurrent.futures\nwith concurrent.futures.ThreadPoolExecutor() as e:\n    res = list(e.map(crunch, init))\n```",
-    "output": "{\"p\": 0.5, \"ram\": 120.0}"
+    "input": "WORKLOAD CODE:\nimport math, json\n\ndef compute_series(n):\n    return sum(math.factorial(i) for i in range(n))\n\ndata = [compute_series(500) for _ in range(1000)]\nprint(json.dumps(data[:10]))",
+    "output": "{\"p\": 0.45, \"ram\": 120.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport re, json\ndef clean(s):\n    return re.sub(r'\\s+', '', s)\n# Load large block\ndata = [\"  a  \", \"  b  \"] * 50000\nres = [clean(d) for d in data]\nprint(json.dumps(res[:5]))\n```",
-    "output": "{\"p\": 0.35, \"ram\": 300.0}"
+    "input": "WORKLOAD CODE:\nimport re, multiprocessing\n\ndef heavy_regex(text):\n    return re.sub(r'\\d+', 'X', text)\n\ntexts = ['abc123def456' for _ in range(5000)]\nwith multiprocessing.Pool(4) as p:\n    results = p.map(heavy_regex, texts)",
+    "output": "{\"p\": 0.7, \"ram\": 320.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing, re\ndef task(x):\n    return re.match(r'^[a-z]+$', x) is not None\ndata = ['test', '123', 'abc', '999'] * 20000\nwith multiprocessing.Pool(2) as p:\n    results = p.map(task, data)\n```",
+    "input": "WORKLOAD CODE:\nimport json\n\ndef sort_data(d):\n    return sorted(d, key=lambda x: x['val'])\n\nraw_data = [{'val': i} for i in range(100000)]\nprocessed = sort_data(raw_data)\nprint(json.dumps(processed[:5]))",
+    "output": "{\"p\": 0.35, \"ram\": 210.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\nimport re, threading\n\nresults = []\ndef parse_line(line):\n    if re.search(r'error', line):\n        results.append(line)\n\nlines = ['log entry ok', 'log entry error'] * 5000\nthreads = [threading.Thread(target=parse_line, args=(l,)) for l in lines]\nfor t in threads: t.start()",
+    "output": "{\"p\": 0.4, \"ram\": 550.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\nimport json, math\n\ndef complex_algo(x):\n    return math.sqrt(x) * math.sin(x)\n\ninput_data = [i for i in range(1000000)]\noutput = [complex_algo(i) for i in input_data]\nprint(json.dumps(output[:2]))",
+    "output": "{\"p\": 0.5, \"ram\": 600.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\nimport concurrent.futures, re\n\ndef transform(s):\n    return re.sub(r'\\s+', '_', s)\n\ndata = ['a b c', 'd e f'] * 50000\nwith concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:\n    res = list(ex.map(transform, data))",
     "output": "{\"p\": 0.6, \"ram\": 400.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport json\nvals = [i**2 for i in range(100000)]\n# Serial aggregation\ntot = 0\nfor v in vals:\n    tot += v\nprint(json.dumps({\"total\": tot}))\n```",
-    "output": "{\"p\": 0.3, \"ram\": 120.0}"
+    "input": "WORKLOAD CODE:\nimport json\n\ndef build_map(n):\n    return {i: str(i)*10 for i in range(n)}\n\ndata = build_map(100000)\nserialized = json.dumps(data)\nwith open('out.json', 'w') as f:\n    f.write(serialized)",
+    "output": "{\"p\": 0.3, \"ram\": 750.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport re, concurrent.futures\ndef proc(text):\n    return len(re.findall(r'[aeiou]', text, re.IGNORECASE))\ntexts = [\"This is a test string\"] * 5000\nwith concurrent.futures.ProcessPoolExecutor() as p:\n    res = list(p.map(proc, texts))\n```",
-    "output": "{\"p\": 0.65, \"ram\": 512.0}"
+    "input": "WORKLOAD CODE:\nimport re, multiprocessing\n\ndef worker(chunk):\n    return [re.match(r'\\d+', s) for s in chunk]\n\ndata = ['123', '456'] * 100000\nwith multiprocessing.Pool() as pool:\n    res = pool.map(worker, [data[i:i+1000] for i in range(0, len(data), 1000)])",
+    "output": "{\"p\": 0.7, \"ram\": 800.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport json, random\ndef gen():\n    return {str(i): random.random() for i in range(100)}\ndata = [gen() for _ in range(1000)]\n# Serial heavy JSON dump\nserialized = [json.dumps(d) for d in data]\n```",
-    "output": "{\"p\": 0.4, \"ram\": 250.0}"
+    "input": "WORKLOAD CODE:\nimport math\n\ndef heavy_math(n):\n    a = [math.log(i) for i in range(1, n)]\n    return sum(a)\n\nresults = [heavy_math(10000) for _ in range(50)]",
+    "output": "{\"p\": 0.4, \"ram\": 150.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport re, multiprocessing\ndef transform(s):\n    return re.sub(r'\\d', '#', s)\nlines = [\"user1\", \"user2\", \"user3\"] * 10000\nwith multiprocessing.Pool(4) as p:\n    out = p.map(transform, lines)\n```",
-    "output": "{\"p\": 0.68, \"ram\": 380.0}"
+    "input": "WORKLOAD CODE:\nimport json, re\n\ndef clean(text):\n    return re.sub(r'[^a-zA-Z]', '', text)\n\nwith open('input.json', 'r') as f:\n    d = json.load(f)\nprocessed = [clean(item) for item in d]",
+    "output": "{\"p\": 0.35, \"ram\": 300.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport math\ndef calc(n):\n    return [math.sin(i) for i in range(n)]\n# Serial preparation then parallel crunch\ndata = [100, 200, 300, 400]\nimport concurrent.futures\nwith concurrent.futures.ThreadPoolExecutor() as e:\n    res = list(e.map(calc, data))\n```",
-    "output": "{\"p\": 0.55, \"ram\": 96.0}"
+    "input": "WORKLOAD CODE:\nimport concurrent.futures\n\ndef fib(n):\n    if n <= 1: return n\n    return fib(n-1) + fib(n-2)\n\nwith concurrent.futures.ProcessPoolExecutor() as ex:\n    res = list(ex.map(fib, [30]*10))",
+    "output": "{\"p\": 0.65, \"ram\": 200.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport json, re\ndef parse(line):\n    return json.loads(line)\nlogs = ['{\"id\": 1}', '{\"id\": 2}'] * 50000\n# Serial\nparsed = [parse(l) for l in logs]\nmatches = [d for d in parsed if d['id'] > 0]\n```",
-    "output": "{\"p\": 0.35, \"ram\": 450.0}"
+    "input": "WORKLOAD CODE:\nimport json\n\nrecords = []\nfor i in range(50000):\n    records.append({'id': i, 'val': i*2})\n\nfiltered = [r for r in records if r['val'] % 3 == 0]\nprint(json.dumps(filtered[:10]))",
+    "output": "{\"p\": 0.3, \"ram\": 400.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing, re\ndef filter_logs(logs):\n    return [l for l in logs if re.search(r'WARN', l)]\nchunks = [['WARN', 'INFO']] * 10000\nwith multiprocessing.Pool(3) as p:\n    out = p.map(filter_logs, chunks)\n```",
-    "output": "{\"p\": 0.6, \"ram\": 600.0}"
+    "input": "WORKLOAD CODE:\nimport re, multiprocessing\n\ndef process(s):\n    return re.findall(r'[A-Z]', s)\n\nlines = ['TestString' * 100 for _ in range(1000)]\nwith multiprocessing.Pool(2) as p:\n    res = p.map(process, lines)",
+    "output": "{\"p\": 0.55, \"ram\": 350.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport math\ndef heavy(n):\n    a = [math.sqrt(i) for i in range(n)]\n    return sum(a)\n# Hybrid\ndata = [1000, 2000, 3000]\nres1 = heavy(10000)\nimport concurrent.futures\nwith concurrent.futures.ProcessPoolExecutor() as e:\n    res2 = list(e.map(heavy, data))\n```",
-    "output": "{\"p\": 0.45, \"ram\": 150.0}"
+    "input": "WORKLOAD CODE:\nimport math\n\ndef compute():\n    data = [math.sin(i) for i in range(1000000)]\n    return sum(data)\n\nprint(compute())",
+    "output": "{\"p\": 0.35, \"ram\": 120.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport re, json\ndef tokenize(text):\n    return re.split(r'\\s+', text)\nwith open('large.txt', 'w') as f: f.write('hello world ' * 10000)\nwith open('large.txt', 'r') as f:\n    data = f.read()\ntokens = tokenize(data)\nprint(len(tokens))\n```",
-    "output": "{\"p\": 0.3, \"ram\": 200.0}"
+    "input": "WORKLOAD CODE:\nimport json, concurrent.futures\n\ndef task(x):\n    return json.dumps({'x': x})\n\nwith concurrent.futures.ThreadPoolExecutor() as ex:\n    res = list(ex.map(task, range(20000)))",
+    "output": "{\"p\": 0.5, \"ram\": 500.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport multiprocessing, math\ndef prime_check(n):\n    for i in range(2, int(math.sqrt(n)) + 1):\n        if n % i == 0: return False\n    return True\nnums = range(1000, 2000)\nwith multiprocessing.Pool(4) as p:\n    res = p.map(prime_check, nums)\n```",
-    "output": "{\"p\": 0.7, \"ram\": 128.0}"
+    "input": "WORKLOAD CODE:\nimport re\n\ndef extract(text):\n    return re.findall(r'\\d+', text)\n\nraw = 'abc123def456' * 10000\nres = extract(raw)",
+    "output": "{\"p\": 0.3, \"ram\": 180.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport json, random\ndef simulate():\n    return [random.gauss(0, 1) for _ in range(1000)]\n# Serial overhead\ndata = []\nfor _ in range(500):\n    data.append(simulate())\n# Save\nwith open('out.json', 'w') as f:\n    json.dump(data, f)\n```",
-    "output": "{\"p\": 0.35, \"ram\": 550.0}"
+    "input": "WORKLOAD CODE:\nimport multiprocessing, json\n\ndef calc(n):\n    return sum(range(n))\n\nwith multiprocessing.Pool() as p:\n    results = p.map(calc, [1000000]*20)\nprint(json.dumps(results))",
+    "output": "{\"p\": 0.7, \"ram\": 250.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport re, concurrent.futures\ndef regex_task(s):\n    return re.sub(r'\\d', 'X', s)\nstrings = ['id123', 'test456'] * 5000\nwith concurrent.futures.ThreadPoolExecutor(max_workers=4) as e:\n    res = list(e.map(regex_task, strings))\n```",
-    "output": "{\"p\": 0.65, \"ram\": 350.0}"
+    "input": "WORKLOAD CODE:\nimport re, json\n\nlog = 'INFO: 123, WARN: 456' * 5000\nmatches = re.finditer(r'\\d+', log)\ndata = [m.group() for m in matches]\nprint(json.dumps(data[:5]))",
+    "output": "{\"p\": 0.4, \"ram\": 320.0}"
   },
   {
     "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
-    "input": "WORKLOAD CODE:\n```python\nimport json, math\nvals = [math.exp(i) for i in range(100000)]\n# Serial transform\nprocessed = []\nfor v in vals:\n    processed.append(v / 2.0)\nprint(json.dumps(processed[:10]))\n```",
+    "input": "WORKLOAD CODE:\nimport math, concurrent.futures\n\ndef heavy(n):\n    return math.factorial(n) % 1000\n\nwith concurrent.futures.ProcessPoolExecutor() as ex:\n    res = list(ex.map(heavy, range(5000)))",
+    "output": "{\"p\": 0.65, \"ram\": 400.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\nimport json\n\nclass DataProcessor:\n    def __init__(self, data):\n        self.data = data\n    def run(self):\n        return [d * 2 for d in self.data]\n\np = DataProcessor(list(range(1000000)))\nres = p.run()",
+    "output": "{\"p\": 0.35, \"ram\": 900.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\nimport re, threading\n\ndef task():\n    re.sub(r'a', 'b', 'a'*100000)\n\nthreads = [threading.Thread(target=task) for _ in range(10)]\nfor t in threads: t.start()",
+    "output": "{\"p\": 0.45, \"ram\": 200.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\nimport json\n\ndef compute():\n    d = {i: i**2 for i in range(100000)}\n    return json.dumps(d)\n\nprint(compute()[:50])",
     "output": "{\"p\": 0.3, \"ram\": 1024.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\nimport math, multiprocessing\n\ndef f(x):\n    return math.sqrt(x)\n\nwith multiprocessing.Pool(4) as p:\n    res = p.map(f, range(1000000))",
+    "output": "{\"p\": 0.65, \"ram\": 450.0}"
+  },
+  {
+    "instruction": "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB.",
+    "input": "WORKLOAD CODE:\nimport re\n\ndef validate(data):\n    return [s for s in data if re.match(r'^\\d+$', s)]\n\ndata = ['123', 'abc', '456', 'def'] * 20000\nres = validate(data)",
+    "output": "{\"p\": 0.35, \"ram\": 300.0}"
   }
 ]

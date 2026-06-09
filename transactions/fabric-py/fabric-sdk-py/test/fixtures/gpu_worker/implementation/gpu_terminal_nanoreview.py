@@ -138,7 +138,7 @@ def _strip_code_fences(text):
     return cleaned.strip()
 
 def normalize_gpu_name_with_llm(user_input):
-    model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+    model_name = os.getenv("OLLAMA_MODEL", "nikosvolos2003/hardware-extractor-tuned-ministral:latest")
     system_content = """You are an expert GPU nomenclature specialist.
 Your task is to isolate the core model identifier from a hardware query.
 GUIDELINES:
@@ -293,7 +293,7 @@ def convert_filtered_to_csv(filtered_gpus):
     return csv_content
 
 def query_ollama_for_score(gpu_name, normalized_query, filtered_csv, top_fallback_cpu):
-    model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+    model_name = os.getenv("OLLAMA_MODEL", "nikosvolos2003/hardware-extractor-tuned-ministral:latest")
     system_msg = """You are an elite GPU benchmark matching engine.
 Your goal is to map a user's GPU query to the most accurate entry in the provided database snippet.
 

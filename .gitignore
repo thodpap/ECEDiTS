@@ -33,3 +33,5 @@ node_modules/
 **/gguf_output/
 **/gguf_output_test/
 **/hardware_adapter/
+**/merged_model/
+**/llama.cpp/

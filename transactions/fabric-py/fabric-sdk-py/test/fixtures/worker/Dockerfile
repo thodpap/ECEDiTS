@@ -37,7 +37,8 @@ RUN set -eux; \
             if ollama list >/dev/null 2>&1; then break; fi; \
             sleep 1; \
         done; \
-        ollama pull ministral-3:3b; \
+        ollama pull nikosvolos2003/hardware-extractor-tuned-ministral:latest \
+    && ollama pull nikosvolos2003/p-and-ram-tuned-ministral:latest; \
         kill "$OLLAMA_PID"; \
         wait "$OLLAMA_PID" || true
 

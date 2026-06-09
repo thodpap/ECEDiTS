@@ -123,7 +123,7 @@ def _strip_code_fences(text):
     return cleaned.strip()
 
 def normalize_cpu_name_with_llm(user_input):
-    model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+    model_name = os.getenv("OLLAMA_MODEL", "nikosvolos2003/hardware-extractor-tuned-ministral:latest")
     system_content = """You are a strict CPU model name extractor. 
 Your ONLY job is to extract the core model identifier from the user input.
 1. DO NOT change numbers (e.g., if user says '13700', do not change to '13900').
@@ -290,7 +290,7 @@ def convert_filtered_to_csv(filtered_cpus):
     return csv_content
 
 def query_ollama_for_score(cpu_name, normalized_query, filtered_csv, top_fallback_cpu):
-    model_name = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
+    model_name = os.getenv("OLLAMA_MODEL", "nikosvolos2003/hardware-extractor-tuned-ministral:latest")
     prompt = f"""
 Pick the best match for: '{cpu_name}' from the candidates list below.
 CRITICAL: You MUST select the 'CPU Mark' score exactly as it appears in the list.
