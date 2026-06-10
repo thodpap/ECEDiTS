@@ -225,7 +225,7 @@ def normalize_hardware_name(user_input: str, is_gpu: bool) -> str:
 Your ONLY job is to extract the core model identifier from the user input.
 Output ONLY the core model ID.
 Examples:
-- Input: 'NVIDIA GeForce RTX 3050 Laptop GPU' -> Output: '3050'
+- Input: 'NVIDIA GeForce RTX 3050 Laptop GPU' -> Output: '3050 Laptop'
 - Input: 'RTX 5060 Ti' -> Output: '5060 Ti'
 """
     else:
