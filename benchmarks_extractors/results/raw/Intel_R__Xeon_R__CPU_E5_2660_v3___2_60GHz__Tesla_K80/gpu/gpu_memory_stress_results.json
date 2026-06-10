@@ -1,0 +1,19 @@
+{
+    "benchmark_name": "gpu_memory_stress",
+    "cores": 20,
+    "target": "gpu",
+    "hardware": {
+        "cpu": "Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz",
+        "gpu": "Tesla K80",
+        "os": "Linux 5.15.0-140-generic"
+    },
+    "duration_seconds": 0.001,
+    "sample_count": 0,
+    "pure_target_watts": 0.0,
+    "competitive_idle_watts": 0.0,
+    "total_system_signature_watts": 0.0,
+    "average_cpu_temp": 0.0,
+    "average_gpu_temp": 0.0,
+    "peak_ram_mb": 0.0,
+    "samples": []
+}
