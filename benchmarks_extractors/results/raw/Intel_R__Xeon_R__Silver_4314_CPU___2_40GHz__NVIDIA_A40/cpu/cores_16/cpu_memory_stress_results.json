@@ -1,0 +1,140 @@
+{
+    "benchmark_name": "cpu_memory_stress",
+    "cores": 16,
+    "target": "cpu",
+    "hardware": {
+        "cpu": "Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz",
+        "gpu": "NVIDIA A40",
+        "os": "Linux 5.15.0-177-generic"
+    },
+    "duration_seconds": 61.192,
+    "sample_count": 12,
+    "pure_target_watts": 130.75750000000002,
+    "competitive_idle_watts": 24.5275,
+    "total_system_signature_watts": 155.28500000000003,
+    "average_cpu_temp": 0.0,
+    "average_gpu_temp": 30.0,
+    "peak_ram_mb": 26.58203125,
+    "samples": [
+        {
+            "timestamp": 5.007,
+            "cpu_watts": 16.5,
+            "gpu_watts": 23.46,
+            "competitive_watts": 23.46,
+            "system_watts": 0.0,
+            "ram_mb": 26.578125,
+            "cpu_temp": 0.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 10.236,
+            "cpu_watts": 165.0,
+            "gpu_watts": 25.87,
+            "competitive_watts": 25.87,
+            "system_watts": 0.0,
+            "ram_mb": 26.58203125,
+            "cpu_temp": 0.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 15.495,
+            "cpu_watts": 165.0,
+            "gpu_watts": 22.79,
+            "competitive_watts": 22.79,
+            "system_watts": 0.0,
+            "ram_mb": 26.58203125,
+            "cpu_temp": 0.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 20.732,
+            "cpu_watts": 165.0,
+            "gpu_watts": 22.75,
+            "competitive_watts": 22.75,
+            "system_watts": 0.0,
+            "ram_mb": 26.58203125,
+            "cpu_temp": 0.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 25.963,
+            "cpu_watts": 165.0,
+            "gpu_watts": 23.56,
+            "competitive_watts": 23.56,
+            "system_watts": 0.0,
+            "ram_mb": 26.58203125,
+            "cpu_temp": 0.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 31.17,
+            "cpu_watts": 165.0,
+            "gpu_watts": 23.94,
+            "competitive_watts": 23.94,
+            "system_watts": 0.0,
+            "ram_mb": 26.58203125,
+            "cpu_temp": 0.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 36.417,
+            "cpu_watts": 165.0,
+            "gpu_watts": 22.8,
+            "competitive_watts": 22.8,
+            "system_watts": 0.0,
+            "ram_mb": 26.58203125,
+            "cpu_temp": 0.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 41.679,
+            "cpu_watts": 165.0,
+            "gpu_watts": 22.79,
+            "competitive_watts": 22.79,
+            "system_watts": 0.0,
+            "ram_mb": 26.58203125,
+            "cpu_temp": 0.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 46.933,
+            "cpu_watts": 160.54,
+            "gpu_watts": 30.16,
+            "competitive_watts": 30.16,
+            "system_watts": 0.0,
+            "ram_mb": 26.58203125,
+            "cpu_temp": 0.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 52.027,
+            "cpu_watts": 93.42,
+            "gpu_watts": 22.85,
+            "competitive_watts": 22.85,
+            "system_watts": 0.0,
+            "ram_mb": 26.58203125,
+            "cpu_temp": 0.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 57.122,
+            "cpu_watts": 88.97,
+            "gpu_watts": 22.8,
+            "competitive_watts": 22.8,
+            "system_watts": 0.0,
+            "ram_mb": 26.58203125,
+            "cpu_temp": 0.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 61.101,
+            "cpu_watts": 54.66,
+            "gpu_watts": 30.56,
+            "competitive_watts": 30.56,
+            "system_watts": 0.0,
+            "ram_mb": 26.58203125,
+            "cpu_temp": 0.0,
+            "gpu_temp": 30.0
+        }
+    ]
+}

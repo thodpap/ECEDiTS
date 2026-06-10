@@ -1,0 +1,19 @@
+{
+    "benchmark_name": "gpu_fft_stress",
+    "cores": 16,
+    "target": "gpu",
+    "hardware": {
+        "cpu": "Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz",
+        "gpu": "NVIDIA A40",
+        "os": "Linux 5.15.0-177-generic"
+    },
+    "duration_seconds": 0.002,
+    "sample_count": 0,
+    "pure_target_watts": 0.0,
+    "competitive_idle_watts": 0.0,
+    "total_system_signature_watts": 0.0,
+    "average_cpu_temp": 0.0,
+    "average_gpu_temp": 0.0,
+    "peak_ram_mb": 0.0,
+    "samples": []
+}

@@ -1,0 +1,590 @@
+{
+    "benchmark_name": "cpu_memory_stress",
+    "cores": 20,
+    "target": "cpu",
+    "hardware": {
+        "cpu": "Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz",
+        "gpu": "Tesla K80",
+        "os": "Linux 5.15.0-140-generic"
+    },
+    "duration_seconds": 291.579,
+    "sample_count": 57,
+    "pure_target_watts": 75.90089903907123,
+    "competitive_idle_watts": 55.461403508771895,
+    "total_system_signature_watts": 131.36230254784311,
+    "average_cpu_temp": 58.421052631578945,
+    "average_gpu_temp": 30.17543859649123,
+    "peak_ram_mb": 26.38671875,
+    "samples": [
+        {
+            "timestamp": 5.001,
+            "cpu_watts": 16.5,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.37109375,
+            "cpu_temp": 62.0,
+            "gpu_temp": 29.0
+        },
+        {
+            "timestamp": 10.09,
+            "cpu_watts": 76.55767609220231,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 62.0,
+            "gpu_temp": 29.0
+        },
+        {
+            "timestamp": 15.28,
+            "cpu_watts": 77.86756811982887,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 61.0,
+            "gpu_temp": 29.0
+        },
+        {
+            "timestamp": 20.445,
+            "cpu_watts": 78.55468098328855,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 60.0,
+            "gpu_temp": 29.0
+        },
+        {
+            "timestamp": 25.634,
+            "cpu_watts": 77.86899823792865,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 60.0,
+            "gpu_temp": 29.0
+        },
+        {
+            "timestamp": 30.831,
+            "cpu_watts": 77.67919214868674,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 36.012,
+            "cpu_watts": 77.89388423893452,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 41.169,
+            "cpu_watts": 78.05902695493542,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 46.351,
+            "cpu_watts": 78.40000523580002,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 51.567,
+            "cpu_watts": 78.24649743712531,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 56.764,
+            "cpu_watts": 77.8368342125808,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 60.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 61.97,
+            "cpu_watts": 76.9039647982229,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 67.158,
+            "cpu_watts": 77.75514645517066,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 72.357,
+            "cpu_watts": 77.87946502732504,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 77.531,
+            "cpu_watts": 77.99422544758896,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 82.716,
+            "cpu_watts": 78.16061579434817,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 87.899,
+            "cpu_watts": 78.38431485811654,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 93.103,
+            "cpu_watts": 78.59477607045923,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 98.269,
+            "cpu_watts": 77.61771671353638,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 103.454,
+            "cpu_watts": 77.31799851539849,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 108.641,
+            "cpu_watts": 77.09481506970636,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 113.826,
+            "cpu_watts": 77.45991729086707,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 119.005,
+            "cpu_watts": 77.59119253793101,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 124.173,
+            "cpu_watts": 77.69159115477315,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 129.347,
+            "cpu_watts": 78.1235828683175,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 134.553,
+            "cpu_watts": 77.97563115766533,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 139.738,
+            "cpu_watts": 77.84338306645259,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 144.923,
+            "cpu_watts": 77.46405010646787,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 150.115,
+            "cpu_watts": 77.52788248444925,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 155.273,
+            "cpu_watts": 77.89143222027221,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 160.461,
+            "cpu_watts": 77.36238797310514,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 165.618,
+            "cpu_watts": 77.41851919370863,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 170.809,
+            "cpu_watts": 77.32229519186109,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 175.997,
+            "cpu_watts": 76.90828755403928,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 181.166,
+            "cpu_watts": 77.07898278639293,
+            "gpu_watts": 55.56,
+            "competitive_watts": 55.56,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 186.361,
+            "cpu_watts": 77.41208229113639,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 191.561,
+            "cpu_watts": 77.54468038091534,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 196.714,
+            "cpu_watts": 77.58089433525801,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 201.895,
+            "cpu_watts": 77.5987855907761,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 57.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 207.068,
+            "cpu_watts": 77.90062626907837,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 212.249,
+            "cpu_watts": 77.72366288273412,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 217.432,
+            "cpu_watts": 77.48549294547111,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 222.626,
+            "cpu_watts": 77.38821692894831,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 227.814,
+            "cpu_watts": 77.24784683830026,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 232.97,
+            "cpu_watts": 77.42577199124763,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 57.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 238.178,
+            "cpu_watts": 77.4742615212243,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 30.0
+        },
+        {
+            "timestamp": 243.359,
+            "cpu_watts": 77.08158608663483,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 57.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 248.533,
+            "cpu_watts": 77.22614684937324,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 253.721,
+            "cpu_watts": 77.7594478815053,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 57.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 258.915,
+            "cpu_watts": 78.02645342166441,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 264.092,
+            "cpu_watts": 77.53536102183203,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 269.283,
+            "cpu_watts": 77.41117943385007,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 57.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 274.459,
+            "cpu_watts": 77.37084888173544,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 59.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 279.646,
+            "cpu_watts": 77.392978667907,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 284.812,
+            "cpu_watts": 77.72961510489324,
+            "gpu_watts": 55.33,
+            "competitive_watts": 55.33,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 289.997,
+            "cpu_watts": 75.96515222530756,
+            "gpu_watts": 55.58,
+            "competitive_watts": 55.58,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 58.0,
+            "gpu_temp": 31.0
+        },
+        {
+            "timestamp": 291.53,
+            "cpu_watts": 41.243615679781286,
+            "gpu_watts": 55.34,
+            "competitive_watts": 55.34,
+            "system_watts": 0.0,
+            "ram_mb": 26.38671875,
+            "cpu_temp": 53.0,
+            "gpu_temp": 31.0
+        }
+    ]
+}
