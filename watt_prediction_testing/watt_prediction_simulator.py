@@ -289,9 +289,10 @@ def get_cpu_passmark_score(cpu_model: str) -> float:
         s = s.lower()
         s = s.replace("(r)", "").replace("(tm)", "")
         s = s.replace("12th gen", "").replace("13th gen", "").replace("14th gen", "")
-        s = s.replace("core", "").replace("processor", "")
+        s = s.replace("core", "").replace("processor", "").replace("cpu", "")
         s = s.replace("12-core", "").replace("16-core", "").replace("8-core", "")
         return " ".join(s.split())
+
 
     target_cleaned = clean_cpu_string(normalized_name)
     
