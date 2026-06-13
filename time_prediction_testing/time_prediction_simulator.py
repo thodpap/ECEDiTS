@@ -489,12 +489,12 @@ def main():
             f.write(f"- **Amdahl's Law (LLM) MAPE**: `{res['mape_llm']:.1f}%` (An error reduction of **{res['mape_linear'] - res['mape_llm']:.1f} percentage points**!)  \n\n")
             
             f.write("#### Permutations breakdown:\n\n")
-            f.write("| Reference Config | Target Config | Actual Time | Predicted (Linear) | Predicted (LLM Amdahl) |\n")
-            f.write("| :--- | :--- | :---: | :---: | :---: |\n")
+            f.write("| Reference Config | Target Config | Reference Time | Actual Target Time | Predicted (Linear) | Predicted (LLM Amdahl) |\n")
+            f.write("| :--- | :--- | :---: | :---: | :---: | :---: |\n")
             for run in res["combinations"]:
                 ref_lbl = get_short_label(run['ref_cpu'], run['ref_gpu'], run['ref_cores'], res['is_gpu'])
                 tgt_lbl = get_short_label(run['tgt_cpu'], run['tgt_gpu'], run['tgt_cores'], res['is_gpu'])
-                f.write(f"| {ref_lbl} | {tgt_lbl} | {run['actual_time_s']:.2f}s | {run['pred_linear_s']:.2f}s | {run['pred_llm_s']:.2f}s |\n")
+                f.write(f"| {ref_lbl} | {tgt_lbl} | {run['ref_time_s']:.2f}s | {run['actual_time_s']:.2f}s | {run['pred_linear_s']:.2f}s | {run['pred_llm_s']:.2f}s |\n")
             
             f.write(f"\n![Exhaustive scaling curve chart for {res['benchmark_name']}]({res['benchmark_name']}_exhaustive_predictions.png)\n\n")
             f.write("---\n\n")
