@@ -214,9 +214,20 @@ def git_push_updates():
     )
     branch = branch_res.stdout.strip()
     print(f"  Current branch: {branch}")
-    
-    # Add files
+    # Force add ignored CSV files
+    print("  Force-adding CSV databases to bypass .gitignore...")
+    target_names = {"cpu_benchmark_list.csv", "desktop_gpu_nanoreview.csv", "laptop_gpu_nanoreview.csv", "combined_gpu_benchmarks.csv"}
+    for root, dirs, files in os.walk(str(PROJECT_ROOT)):
+        if ".venv" in root or "venv" in root or ".git" in root:
+            continue
+        for f in files:
+            if f in target_names:
+                csv_path = Path(root) / f
+                subprocess.run(["git", "add", "-f", str(csv_path)], cwd=str(PROJECT_ROOT))
+                
+    # Add other files
     subprocess.run(["git", "add", "."], cwd=str(PROJECT_ROOT))
+
     
     # Check if there are changes
     status_res = subprocess.run(
