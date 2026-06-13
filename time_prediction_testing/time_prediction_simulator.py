@@ -345,6 +345,8 @@ def main():
             ref_gpu = ref_row.get('gpu_model', None)
             ref_cores = int(ref_row['cores'])
             ref_time = float(ref_row['time_taken_s'])
+            if ref_time <= 0.05:
+                continue
             
             if is_gpu and isinstance(ref_gpu, str):
                 ref_eff_score = get_gpu_score(ref_gpu)
@@ -365,6 +367,8 @@ def main():
                 tgt_gpu = tgt_row.get('gpu_model', None)
                 tgt_cores = int(tgt_row['cores'])
                 tgt_time = float(tgt_row['time_taken_s'])
+                if tgt_time <= 0.05:
+                    continue
                 
                 if is_gpu and isinstance(tgt_gpu, str):
                     tgt_eff_score = get_gpu_score(tgt_gpu)

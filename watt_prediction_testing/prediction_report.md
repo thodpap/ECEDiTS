@@ -13,8 +13,8 @@ The hardware scores are dynamically extracted using the fine-tuned local **Score
 | `cpu_recursion` | CPU | 5 | **30.0%** |
 | `cpu_compression` | CPU | 5 | **29.5%** |
 | `cpu_prime_search` | CPU | 5 | **29.0%** |
-| `gpu_fft_stress` | GPU | 5 | **659999982.8%** |
-| `gpu_memory_stress` | GPU | 5 | **660000196.9%** |
+| `gpu_fft_stress` | GPU | 3 | **37.9%** |
+| `gpu_memory_stress` | GPU | 3 | **394.9%** |
 | `gpu_matrix_mul` | GPU | 5 | **249.3%** |
 
 ## Analytical Findings
@@ -111,7 +111,7 @@ The hardware scores are dynamically extracted using the fine-tuned local **Score
 
 ### 🎯 Case Study: `gpu_fft_stress` (GPU Workload)
 
-- **System MLP MAPE**: `659999982.8%`  
+- **System MLP MAPE**: `37.9%`  
 
 #### Hardware Targets Breakdown:
 
@@ -120,8 +120,6 @@ The hardware scores are dynamically extracted using the fine-tuned local **Score
 | NVIDIA GeForce RTX 4070 Laptop GPU (C=16) (115,081) | 78.42W | 120.00W |
 | NVIDIA GeForce RTX 5060 Ti (C=24) (148,626) | 132.57W | 200.00W |
 | NVIDIA GeForce RTX 3050 Laptop GPU (C=12) (65,121) | 68.22W | 75.00W |
-| NVIDIA A40 (C=16) (200,323) | 0.00W | 300.00W |
-| Tesla K80 (C=20) (20,500) | 0.00W | 30.00W |
 
 ![System MLP scaling curve chart for gpu_fft_stress](gpu_fft_stress_exhaustive_predictions.png)
 
@@ -129,7 +127,7 @@ The hardware scores are dynamically extracted using the fine-tuned local **Score
 
 ### 🎯 Case Study: `gpu_memory_stress` (GPU Workload)
 
-- **System MLP MAPE**: `660000196.9%`  
+- **System MLP MAPE**: `394.9%`  
 
 #### Hardware Targets Breakdown:
 
@@ -138,8 +136,6 @@ The hardware scores are dynamically extracted using the fine-tuned local **Score
 | NVIDIA GeForce RTX 4070 Laptop GPU (C=16) (115,081) | 18.28W | 120.00W |
 | NVIDIA GeForce RTX 5060 Ti (C=24) (148,626) | 37.37W | 200.00W |
 | NVIDIA GeForce RTX 3050 Laptop GPU (C=12) (65,121) | 25.59W | 75.00W |
-| NVIDIA A40 (C=16) (200,323) | 0.00W | 300.00W |
-| Tesla K80 (C=20) (20,500) | 0.00W | 30.00W |
 
 ![System MLP scaling curve chart for gpu_memory_stress](gpu_memory_stress_exhaustive_predictions.png)
 

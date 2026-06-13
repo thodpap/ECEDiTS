@@ -513,6 +513,8 @@ def main():
             tgt_gpu = tgt_row.get('gpu_model', None)
             tgt_cores = int(tgt_row['cores'])
             tgt_watts = float(tgt_row['average_watts'])
+            if tgt_watts <= 0.05:
+                continue
             
             # Ask score agent about target hardware score
             if is_gpu:
