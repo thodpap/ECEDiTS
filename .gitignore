@@ -35,3 +35,6 @@ node_modules/
 **/hardware_adapter/
 **/merged_model/
 **/llama.cpp/
+
+# Thesis construction files
+thesis_construction/
