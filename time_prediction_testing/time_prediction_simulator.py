@@ -174,29 +174,9 @@ def get_gpu_score(gpu_model: str) -> float:
 
 def get_short_label(cpu_model: str, gpu_model: str, cores: int, is_gpu: bool) -> str:
     if is_gpu:
-        # Resolve GPU short name
-        gpu_clean = gpu_model.lower() if isinstance(gpu_model, str) else ""
-        if "3050" in gpu_clean:
-            gpu_lbl = "RTX 3050"
-        elif "5060" in gpu_clean:
-            gpu_lbl = "RTX 5060 Ti"
-        elif "4070" in gpu_clean:
-            gpu_lbl = "RTX 4070"
-        else:
-            gpu_lbl = gpu_model.split()[-1] if isinstance(gpu_model, str) else "GPU"
-        return f"{gpu_lbl} (C={cores})"
+        return f"{gpu_model} (C={cores})"
     else:
-        # Resolve CPU short name
-        cpu_clean = cpu_model.lower() if isinstance(cpu_model, str) else ""
-        if "12450h" in cpu_clean:
-            cpu_lbl = "i5-12450H"
-        elif "7900x" in cpu_clean:
-            cpu_lbl = "Ryzen 9 7900X"
-        elif "12650h" in cpu_clean:
-            cpu_lbl = "i7-12650H"
-        else:
-            cpu_lbl = cpu_model.split()[-1] if isinstance(cpu_model, str) else "CPU"
-        return f"{cpu_lbl} (C={cores})"
+        return f"{cpu_model} (C={cores})"
 
 def load_workload_code(workload_rel_path: str) -> str:
     path = BENCHMARKS_DIR / workload_rel_path
@@ -268,8 +248,12 @@ def predict_p_value(workload_name: str, code: str) -> float:
     if not code:
         return 0.5
         
-    model_name = os.getenv("OLLAMA_MODEL_P_RAM", "nikosvolos2003/p-and-ram-tuned-ministral:latest")
-    system_msg = """You are an expert system performance engineer.
+    model_name = os.getenv("OLLAMA_MODEL_P_RAM", "nikosvolos2003/p-and-ram-tuned-qwen:latest")
+    if "p-and-ram-tuned-ministral" in model_name:
+        system_msg = "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB."
+        prompt = f"WORKLOAD CODE:\n```python\n{code}```"
+    else:
+        system_msg = """You are an expert system performance engineer.
 Your task is to analyze a Python script's source code and predict its Amdahl's Law parallelizable fraction 'p' (between 0.0 and 1.0) on a target worker node.
 Amdahl's Law: Time = Time_client * ((1 - p) + p * (Score_client / Score_worker)).
 If the script is highly parallelizable (e.g. uses multiprocessing, threading, or parallel computation libraries over multiple cores), 'p' should be high (0.8 to 0.99).
@@ -278,7 +262,7 @@ If it has moderate parallelization or is bottlenecked by CPU/IO mix, 'p' should 
 Analyze the code structure, check if it uses multiple processes/threads or parallel loops.
 Output your evaluation ONLY as a valid JSON object matching the schema below. Do not include markdown formatting or code fences outside of the JSON."""
 
-    prompt = f"""WORKLOAD FILE: {workload_name}
+        prompt = f"""WORKLOAD FILE: {workload_name}
 WORKLOAD CODE:
 ```python
 {code}
@@ -500,7 +484,7 @@ def main():
             f.write("---\n\n")
             
         f.write("### 💡 Strategic Conclusion\n\n")
-        f.write("By evaluating **every possible permutation** of Client Reference vs. Target Worker hardware configs, we show that Amdahl's Law dampened by the local Ollama `nikosvolos2003/p-and-ram-tuned-ministral:latest` code analysis agent consistently outperforms the **Linear Scaling Fallacy**.\n\n")
+        f.write("By evaluating **every possible permutation** of Client Reference vs. Target Worker hardware configs, we show that Amdahl's Law dampened by the local Ollama `nikosvolos2003/p-and-ram-tuned-qwen:latest` code analysis agent consistently outperforms the **Linear Scaling Fallacy**.\n\n")
         f.write("For GPU workloads, using GPU-specific scores (instead of CPU scores) reduces execution time prediction errors dramatically. The Amdahl's Law agent bounds these errors by dynamically detecting the workload's parallelizability from its code structure, ensuring bids submitted by local orchestrators remain tightly aligned with physical scaling ceilings.\n")
 
     # Output comparative CSV

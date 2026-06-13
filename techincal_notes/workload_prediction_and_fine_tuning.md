@@ -1,6 +1,6 @@
 # Workload Prediction Engine & Model Fine-Tuning
 
-This document details the Machine Learning layers used to estimate transaction resource requirements in ECEDiTS: the Dynamic Power Predictor MLP and the Static Workload Analyzer LLM (`p-and-ram-tuned-ministral`).
+This document details the Machine Learning layers used to estimate transaction resource requirements in ECEDiTS: the Dynamic Power Predictor MLP and the Static Workload Analyzer LLM (`p-and-ram-tuned-qwen`).
 
 ---
 
@@ -13,11 +13,11 @@ While Amdahl's Law predicts execution speedup, calculating the physical operatin
 
 ---
 
-## 2. Static Workload Analyzer (`p-and-ram-tuned-ministral`)
+## 2. Static Workload Analyzer (`p-and-ram-tuned-qwen`)
 To automate Amdahl's parallelizable fraction $p$ and peak memory usage ($RAM$) predictions without developer annotations, we fine-tune a local large language model.
 
 ### Fine-Tuning Pipeline:
-1. **Base Model:** `unsloth/Ministral-3-3B-Instruct-2512` (highly efficient 3B instruction-tuned model).
+1. **Base Model:** `unsloth/Qwen2.5-7B-Instruct` (highly efficient 7B instruction-tuned model).
 2. **Technique:** **QLoRA (Quantized Low-Rank Adaptation)** in 4-bit precision.
    - Lowers VRAM footprint to under 6GB, enabling training on standard consumer GPUs.
    - Target modules: `q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, `down_proj`.

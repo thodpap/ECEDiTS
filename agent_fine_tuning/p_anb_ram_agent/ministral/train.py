@@ -2,7 +2,7 @@ import os
 import json
 import torch
 from datasets import Dataset
-from transformers import AutoTokenizer, BitsAndBytesConfig, Mistral3ForConditionalGeneration
+from transformers import AutoTokenizer, BitsAndBytesConfig, AutoModelForCausalLM
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training, PeftModel
 from trl import SFTTrainer, SFTConfig
 
@@ -18,7 +18,7 @@ def main():
     dataset = Dataset.from_list(data)
     
     max_seq_length = 4096
-    base_model_name = "unsloth/Ministral-3-3B-Instruct-2512"
+    base_model_name = "unsloth/Qwen2.5-7B-Instruct"
     
     print("Loading tokenizer...")
     tokenizer = AutoTokenizer.from_pretrained(base_model_name)
@@ -48,7 +48,7 @@ def main():
         bnb_4bit_use_double_quant=True,
     )
     
-    model = Mistral3ForConditionalGeneration.from_pretrained(
+    model = AutoModelForCausalLM.from_pretrained(
         base_model_name,
         quantization_config=bnb_config,
         device_map="auto",
@@ -104,8 +104,8 @@ def main():
 
     # 16-bit merge
     print("Exporting model requires merging. Loading base model in 16-bit...")
-    base_model_16b = Mistral3ForConditionalGeneration.from_pretrained(
-        "unsloth/Ministral-3-3B-Instruct-2512",
+    base_model_16b = AutoModelForCausalLM.from_pretrained(
+        "unsloth/Qwen2.5-7B-Instruct",
         torch_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16,
         device_map="cpu"
     )

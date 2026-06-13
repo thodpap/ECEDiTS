@@ -24,7 +24,7 @@ services:
       - WORKER_HOSTS=http://gpu_worker_1:8002,http://gpu_worker_2:8002,http://gpu_worker_3:8002,http://gpu_worker_4:8002
       - OLLAMA_HOST=http://127.0.0.1:11434
       - OLLAMA_MODEL=nikosvolos2003/hardware-extractor-tuned-ministral:latest
-      - OLLAMA_MODEL_P_RAM=nikosvolos2003/p-and-ram-tuned-ministral:latest
+      - OLLAMA_MODEL_P_RAM=nikosvolos2003/p-and-ram-tuned-qwen:latest
     networks:
       - ecedits_network
 

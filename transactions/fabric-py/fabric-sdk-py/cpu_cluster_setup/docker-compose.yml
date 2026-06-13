@@ -24,7 +24,7 @@ services:
       - WORKER_HOSTS=http://cpu_worker_1:8001,http://cpu_worker_2:8001,http://cpu_worker_3:8001,http://cpu_worker_4:8001
       - OLLAMA_HOST=http://127.0.0.1:11434
       - OLLAMA_MODEL=nikosvolos2003/hardware-extractor-tuned-ministral:latest
-      - OLLAMA_MODEL_P_RAM=nikosvolos2003/p-and-ram-tuned-ministral:latest
+      - OLLAMA_MODEL_P_RAM=nikosvolos2003/p-and-ram-tuned-qwen:latest
     networks:
       - ecedits_network
 

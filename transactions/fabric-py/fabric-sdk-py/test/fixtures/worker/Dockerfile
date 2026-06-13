@@ -38,7 +38,7 @@ RUN set -eux; \
             sleep 1; \
         done; \
         ollama pull nikosvolos2003/hardware-extractor-tuned-ministral:latest \
-    && ollama pull nikosvolos2003/p-and-ram-tuned-ministral:latest; \
+    && ollama pull nikosvolos2003/p-and-ram-tuned-qwen:latest; \
         kill "$OLLAMA_PID"; \
         wait "$OLLAMA_PID" || true
 

@@ -4,7 +4,7 @@ set -e
 # Go to the directory of this script
 cd "$(dirname "$0")"
 
-MODEL_NAME="p-and-ram-tuned-ministral"
+MODEL_NAME="p-and-ram-tuned-qwen"
 
 # Set default Ollama username
 OLLAMA_USERNAME="${OLLAMA_USERNAME:-nikosvolos2003}"

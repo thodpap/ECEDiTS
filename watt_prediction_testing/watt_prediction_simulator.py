@@ -60,8 +60,8 @@ GPU_SPECS = {
 }
 
 # Baseline Datacenter Node Specifications (IBM POWER9 AC922 + NVIDIA V100)
-BASE_CPU_SCORE = 32000.0  # PassMark score for 2x16 cores POWER9 AC922
-BASE_GPU_SCORE = 85000.0  # Geekbench OpenCL score for Volta V100 GPU
+BASE_CPU_TDP = 300.0  # Baseline POWER9 node CPU TDP
+BASE_GPU_TDP = 300.0  # Baseline V100 GPU TDP
 
 class TunableMLP(nn.Module):
     def __init__(self, in_feats: int, num_layers: int, num_neurons: int, dropout: float):
@@ -130,24 +130,50 @@ def load_and_fit_scalers():
     return num_scaler, target_scaler
 
 def get_cpu_specs(cpu_model: str) -> dict:
-    cpu_clean = cpu_model.lower() if isinstance(cpu_model, str) else ""
-    if "7900x" in cpu_clean:
-        return CPU_SPECS["7900X"]
-    elif "12450h" in cpu_clean:
-        return CPU_SPECS["12450H"]
-    elif "12650h" in cpu_clean:
-        return CPU_SPECS["12650H"]
-    return CPU_SPECS["default"]
+    score = get_cpu_passmark_score(cpu_model)
+    # Estimate TDP based on PassMark score
+    if score < 8000:
+        tdp = 15.0
+        idle = 3.0
+    elif score < 16000:
+        tdp = 45.0
+        idle = 8.0
+    elif score < 30000:
+        tdp = 65.0
+        idle = 10.0
+    elif score < 45000:
+        tdp = 125.0
+        idle = 15.0
+    else:
+        tdp = 170.0
+        idle = 17.0
+    threads = get_total_threads(cpu_model)
+    return {"tdp": tdp, "idle": idle, "threads": threads, "ram": 16000.0}
 
 def get_gpu_specs(gpu_model: str) -> dict:
-    gpu_clean = gpu_model.lower() if isinstance(gpu_model, str) else ""
-    if "5060" in gpu_clean:
-        return GPU_SPECS["5060"]
-    elif "3050" in gpu_clean:
-        return GPU_SPECS["3050"]
-    elif "4070" in gpu_clean:
-        return GPU_SPECS["4070"]
-    return GPU_SPECS["default"]
+    if not gpu_model:
+        return {"tdp": 100.0, "idle": 10.0}
+    score = get_gpu_score(gpu_model)
+    # Estimate GPU TDP based on Geekbench OpenCL score
+    if score < 25000:
+        tdp = 30.0
+        idle = 4.0
+    elif score < 50000:
+        tdp = 50.0
+        idle = 6.0
+    elif score < 80000:
+        tdp = 75.0
+        idle = 8.0
+    elif score < 130000:
+        tdp = 120.0
+        idle = 12.0
+    elif score < 180000:
+        tdp = 200.0
+        idle = 15.0
+    else:
+        tdp = 300.0
+        idle = 20.0
+    return {"tdp": tdp, "idle": idle}
 
 def get_total_threads(cpu_model: str) -> int:
     for k, v in TOTAL_THREADS_MAP.items():
@@ -253,27 +279,9 @@ Examples:
 
 def get_short_label(cpu_model: str, gpu_model: str, cores: int, is_gpu: bool) -> str:
     if is_gpu:
-        gpu_clean = gpu_model.lower() if isinstance(gpu_model, str) else ""
-        if "3050" in gpu_clean:
-            gpu_lbl = "RTX 3050"
-        elif "5060" in gpu_clean:
-            gpu_lbl = "RTX 5060 Ti"
-        elif "4070" in gpu_clean:
-            gpu_lbl = "RTX 4070"
-        else:
-            gpu_lbl = gpu_model.split()[-1] if isinstance(gpu_model, str) else "GPU"
-        return f"{gpu_lbl} (C={cores})"
+        return f"{gpu_model} (C={cores})"
     else:
-        cpu_clean = cpu_model.lower() if isinstance(cpu_model, str) else ""
-        if "12450h" in cpu_clean:
-            cpu_lbl = "i5-12450H"
-        elif "7900x" in cpu_clean:
-            cpu_lbl = "Ryzen 9 7900X"
-        elif "12650h" in cpu_clean:
-            cpu_lbl = "i7-12650H"
-        else:
-            cpu_lbl = cpu_model.split()[-1] if isinstance(cpu_model, str) else "CPU"
-        return f"{cpu_lbl} (C={cores})"
+        return f"{cpu_model} (C={cores})"
 
 def get_cpu_passmark_score(cpu_model: str) -> float:
     fallbacks = {
@@ -388,14 +396,18 @@ def predict_p_and_ram(workload_name: str, code: str) -> tuple:
     if not code:
         return 0.5, 1024.0
         
-    model_name = os.getenv("OLLAMA_MODEL_P_RAM", "nikosvolos2003/p-and-ram-tuned-ministral:latest")
-    system_msg = """You are an expert system performance and memory engineer.
+    model_name = os.getenv("OLLAMA_MODEL_P_RAM", "nikosvolos2003/p-and-ram-tuned-qwen:latest")
+    if "p-and-ram-tuned-ministral" in model_name:
+        system_msg = "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB."
+        prompt = f"WORKLOAD CODE:\n```python\n{code}```"
+    else:
+        system_msg = """You are an expert system performance and memory engineer.
 Your task is to analyze a Python script's source code and predict:
 1. Its Amdahl's Law parallelizable fraction 'p' (between 0.0 and 1.0).
 2. Its peak memory usage in Megabytes (MB).
 Output your evaluation ONLY as a valid JSON object matching the schema below. Do not include markdown formatting or code fences outside of the JSON."""
 
-    prompt = f"""WORKLOAD FILE: {workload_name}
+        prompt = f"""WORKLOAD FILE: {workload_name}
 WORKLOAD CODE:
 ```python
 {code}
@@ -491,121 +503,100 @@ def main():
         pairwise_runs = []
         is_gpu = bench.startswith("gpu_")
         
-        for i in range(num_runs):
-            ref_row = bench_df.iloc[i]
-            ref_cpu = ref_row['cpu_model']
-            ref_gpu = ref_row.get('gpu_model', None)
-            ref_cores = int(ref_row['cores'])
-            ref_watts = float(ref_row['average_watts'])
+        print(f"🧬 Evaluating {num_runs} target configurations for {bench}...")
+        target_runs = []
+        is_gpu = bench.startswith("gpu_")
+        
+        for j in range(num_runs):
+            tgt_row = bench_df.iloc[j]
+            tgt_cpu = tgt_row['cpu_model']
+            tgt_gpu = tgt_row.get('gpu_model', None)
+            tgt_cores = int(tgt_row['cores'])
+            tgt_watts = float(tgt_row['average_watts'])
             
-            # Ask score agent about reference hardware score
+            # Ask score agent about target hardware score
             if is_gpu:
-                ref_score = get_gpu_score(ref_gpu)
+                tgt_score = get_gpu_score(tgt_gpu)
             else:
-                ref_score = get_cpu_passmark_score(ref_cpu)
+                tgt_score = get_cpu_passmark_score(tgt_cpu)
                 
-            for j in range(num_runs):
-                if i == j:
-                    continue
-                    
-                tgt_row = bench_df.iloc[j]
-                tgt_cpu = tgt_row['cpu_model']
-                tgt_gpu = tgt_row.get('gpu_model', None)
-                tgt_cores = int(tgt_row['cores'])
-                tgt_watts = float(tgt_row['average_watts'])
+            # Resolve specs of target node (TDP, Idle, threads, ram capacity)
+            tgt_specs = get_cpu_specs(tgt_cpu)
+            tgt_tdp = tgt_specs["tdp"]
+            tgt_idle = tgt_specs["idle"]
+            tgt_total_threads = tgt_specs["threads"]
+            tgt_ram_capacity = tgt_specs["ram"]
+            
+            if is_gpu and tgt_gpu:
+                tgt_gpu_specs = get_gpu_specs(tgt_gpu)
+                tgt_tdp = tgt_gpu_specs["tdp"]
+                tgt_idle = tgt_gpu_specs["idle"]
+            
+            # --- Map local configurations to equivalent IBM POWER9 + V100 Node features ---
+            core_fraction = (1.0 - p_llm) + p_llm * (float(tgt_cores) / float(tgt_total_threads))
+            num_cores_req = core_fraction * 32.0
+            
+            num_gpus_req = 4.0 if (is_gpu and tgt_gpu) else 0.0
+            
+            # Use the VRAM/RAM predicted by p_and_ram_tuned_ministral scaled by node capacity fraction
+            mem_req = (float(ram_llm) / float(tgt_ram_capacity)) * 512000.0
+            
+            # bound constraints
+            num_cores_req = max(1.0, min(32.0, num_cores_req))
+            mem_req = max(8.0, min(512000.0, mem_req))
+            
+            x_raw = np.array([[num_cores_req, num_gpus_req, mem_req]], dtype=np.float32)
+            x_scaled = num_scaler.transform(x_raw)
+            
+            with torch.no_grad():
+                x_tensor = torch.tensor(x_scaled, dtype=torch.float32)
+                pred_scaled = model(x_tensor).numpy().item()
                 
-                # Resolve specs of target node (TDP, Idle, threads, ram capacity)
-                tgt_specs = get_cpu_specs(tgt_cpu)
-                tgt_tdp = tgt_specs["tdp"]
-                tgt_idle = tgt_specs["idle"]
-                tgt_total_threads = tgt_specs["threads"]
-                tgt_ram_capacity = tgt_specs["ram"]
-                
-                if is_gpu and tgt_gpu:
-                    tgt_gpu_specs = get_gpu_specs(tgt_gpu)
-                    tgt_tdp = tgt_gpu_specs["tdp"]
-                    tgt_idle = tgt_gpu_specs["idle"]
-                
-                # Ask score agent about target hardware score
-                if is_gpu:
-                    tgt_score = get_gpu_score(tgt_gpu)
-                else:
-                    tgt_score = get_cpu_passmark_score(tgt_cpu)
-                
-                # --- Map local configurations to equivalent IBM POWER9 + V100 Node features ---
-                # A single node of the datacenter contains 32 CPU cores, 4 V100 GPUs, and 512,000 MB RAM
-                # Use predicted parallel fraction p to damp core mapping under Amdahl's Law
-                core_fraction = (1.0 - p_llm) + p_llm * (float(tgt_cores) / float(tgt_total_threads))
-                num_cores_req = core_fraction * 32.0
-                
-                num_gpus_req = 4.0 if (is_gpu and tgt_gpu) else 0.0
-                
-                # Use the VRAM/RAM predicted by p_and_ram_tuned_ministral scaled by node capacity fraction
-                mem_req = (float(ram_llm) / float(tgt_ram_capacity)) * 512000.0
-                
-                # bound constraints
-                num_cores_req = max(1.0, min(32.0, num_cores_req))
-                mem_req = max(8.0, min(512000.0, mem_req))
-                
-                x_raw = np.array([[num_cores_req, num_gpus_req, mem_req]], dtype=np.float32)
-                x_scaled = num_scaler.transform(x_raw)
-                
-                with torch.no_grad():
-                    x_tensor = torch.tensor(x_scaled, dtype=torch.float32)
-                    pred_scaled = model(x_tensor).numpy().item()
-                    
-                watts_pred_mlp = target_scaler.inverse_transform(np.array([[pred_scaled]]))[0, 0].item()
-                
-                # --- Scale the predicted baseline power to the target node using score ratios ---
-                if is_gpu:
-                    # Scale using GPU Geekbench OpenCL score ratio relative to baseline V100 score (85,000)
-                    watts_scaled = watts_pred_mlp * (tgt_score / BASE_GPU_SCORE)
-                else:
-                    # Scale using CPU PassMark score ratio relative to baseline POWER9 score (32,000)
-                    watts_scaled = watts_pred_mlp * (tgt_score / BASE_CPU_SCORE)
-                
-                # --- Cap the prediction between the target hardware physical boundaries (Idle and TDP) ---
-                watts_pred_final = max(tgt_idle, min(tgt_tdp, watts_scaled))
-                
-                pairwise_runs.append({
-                    "ref_cpu": ref_cpu,
-                    "ref_gpu": ref_gpu,
-                    "ref_cores": ref_cores,
-                    "ref_watts": ref_watts,
-                    "ref_score": ref_score,
-                    "tgt_cpu": tgt_cpu,
-                    "tgt_gpu": tgt_gpu,
-                    "tgt_cores": tgt_cores,
-                    "tgt_score": tgt_score,
-                    "actual_watts": tgt_watts,
-                    "pred_mlp_w": watts_pred_final
-                })
+            watts_pred_mlp = target_scaler.inverse_transform(np.array([[pred_scaled]]))[0, 0].item()
+            
+            # --- Scale the predicted baseline power to the target node using TDP ratios ---
+            if is_gpu:
+                watts_scaled = watts_pred_mlp * (tgt_tdp / BASE_GPU_TDP)
+            else:
+                watts_scaled = watts_pred_mlp * (tgt_tdp / BASE_CPU_TDP)
+            
+            # --- Cap the prediction between the target hardware physical boundaries (Idle and TDP) ---
+            watts_pred_final = max(tgt_idle, min(tgt_tdp, watts_scaled))
+            
+            target_runs.append({
+                "tgt_cpu": tgt_cpu,
+                "tgt_gpu": tgt_gpu,
+                "tgt_cores": tgt_cores,
+                "tgt_score": tgt_score,
+                "actual_watts": tgt_watts,
+                "pred_mlp_w": watts_pred_final
+            })
                 
         # Calculate error metrics
-        actuals = [r["actual_watts"] for r in pairwise_runs]
-        preds_mlp = [r["pred_mlp_w"] for r in pairwise_runs]
+        actuals = [r["actual_watts"] for r in target_runs]
+        preds_mlp = [r["pred_mlp_w"] for r in target_runs]
         mape_mlp = calculate_mape(actuals, preds_mlp)
         
         simulation_results.append({
             "benchmark_name": bench,
             "mape_mlp": mape_mlp,
-            "combinations": pairwise_runs,
+            "runs": target_runs,
             "is_gpu": is_gpu
         })
         
         # Plot comparative errors
-        plt.figure(figsize=(12, 6))
-        sorted_runs = sorted(pairwise_runs, key=lambda x: x["pred_mlp_w"])
+        plt.figure(figsize=(10, 5))
+        sorted_runs = sorted(target_runs, key=lambda x: x["pred_mlp_w"])
         
-        ref_labels = [
-            f"Ref: {get_short_label(r['ref_cpu'], r['ref_gpu'], r['ref_cores'], is_gpu)}\nTgt: {get_short_label(r['tgt_cpu'], r['tgt_gpu'], r['tgt_cores'], is_gpu)}"
+        tgt_labels = [
+            get_short_label(r['tgt_cpu'], r['tgt_gpu'], r['tgt_cores'], is_gpu)
             for r in sorted_runs
         ]
         
         actual_watts = [r["actual_watts"] for r in sorted_runs]
         mlp_watts = [r["pred_mlp_w"] for r in sorted_runs]
         
-        x = np.arange(len(ref_labels))
+        x = np.arange(len(tgt_labels))
         width = 0.35
         
         plt.bar(x - width/2, actual_watts, width, label='Measured Actual Power', color='teal')
@@ -613,7 +604,7 @@ def main():
         
         plt.ylabel('Average Power (Watts)', fontsize=12)
         plt.title(f'System MLP Power Prediction Validation: {bench}', fontsize=12, fontweight='bold')
-        plt.xticks(x, ref_labels, rotation=45, ha='right', fontsize=8)
+        plt.xticks(x, tgt_labels, rotation=30, ha='right', fontsize=9)
         plt.legend(fontsize=10)
         plt.tight_layout()
         
@@ -626,16 +617,15 @@ def main():
     report_path = BASE_DIR / "prediction_report.md"
     with open(report_path, "w", encoding="utf-8") as f:
         f.write("# 📈 Performance Power Prediction Simulation Report (System MLP)\n\n")
-        f.write("This report validates the accuracy of the **ECEDiTS Local Orchestrator Bidding Agent** in predicting workload average power consumption (Watts) using the **System MLP (3 inputs: RAM, CPU cores, GPU cores)**. It performs an **exhaustive pairwise cross-validation**: for every workload, it treats each configuration in the dataset as the client reference, and predicts the target power using the trained MLP.\n\n")
+        f.write("This report validates the accuracy of the **ECEDiTS Local Orchestrator Bidding Agent** in predicting workload average power consumption (Watts) using the **System MLP (3 inputs: RAM, CPU cores, GPU cores)**. It maps the local node allocations to equivalent datacenter node utilization (scaled dynamically using the workload parallelizable fraction $p$ and peak RAM predicted by the **P & RAM Agent** `nikosvolos2003/p-and-ram-tuned-qwen:latest`), evaluates on the MLP, scales by the score ratios, and bounds by target node TDP capacities.\n\n")
         f.write("The hardware scores are dynamically extracted using the fine-tuned local **Score Agent** (`nikosvolos2003/hardware-extractor-tuned-ministral:latest`) matching entries in the PassMark and Nanoreview databases.\n\n")
-        f.write("To bridge the gap between cluster-scale datacenter training data (IBM POWER9 AC922 nodes with 4x V100 GPUs) and local single-node targets, the local allocations are mapped to equivalent datacenter node utilization (scaled dynamically using the workload parallelizable fraction $p$ and peak RAM predicted by the **P & RAM Agent** `nikosvolos2003/p-and-ram-tuned-ministral:latest`), evaluated on the MLP, scaled by the score ratios, and bounded by target node TDP capacities.\n\n")
         
         f.write("## Summary Statistics Table (System MLP Validation)\n\n")
-        f.write("| Workload Name | Target Type | Evaluated Combinations | System MLP MAPE |\n")
+        f.write("| Workload Name | Target Type | Evaluated Hardware Targets | System MLP MAPE |\n")
         f.write("| :--- | :---: | :---: | :---: |\n")
         for res in simulation_results:
             tgt_type = "GPU" if res['is_gpu'] else "CPU"
-            f.write(f"| `{res['benchmark_name']}` | {tgt_type} | {len(res['combinations'])} | **{res['mape_mlp']:.1f}%** |\n")
+            f.write(f"| `{res['benchmark_name']}` | {tgt_type} | {len(res['runs'])} | **{res['mape_mlp']:.1f}%** |\n")
             
         f.write("\n## Analytical Findings\n\n")
         for res in simulation_results:
@@ -643,13 +633,12 @@ def main():
             f.write(f"### 🎯 Case Study: `{res['benchmark_name']}` ({tgt_type} Workload)\n\n")
             f.write(f"- **System MLP MAPE**: `{res['mape_mlp']:.1f}%`  \n\n")
             
-            f.write("#### Permutations breakdown:\n\n")
-            f.write("| Reference Config (Score) | Target Config (Score) | Actual Watts | Predicted (System MLP) |\n")
-            f.write("| :--- | :--- | :---: | :---: |\n")
-            for run in res["combinations"]:
-                ref_lbl = f"{get_short_label(run['ref_cpu'], run['ref_gpu'], run['ref_cores'], res['is_gpu'])} ({run['ref_score']:,.0f})"
+            f.write("#### Hardware Targets Breakdown:\n\n")
+            f.write("| Target Config (Score) | Actual Watts | Predicted (System MLP) |\n")
+            f.write("| :--- | :---: | :---: |\n")
+            for run in res["runs"]:
                 tgt_lbl = f"{get_short_label(run['tgt_cpu'], run['tgt_gpu'], run['tgt_cores'], res['is_gpu'])} ({run['tgt_score']:,.0f})"
-                f.write(f"| {ref_lbl} | {tgt_lbl} | {run['actual_watts']:.2f}W | {run['pred_mlp_w']:.2f}W |\n")
+                f.write(f"| {tgt_lbl} | {run['actual_watts']:.2f}W | {run['pred_mlp_w']:.2f}W |\n")
             
             f.write(f"\n![System MLP scaling curve chart for {res['benchmark_name']}]({res['benchmark_name']}_exhaustive_predictions.png)\n\n")
             f.write("---\n\n")
@@ -660,14 +649,9 @@ def main():
     csv_out_path = BASE_DIR / "prediction_results_comparison.csv"
     csv_records = []
     for res in simulation_results:
-        for run in res["combinations"]:
+        for run in res["runs"]:
             csv_records.append({
                 "benchmark_name": res["benchmark_name"],
-                "reference_cpu": run["ref_cpu"],
-                "reference_gpu": run["ref_gpu"],
-                "reference_cores": run["ref_cores"],
-                "reference_score": run["ref_score"],
-                "reference_watts": run["ref_watts"],
                 "target_cpu": run["tgt_cpu"],
                 "target_gpu": run["tgt_gpu"],
                 "target_cores": run["tgt_cores"],
@@ -676,6 +660,7 @@ def main():
                 "predicted_mlp_w": run["pred_mlp_w"]
             })
     pd.DataFrame(csv_records).to_csv(csv_out_path, index=False)
+
     print(f"📊 Saved summary CSV to {csv_out_path}")
     print(f"\n✅ Simulation completed. Detailed report saved to {report_path}")
 

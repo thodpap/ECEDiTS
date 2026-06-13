@@ -46,6 +46,7 @@ python llama.cpp/convert_hf_to_gguf.py merged_model \
 
 # 5. Register the model locally in Ollama
 echo "📦 Registering model locally in Ollama..."
-ollama create p-and-ram-tuned-ministral -f ./Modelfile
+ollama create p-and-ram-tuned-qwen -f ./Modelfile
+ollama cp p-and-ram-tuned-qwen:latest nikosvolos2003/p-and-ram-tuned-qwen:latest
 
 echo "🎉 Pipeline Completed Successfully! Your model is registered locally. Run 'bash upload.sh' when you want to push it to Ollama Hub."

@@ -13,7 +13,7 @@ It is structured specifically to assist in compiling the final diploma thesis an
 *   **[gpu_scaling_evolution.md](file:///home/nikosthedev/Desktop/ECEDiTS/techincal_notes/gpu_scaling_evolution.md)**: Deep dive into the GPU execution scaling anomalies, Tensor Cores, VRAM bottlenecks, and model fine-tuning.
 *   **[score_llm_extraction.md](file:///home/nikosthedev/Desktop/ECEDiTS/techincal_notes/score_llm_extraction.md)**: Documentation of the local LLM score finder agent (`hardware-extractor-tuned-ministral`) and search space pre-filtering.
 *   **[telemetry_and_calibration.md](file:///home/nikosthedev/Desktop/ECEDiTS/techincal_notes/telemetry_and_calibration.md)**: The hardware telemetry monitor (`monitor.py`), RAPL permission configurations, and workload calibration (~120s steady-state profile).
-*   **[workload_prediction_and_fine_tuning.md](file:///home/nikosthedev/Desktop/ECEDiTS/techincal_notes/workload_prediction_and_fine_tuning.md)**: Fine-tuning details of the static code analysis agent (`p-and-ram-tuned-ministral`) and the PyTorch Power Multi-Layer Perceptron (MLP) architecture.
+*   **[workload_prediction_and_fine_tuning.md](file:///home/nikosthedev/Desktop/ECEDiTS/techincal_notes/workload_prediction_and_fine_tuning.md)**: Fine-tuning details of the static code analysis agent (`p-and-ram-tuned-qwen`) and the PyTorch Power Multi-Layer Perceptron (MLP) architecture.
 
 ---
 
@@ -40,7 +40,7 @@ timeline
 
 ### Phase 3: LLM & ML Prediction Pipeline
 *   **Key Commits**: `cac72ee` (Ministral agent fine-tuning & simulator), `81eb0f7` (Fine-tuning dataset tracking).
-*   **Our Way of Thinking**: Matching raw hardware strings to scores and predicting code parallelization ($p$) cannot be done via simple regex. We introduced local LLMs (`ministral-3:3b` and `qwen2.5:7b`) on Ollama. To overcome score hallucination, we implemented a **Top-10 database candidate filter** inside the prompt. We then utilized **Unsloth QLoRA** to fine-tune the Ministral model on code scripts, allowing it to output the parallel fraction $p$ and RAM limits statically.
+*   **Our Way of Thinking**: Matching raw hardware strings to scores and predicting code parallelization ($p$) cannot be done via simple regex. We introduced local LLMs (`ministral-3:3b` and `qwen2.5:7b`) on Ollama. To overcome score hallucination, we implemented a **Top-10 database candidate filter** inside the prompt. We then utilized **Unsloth QLoRA** to fine-tune the Qwen model on code scripts, allowing it to output the parallel fraction $p$ and RAM limits statically.
 
 ### Phase 4: Hardware-Aware Scaling Tweaks (Latest Breakthrough)
 *   **Key Commits**: *Current Branch* (Score scaling correction, laptop thermal penalties).

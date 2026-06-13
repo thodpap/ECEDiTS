@@ -99,7 +99,7 @@ def predict_p_and_ram(workload_name: str) -> tuple[float, float]:
         print(f"[predict_agent] Could not load workload code for {workload_name}. Using default p=0.5, RAM=1024 MB")
         return 0.5, 1024.0
 
-    model_name = os.getenv("OLLAMA_MODEL_P_RAM", "nikosvolos2003/p-and-ram-tuned-ministral:latest")
+    model_name = os.getenv("OLLAMA_MODEL_P_RAM", "nikosvolos2003/p-and-ram-tuned-qwen:latest")
     ollama_host = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")
 
     # Ensure Ollama has the model running
@@ -109,7 +109,7 @@ def predict_p_and_ram(workload_name: str) -> tuple[float, float]:
         print(f"[predict_agent] Ollama initialization check failed: {runtime_err}. Using default p=0.5, RAM=1024 MB")
         return 0.5, 1024.0
 
-    if model_name == "p-and-ram-tuned-ministral":
+    if "p-and-ram-tuned-ministral" in model_name:
         system_msg = "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB."
         prompt = f"WORKLOAD CODE:\n```python\n{code}```"
     else:

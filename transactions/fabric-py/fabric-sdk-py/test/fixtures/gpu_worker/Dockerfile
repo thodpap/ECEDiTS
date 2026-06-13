@@ -17,7 +17,7 @@ RUN curl -fsSL https://ollama.com/install.sh | sh
 
 ENV OLLAMA_HOST=http://127.0.0.1:11434
 ENV OLLAMA_MODEL=nikosvolos2003/hardware-extractor-tuned-ministral:latest
-ENV OLLAMA_MODEL_P_RAM=nikosvolos2003/p-and-ram-tuned-ministral:latest
+ENV OLLAMA_MODEL_P_RAM=nikosvolos2003/p-and-ram-tuned-qwen:latest
 
 # Pre-install model in image so each container is immediately ready.
 RUN set -eux; \

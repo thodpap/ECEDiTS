@@ -21,7 +21,7 @@ ENV OLLAMA_HOST=0.0.0.0:11434
 RUN (ollama serve > /tmp/ollama.log 2>&1 &) \
     && sleep 5 \
     && ollama pull nikosvolos2003/hardware-extractor-tuned-ministral:latest \
-    && ollama pull nikosvolos2003/p-and-ram-tuned-ministral:latest \
+    && ollama pull nikosvolos2003/p-and-ram-tuned-qwen:latest \
     && pkill ollama
 
 # Copy requirements and install

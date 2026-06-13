@@ -445,7 +445,7 @@ def predict_p_value(workload_name: str, total_cores: int, num_gpus: int) -> floa
         print(f"DEBUG: Could not load workload code for {workload_name}, using default p=0.5")
         return 0.5
         
-    model_name = os.getenv("OLLAMA_MODEL_P_RAM", "nikosvolos2003/p-and-ram-tuned-ministral:latest")
+    model_name = os.getenv("OLLAMA_MODEL_P_RAM", "nikosvolos2003/p-and-ram-tuned-qwen:latest")
     
     system_msg = """You are an expert system performance engineer.
 Your task is to analyze a Python script's source code and predict its Amdahl's Law parallelizable fraction 'p' (between 0.0 and 1.0) on a target worker node.
@@ -586,15 +586,83 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
     execution_time = float(client_time) * scaling_factor
     print(f"DEBUG: [FIND_PRICE] Amdahl's Law dampener applied: p={p:.3f}, scaling_factor={scaling_factor:.4f} -> execution time: {execution_time:.2f}s")
     
-    job_features = get_system_features(total_cores, total_memory_mb, num_gpus, run_time=execution_time)
+    # Estimate target hardware specs dynamically from PassMark / OpenCL score
+    if MODE == "gpu":
+        if my_score < 25000:
+            my_tdp = 30.0
+            my_idle = 4.0
+        elif my_score < 50000:
+            my_tdp = 50.0
+            my_idle = 6.0
+        elif my_score < 80000:
+            my_tdp = 75.0
+            my_idle = 8.0
+        elif my_score < 130000:
+            my_tdp = 120.0
+            my_idle = 12.0
+        elif my_score < 180000:
+            my_tdp = 200.0
+            my_idle = 15.0
+        else:
+            my_tdp = 300.0
+            my_idle = 20.0
+    else:
+        if my_score < 8000:
+            my_tdp = 15.0
+            my_idle = 3.0
+        elif my_score < 16000:
+            my_tdp = 45.0
+            my_idle = 8.0
+        elif my_score < 30000:
+            my_tdp = 65.0
+            my_idle = 10.0
+        elif my_score < 45000:
+            my_tdp = 125.0
+            my_idle = 15.0
+        else:
+            my_tdp = 170.0
+            my_idle = 17.0
+
+    my_total_threads = get_total_threads(model_name)
+    try:
+        import psutil
+        my_ram_capacity = float(psutil.virtual_memory().total) / (1024.0 * 1024.0)
+    except Exception:
+        my_ram_capacity = 64000.0 if my_score > 30000 else 16000.0
+
+    # Project raw job allocations to the baseline datacenter node features (IBM POWER9 + V100)
+    core_fraction = (1.0 - p) + p * (float(total_cores) / float(my_total_threads))
+    num_cores_req = core_fraction * 32.0
+    num_cores_req = max(1.0, min(32.0, num_cores_req))
+    
+    num_gpus_req = 4.0 if MODE == "gpu" else 0.0
+    
+    mem_req = (float(total_memory_mb) / float(my_ram_capacity)) * 512.0
+    mem_req = max(8.0, min(512.0, mem_req))
+    
+    job_features = {
+        "num_cores_req": num_cores_req,
+        "num_gpus_req": num_gpus_req,
+        "num_nodes_req": 1.0,
+        "mem_req": mem_req, # in GB
+        "num_tasks": 0,
+        "run_time": execution_time,
+        "shared": 0,
+        "priority": 99175,
+        "partition": 1,
+    }
     
     # Try to use actual ML model for power prediction
     debug_msg = ""
     try:
-        watts_prediction = predict_power(job_features)
-        # Format features for debug message
-        feat_str = ", ".join([f"{k}={v}" for k, v in job_features.items()])
-        debug_msg = f"🔮 [MLP INFO] Inputs: [{feat_str}] -> Predicted Outcome: {watts_prediction:.2f} Watts (Amdahl's Law fraction p: {p:.3f})"
+        watts_raw = predict_power(job_features)
+        
+        # Scale by TDP ratio and bound physically
+        watts_scaled = watts_raw * (my_tdp / 300.0)
+        watts_prediction = max(my_idle, min(my_tdp, watts_scaled))
+        
+        feat_str = f"num_cores_req={num_cores_req:.2f}, num_gpus_req={num_gpus_req:.1f}, mem_req={mem_req:.2f}GB"
+        debug_msg = f"🔮 [MLP INFO] Projected Inputs: [{feat_str}] -> Raw MLP: {watts_raw:.2f}W, Scaled: {watts_prediction:.2f} Watts (Estimated TDP: {my_tdp:.0f}W, Idle: {my_idle:.0f}W, dampener p: {p:.3f})"
     except Exception as e:
         debug_msg = f"⚠️ [CONFIRMATION] ML Power prediction pipeline failed with ERROR: {e}; using hardcoded fallback (1000.0 Watts)."
         import traceback
