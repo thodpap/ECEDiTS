@@ -560,7 +560,7 @@ def main():
                 # Apply workload activity factor for memory-bound GPU workloads
                 if bench and "memory" in bench.lower():
                     active_power = max(0.0, watts_scaled - tgt_idle)
-                    watts_scaled = active_power * 0.40 + tgt_idle
+                    watts_scaled = active_power * 0.20 + tgt_idle
             else:
                 watts_scaled = watts_pred_mlp * (tgt_tdp / BASE_CPU_TDP)
             

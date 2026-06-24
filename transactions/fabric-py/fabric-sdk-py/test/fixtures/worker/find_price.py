@@ -673,7 +673,7 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
         # Apply workload activity factor for memory-bound GPU workloads
         if MODE == "gpu" and workload_name and "memory" in workload_name.lower():
             active_power = max(0.0, watts_scaled - my_idle)
-            watts_scaled = active_power * 0.40 + my_idle
+            watts_scaled = active_power * 0.20 + my_idle
             
         watts_prediction = max(my_idle, min(my_tdp, watts_scaled))
         

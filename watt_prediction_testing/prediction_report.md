@@ -14,7 +14,7 @@ The hardware scores are dynamically extracted using the fine-tuned local **Score
 | `cpu_compression` | CPU | 5 | **32.4%** |
 | `cpu_prime_search` | CPU | 5 | **32.0%** |
 | `gpu_fft_stress` | GPU | 3 | **7.7%** |
-| `gpu_memory_stress` | GPU | 3 | **81.5%** |
+| `gpu_memory_stress` | GPU | 3 | **13.4%** |
 | `gpu_matrix_mul` | GPU | 5 | **21.7%** |
 
 ## Analytical Findings
@@ -127,15 +127,15 @@ The hardware scores are dynamically extracted using the fine-tuned local **Score
 
 ### 🎯 Case Study: `gpu_memory_stress` (GPU Workload)
 
-- **System LightGBM MAPE**: `81.5%`  
+- **System LightGBM MAPE**: `13.4%`  
 
 #### Hardware Targets Breakdown:
 
 | Target Config (Score) | Actual Watts | Predicted (System LightGBM) |
 | :--- | :---: | :---: |
-| NVIDIA GeForce RTX 4070 Laptop GPU (C=16) (115,081) | 52.70W | 114.01W |
-| NVIDIA GeForce RTX 5060 Ti (C=24) (148,626) | 102.96W | 187.02W |
-| NVIDIA GeForce RTX 3050 Laptop GPU (C=12) (65,121) | 48.87W | 71.56W |
+| NVIDIA GeForce RTX 4070 Laptop GPU (C=16) (115,081) | 52.70W | 63.00W |
+| NVIDIA GeForce RTX 5060 Ti (C=24) (148,626) | 102.96W | 101.01W |
+| NVIDIA GeForce RTX 3050 Laptop GPU (C=12) (65,121) | 48.87W | 39.78W |
 
 ![System LightGBM scaling curve chart for gpu_memory_stress](gpu_memory_stress_exhaustive_predictions.png)
 
