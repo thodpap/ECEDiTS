@@ -148,32 +148,58 @@ tasks = [
         "filename_prefix": "system_mlp"
     },
     # --- LightGBM ---
-
     {
-        "name": "LightGBM",
+        "name": "LightGBM (n=300, leaves=255)",
         "dir": "lightgbm_approach",
         "script": "lightgbm_prediction.py",
-        "args": ["--csv", "../datasets/job_table.csv", "--target_scaling"],
+        "args": ["--csv", "../datasets/job_table.csv", "--target_scaling", "--n_estimators", "300", "--max_depth", "10", "--num_leaves", "255", "--learning_rate", "0.02"],
+        "csv_out": "future_predictions_with_errors_job_table.csv",
+        "model_files": [],
+        "filename_prefix": "lgbm_300"
+    },
+    {
+        "name": "LightGBM (n=600, leaves=511)",
+        "dir": "lightgbm_approach",
+        "script": "lightgbm_prediction.py",
+        "args": ["--csv", "../datasets/job_table.csv", "--target_scaling", "--n_estimators", "600", "--max_depth", "15", "--num_leaves", "511", "--learning_rate", "0.02"],
         "csv_out": "future_predictions_with_errors_job_table.csv",
         "model_files": ["lgbm_model.joblib"],
         "filename_prefix": "lightgbm"
     },
     # --- Random Forest ---
     {
-        "name": "Random Forest",
+        "name": "Random Forest (n=100, depth=20)",
         "dir": "random_forest_approach",
         "script": "random_forest_prediction.py",
-        "args": ["--csv", "../datasets/job_table.csv", "--target_scaling"],
+        "args": ["--csv", "../datasets/job_table.csv", "--target_scaling", "--n_estimators", "100", "--max_depth", "20", "--min_samples_split", "20", "--min_samples_leaf", "8"],
+        "csv_out": "future_predictions_with_errors_job_table.csv",
+        "model_files": [],
+        "filename_prefix": "rf_100"
+    },
+    {
+        "name": "Random Forest (n=300, depth=35)",
+        "dir": "random_forest_approach",
+        "script": "random_forest_prediction.py",
+        "args": ["--csv", "../datasets/job_table.csv", "--target_scaling", "--n_estimators", "300", "--max_depth", "35", "--min_samples_split", "15", "--min_samples_leaf", "6"],
         "csv_out": "future_predictions_with_errors_job_table.csv",
         "model_files": ["rf_model.joblib"],
         "filename_prefix": "random_forest"
     },
     # --- 1D CNN ---
     {
-        "name": "1D CNN",
+        "name": "1D CNN (lr=1e-4, patience=3)",
         "dir": "cnn_approach",
         "script": "cnn_power_prediction.py",
-        "args": ["--csv", "../datasets/job_table.csv", "--target_scaling", "--epochs", "50", "--patience", "3", "--batch_size", "2048", "--device", "cuda"],
+        "args": ["--csv", "../datasets/job_table.csv", "--target_scaling", "--epochs", "50", "--patience", "3", "--batch_size", "2048", "--learning_rate", "1e-4", "--device", "cuda"],
+        "csv_out": "future_predictions_with_errors_job_table.csv",
+        "model_files": [],
+        "filename_prefix": "cnn_1e4"
+    },
+    {
+        "name": "1D CNN (lr=1e-3, patience=6)",
+        "dir": "cnn_approach",
+        "script": "cnn_power_prediction.py",
+        "args": ["--csv", "../datasets/job_table.csv", "--target_scaling", "--epochs", "80", "--patience", "6", "--batch_size", "2048", "--learning_rate", "1e-3", "--device", "cuda"],
         "csv_out": "future_predictions_with_errors_job_table.csv",
         "model_files": ["best_cnn.pt", "cnn_power_predictor.pth"],
         "filename_prefix": "cnn"
@@ -268,6 +294,7 @@ md_lines = [
 
 model_order = [
     "Mean Baseline",
+    "System MLP (3 inputs)",
     "MLP Arch A (n=256)",
     "MLP Arch A (n=512)",
     "MLP Arch A (n=1024)",
@@ -276,9 +303,12 @@ model_order = [
     "MLP Arch B (n=512)",
     "MLP Arch B (n=1024)",
     "MLP Arch B (n=2048)",
-    "LightGBM",
-    "Random Forest",
-    "1D CNN"
+    "LightGBM (n=300, leaves=255)",
+    "LightGBM (n=600, leaves=511)",
+    "Random Forest (n=100, depth=20)",
+    "Random Forest (n=300, depth=35)",
+    "1D CNN (lr=1e-4, patience=3)",
+    "1D CNN (lr=1e-3, patience=6)"
 ]
 
 for name in model_order:

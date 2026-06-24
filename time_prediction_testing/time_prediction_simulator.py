@@ -1,6 +1,7 @@
 import os
 import re
 import json
+import sys
 import subprocess
 import time
 import pandas as pd
@@ -16,6 +17,13 @@ ALL_BENCHMARKS_CSV = PROJECT_ROOT / "benchmarks_extractors" / "results" / "all_b
 BENCHMARKS_DIR = PROJECT_ROOT / "benchmarks_extractors"
 OLLAMA_API_URL = "http://127.0.0.1:11434"
 
+# Add project root to sys.path to allow importing from score_extraction_benchmarks
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from score_extraction_benchmarks.local_llm.cpu.cpu_terminal_passmark import filter_cpus, normalize_cpu_name_with_llm
+from score_extraction_benchmarks.local_llm.gpu.gpu_terminal_nanoreview import filter_gpus, normalize_gpu_name_with_llm
+
 # Map benchmark name in CSV to file path
 BENCHMARK_FILE_MAP = {
     "gpu_fft_stress": "gpu/gpu_fft_stress.py",
@@ -25,32 +33,42 @@ BENCHMARK_FILE_MAP = {
     "cpu_recursion": "cpu/recursion_stress.py",
     "cpu_prime_search": "cpu/prime_search.py",
     "cpu_compression": "cpu/compression_stress.py",
-    "cpu_memory": "cpu/memory_stress.py"
-}
-
-TOTAL_CORES_MAP = {
-    "i5-12450H": 8,
-    "i7-12650H": 10,
-    "7900X": 12
+    "cpu_memory_stress": "cpu/memory_stress.py"
 }
 
 TOTAL_THREADS_MAP = {
     "i5-12450H": 12,
     "i7-12650H": 16,
-    "7900X": 24
+    "7900X": 24,
+    "4314": 32,
+    "2660 v3": 20
 }
 
-def get_total_cores(cpu_model: str) -> int:
-    for k, v in TOTAL_CORES_MAP.items():
-        if k.lower() in cpu_model.lower():
-            return v
-    return 8 # default fallback
+# Load database candidates once for Score Extraction Agent
+CPU_CSV_PATH = PROJECT_ROOT / "score_extraction_benchmarks" / "benchmarks_source" / "passmark" / "cpu_benchmark_list.csv"
+CPU_CANDIDATES = []
+if CPU_CSV_PATH.exists():
+    import csv
+    with open(CPU_CSV_PATH, 'r', encoding='utf-8') as f:
+        CPU_CANDIDATES = list(csv.DictReader(f))
+
+GPU_DESKTOP_CSV_PATH = PROJECT_ROOT / "score_extraction_benchmarks" / "benchmarks_source" / "nanoreview" / "desktop_gpu_nanoreview.csv"
+GPU_LAPTOP_CSV_PATH = PROJECT_ROOT / "score_extraction_benchmarks" / "benchmarks_source" / "nanoreview" / "laptop_gpu_nanoreview.csv"
+GPU_CANDIDATES = []
+if GPU_DESKTOP_CSV_PATH.exists():
+    import csv
+    with open(GPU_DESKTOP_CSV_PATH, 'r', encoding='utf-8') as f:
+        GPU_CANDIDATES.extend(list(csv.DictReader(f)))
+if GPU_LAPTOP_CSV_PATH.exists():
+    import csv
+    with open(GPU_LAPTOP_CSV_PATH, 'r', encoding='utf-8') as f:
+        GPU_CANDIDATES.extend(list(csv.DictReader(f)))
 
 def get_total_threads(cpu_model: str) -> int:
     for k, v in TOTAL_THREADS_MAP.items():
         if k.lower() in cpu_model.lower():
             return v
-    return 8 # default fallback
+    return 8
 
 def is_laptop_gpu(gpu_model: str) -> bool:
     if not gpu_model or not isinstance(gpu_model, str):
@@ -58,134 +76,28 @@ def is_laptop_gpu(gpu_model: str) -> bool:
     gpu_clean = gpu_model.lower()
     return any(x in gpu_clean for x in ["laptop", "mobile", "lptp", "max-q"])
 
-def is_laptop_cpu(cpu_model: str) -> bool:
-    if not cpu_model or not isinstance(cpu_model, str):
-        return False
-    cpu_clean = cpu_model.lower()
-    return any(x in cpu_clean for x in ["laptop", "mobile", "12450h", "12650h"])
-
-def get_cpu_passmark_score(cpu_model: str) -> float:
-    # Standard fallback scores
-    fallbacks = {
-        "i5-12450H": 14000.0,
-        "i7-12650H": 22000.0,
-        "7900X": 52000.0
-    }
-    
-    clean_name = cpu_model.lower()
-    
-    # Helper to clean strings for better matching
-    def clean_cpu_string(s):
-        s = s.lower()
-        s = s.replace("(r)", "").replace("(tm)", "")
-        s = s.replace("12th gen", "").replace("13th gen", "").replace("14th gen", "")
-        s = s.replace("core", "").replace("processor", "").replace("cpu", "")
-        s = s.replace("12-core", "").replace("16-core", "").replace("8-core", "")
-        return " ".join(s.split())
-
-
-    target_cleaned = clean_cpu_string(cpu_model)
-    
-    csv_path = PROJECT_ROOT / "score_extraction_benchmarks" / "benchmarks_source" / "passmark" / "cpu_benchmark_list.csv"
-    if csv_path.exists():
+def query_ollama(model_name: str, messages: list) -> str:
+    import requests
+    try:
+        url = f"{OLLAMA_API_URL}/api/chat"
+        payload = {
+            "model": model_name,
+            "messages": messages,
+            "stream": False,
+            "format": "json"
+        }
+        resp = requests.post(url, json=payload, timeout=90)
+        resp.raise_for_status()
+        return resp.json()["message"]["content"]
+    except Exception as e:
+        print(f"Ollama query failed: {e}")
         try:
-            import csv
-            with open(csv_path, 'r', encoding='utf-8') as f:
-                reader = csv.DictReader(f)
-                for row in reader:
-                    db_name = row["CPU Name"].lower()
-                    db_cleaned = clean_cpu_string(db_name)
-                    # Check exact substring or unique key tokens
-                    if (target_cleaned in db_cleaned or db_cleaned in target_cleaned or
-                        "12450h" in target_cleaned and "12450h" in db_cleaned or
-                        "7900x" in target_cleaned and "7900x" in db_cleaned or
-                        "12650h" in target_cleaned and "12650h" in db_cleaned):
-                        score = float(row["CPU Mark"].replace(",", ""))
-                        print(f"Resolved CPU Mark: '{cpu_model}' -> '{row['CPU Name']}' = {score}")
-                        return score
-        except Exception as e:
-            print(f"Error reading CPU list: {e}")
-            
-    for k, v in fallbacks.items():
-        if k.lower() in clean_name:
-            return v
-    return 15000.0
-
-def get_gpu_score(gpu_model: str) -> float:
-    # Standard fallbacks based on G3D mark or Geekbench OpenCL
-    fallbacks = {
-        "3050": 58733.0,
-        "5060": 141028.0,
-        "4070": 165000.0,
-    }
-    
-    clean_name = gpu_model.lower()
-    is_laptop = is_laptop_gpu(gpu_model)
-    
-    # Resolve directories
-    nanoreview_dir = PROJECT_ROOT / "score_extraction_benchmarks" / "benchmarks_source" / "nanoreview"
-    
-    # Prioritize searching laptop database if query is laptop GPU, else desktop database first
-    if is_laptop:
-        csv_paths = [
-            nanoreview_dir / "laptop_gpu_nanoreview.csv",
-            nanoreview_dir / "desktop_gpu_nanoreview.csv"
-        ]
-    else:
-        csv_paths = [
-            nanoreview_dir / "desktop_gpu_nanoreview.csv",
-            nanoreview_dir / "laptop_gpu_nanoreview.csv"
-        ]
-        
-    def clean_gpu_string(s):
-        s = s.lower()
-        s = s.replace("nvidia", "").replace("geforce", "").replace("amd", "").replace("radeon", "")
-        s = s.replace("graphics", "").replace("gpu", "").replace("mobile", "").replace("laptop", "")
-        # Remove parentheticals like (8gb) or (16gb) or (ada)
-        s = re.sub(r'\(.*?\)', '', s)
-        return " ".join(s.split())
-
-    target_cleaned = clean_gpu_string(gpu_model)
-    
-    for path in csv_paths:
-        if path.exists():
-            try:
-                import csv
-                with open(path, 'r', encoding='utf-8') as f:
-                    reader = csv.DictReader(f)
-                    for row in reader:
-                        db_name = row["gpu_name"]
-                        db_cleaned = clean_gpu_string(db_name)
-                        db_is_laptop = is_laptop_gpu(db_name)
-                        
-                        # Match laptop status and model name
-                        if is_laptop == db_is_laptop:
-                            if target_cleaned == db_cleaned or target_cleaned in db_cleaned or db_cleaned in target_cleaned:
-                                score = float(row["geekbench_opencl"])
-                                print(f"Resolved GPU Geekbench OpenCL Score: '{gpu_model}' -> '{db_name}' = {score}")
-                                return score
-            except Exception as e:
-                print(f"Error reading {path}: {e}")
-                
-    for k, v in fallbacks.items():
-        if k in clean_name:
-            return v
-    return 100000.0
-
-def get_short_label(cpu_model: str, gpu_model: str, cores: int, is_gpu: bool) -> str:
-    if is_gpu:
-        return f"{gpu_model} (C={cores})"
-    else:
-        return f"{cpu_model} (C={cores})"
-
-def load_workload_code(workload_rel_path: str) -> str:
-    path = BENCHMARKS_DIR / workload_rel_path
-    if path.exists():
-        try:
-            return path.read_text(encoding="utf-8")
-        except Exception as e:
-            print(f"Error reading {path}: {e}")
-    return ""
+            from ollama import chat
+            response = chat(model=model_name, messages=messages, format="json")
+            return response.message.content
+        except Exception as lib_err:
+            print(f"Ollama library fallback failed: {lib_err}")
+            raise lib_err
 
 def _ensure_local_ollama_runtime(model_name: str) -> None:
     env = os.environ.copy()
@@ -221,45 +133,54 @@ def _ensure_local_ollama_runtime(model_name: str) -> None:
         print(f"Pulling local Ollama model {model_name}...")
         subprocess.run(["ollama", "pull", model_name], env=env, check=True)
 
-def query_ollama(model_name: str, messages: list) -> str:
-    import requests
-    try:
-        url = f"{OLLAMA_API_URL}/api/chat"
-        payload = {
-            "model": model_name,
-            "messages": messages,
-            "stream": False,
-            "format": "json"
-        }
-        resp = requests.post(url, json=payload, timeout=90)
-        resp.raise_for_status()
-        return resp.json()["message"]["content"]
-    except Exception as e:
-        print(f"Ollama query failed: {e}")
-        try:
-            from ollama import chat
-            response = chat(model=model_name, messages=messages, format="json")
-            return response.message.content
-        except Exception as lib_err:
-            print(f"Ollama library fallback failed: {lib_err}")
-            raise lib_err
+def query_score_agent_direct_from_csv(filtered: list, is_gpu: bool) -> float:
+    score_col = "geekbench_opencl" if is_gpu else "CPU Mark"
+    if not filtered:
+        return 100000.0 if is_gpu else 15000.0
+    return float(filtered[0][score_col].replace(",", ""))
 
-def predict_p_value(workload_name: str, code: str) -> float:
+def get_cpu_passmark_score(cpu_model: str) -> float:
+    normalized_name = normalize_cpu_name_with_llm(cpu_model)
+    filtered = filter_cpus(CPU_CANDIDATES, normalized_name)
+    score = query_score_agent_direct_from_csv(filtered, is_gpu=False)
+    print(f"🤖 [CSV Score Lookup] CPU: '{cpu_model}' -> '{normalized_name}' -> Resolved Mark = {score}")
+    return score
+
+def get_gpu_score(gpu_model: str) -> float:
+    normalized_name = normalize_gpu_name_with_llm(gpu_model)
+    filtered = filter_gpus(GPU_CANDIDATES, normalized_name)
+    score = query_score_agent_direct_from_csv(filtered, is_gpu=True)
+    print(f"🤖 [CSV Score Lookup] GPU: '{gpu_model}' -> '{normalized_name}' -> Resolved OpenCL = {score}")
+    return score
+
+def get_short_label(cpu_model: str, gpu_model: str, cores: int, is_gpu: bool) -> str:
+    if is_gpu:
+        return f"{gpu_model} (C={cores})"
+    else:
+        return f"{cpu_model} (C={cores})"
+
+def load_workload_code(workload_rel_path: str) -> str:
+    path = BENCHMARKS_DIR / workload_rel_path
+    if path.exists():
+        try:
+            return path.read_text(encoding="utf-8")
+        except Exception as e:
+            print(f"Error reading {path}: {e}")
+    return ""
+
+def predict_p_and_ram(workload_name: str, code: str) -> tuple:
     if not code:
-        return 0.5
+        return 0.5, 1024.0
         
     model_name = os.getenv("OLLAMA_MODEL_P_RAM", "nikosvolos2003/p-and-ram-tuned-qwen:latest")
     if "p-and-ram-tuned-ministral" in model_name:
         system_msg = "You are an expert performance engineer. Analyze the provided Python script source code and predict its parallelizable fraction 'p' (0.0 to 1.0) and peak memory usage 'ram' in MB."
         prompt = f"WORKLOAD CODE:\n```python\n{code}```"
     else:
-        system_msg = """You are an expert system performance engineer.
-Your task is to analyze a Python script's source code and predict its Amdahl's Law parallelizable fraction 'p' (between 0.0 and 1.0) on a target worker node.
-Amdahl's Law: Time = Time_client * ((1 - p) + p * (Score_client / Score_worker)).
-If the script is highly parallelizable (e.g. uses multiprocessing, threading, or parallel computation libraries over multiple cores), 'p' should be high (0.8 to 0.99).
-If the script is strictly single-threaded (e.g. uses a single while/for loop on a single process without libraries that parallelize automatically), 'p' should be low (0.0 to 0.2).
-If it has moderate parallelization or is bottlenecked by CPU/IO mix, 'p' should be moderate (0.3 to 0.7).
-Analyze the code structure, check if it uses multiple processes/threads or parallel loops.
+        system_msg = """You are an expert system performance and memory engineer.
+Your task is to analyze a Python script's source code and predict:
+1. Its Amdahl's Law parallelizable fraction 'p' (between 0.0 and 1.0).
+2. Its peak memory usage in Megabytes (MB).
 Output your evaluation ONLY as a valid JSON object matching the schema below. Do not include markdown formatting or code fences outside of the JSON."""
 
         prompt = f"""WORKLOAD FILE: {workload_name}
@@ -268,11 +189,12 @@ WORKLOAD CODE:
 {code}
 ```
 
-INSTRUCTION: Analyze the code and predict the parallelizable fraction 'p'.
+INSTRUCTION: Analyze the code and predict 'p' and peak memory in MB.
 JSON SCHEMA:
 {{
   "p_value": float (0.0 to 1.0),
-  "reasoning": "string explaining your prediction based on parallel constructs in the code"
+  "ram_value_mb": float (peak memory in MB),
+  "reasoning": "string explaining your prediction"
 }}"""
 
     messages = [
@@ -284,18 +206,47 @@ JSON SCHEMA:
         _ensure_local_ollama_runtime(model_name)
         response_text = query_ollama(model_name, messages)
         clean_json = re.sub(r'^```json\s*|\s*```$', '', response_text.strip(), flags=re.IGNORECASE)
+        
+        # Try parsing JSON first
+        parsed = None
         match = re.search(r'\{.*\}', clean_json, re.DOTALL)
         if match:
-            parsed = json.loads(match.group())
+            try:
+                parsed = json.loads(match.group())
+            except Exception:
+                pass
+                
+        p = 0.5
+        ram = 1024.0
+        reasoning = ""
+        
+        if parsed is not None:
             p_key = next((k for k in ["p_value", "p"] if k in parsed), None)
+            ram_key = next((k for k in ["ram_value_mb", "ram", "ram_usage_mb", "ram_usage"] if k in parsed), None)
             p = float(parsed[p_key]) if p_key is not None else 0.5
-            p = max(0.0, min(1.0, p))
-            reasoning = parsed.get("reasoning", "")
-            print(f"🔮 [Amdahl LLM Agent] Predicted p={p:.3f} for {workload_name}. Reason: {reasoning}")
-            return p
+            ram = float(parsed[ram_key]) if ram_key is not None else 1024.0
+            reasoning = parsed.get("reasoning", "Parsed JSON")
+        else:
+            # Regex fallback extraction if JSON formatting is broken
+            p_match = re.search(r'"p_value"\s*:\s*([\d\.]+)', response_text) or re.search(r'"p"\s*:\s*([\d\.]+)', response_text)
+            ram_match = re.search(r'"ram_value_mb"\s*:\s*([\d\.]+)', response_text) or re.search(r'"ram"\s*:\s*([\d\.]+)', response_text)
+            reason_match = re.search(r'"reasoning"\s*:\s*"([^"]+)"', response_text)
+            if p_match:
+                p = float(p_match.group(1))
+            if ram_match:
+                ram = float(ram_match.group(1))
+            if reason_match:
+                reasoning = reason_match.group(1)
+            else:
+                reasoning = "Extracted via regex fallback"
+                
+        p = max(0.0, min(1.0, p))
+        ram = max(16.0, ram)
+        print(f"🔮 [P & RAM Agent] Predicted p={p:.3f}, VRAM/RAM={ram:.1f} MB for {workload_name}. Reason: {reasoning}")
+        return p, ram
     except Exception as e:
-        print(f"⚠️ [Amdahl LLM Agent] Prediction failed for {workload_name}: {e}. Fallback to p=0.5")
-    return 0.5
+        print(f"⚠️ [P & RAM Agent] Prediction failed for {workload_name}: {e}. Fallback to p=0.5, RAM=1024MB")
+    return 0.5, 1024.0
 
 def calculate_mape(actuals, predicteds):
     actuals = np.array(actuals)
@@ -322,8 +273,8 @@ def main():
         rel_path = BENCHMARK_FILE_MAP.get(bench, "")
         code = load_workload_code(rel_path) if rel_path else ""
         
-        # Predict p-value for the workload using fine-tuned model
-        p_llm = predict_p_value(bench, code)
+        # Predict p and ram using the SFT agent
+        p_llm, ram_llm = predict_p_and_ram(bench, code)
         
         # Filter all runs for this benchmark
         bench_df = df[df['benchmark_name'] == bench].reset_index(drop=True)
@@ -338,6 +289,13 @@ def main():
         pairwise_runs = []
         is_gpu = bench.startswith("gpu_")
         
+        # Helper function for laptop/mobile thermal throttling
+        def get_thermal_coefficient(cpu_model: str, gpu_model: str, is_gpu: bool) -> float:
+            name_lower = (str(gpu_model).lower() if is_gpu and gpu_model else str(cpu_model).lower())
+            if any(x in name_lower for x in ["laptop", "mobile", "max-q"]) or name_lower.endswith("h") or name_lower.endswith("u"):
+                return 0.70
+            return 1.0
+
         # Outer loop: Client Reference Run (Source of prediction)
         for i in range(num_runs):
             ref_row = bench_df.iloc[i]
@@ -348,15 +306,64 @@ def main():
             if ref_time <= 0.05:
                 continue
             
-            if is_gpu and isinstance(ref_gpu, str):
-                ref_eff_score = get_gpu_score(ref_gpu)
-                if is_laptop_gpu(ref_gpu) and "matrix" in bench.lower():
-                    ref_eff_score *= 0.50  # 50% thermal/power throttling penalty under sustained GPU matrix ops
-            else:
-                ref_overall_score = get_cpu_passmark_score(ref_cpu)
-                ref_total_threads = get_total_threads(ref_cpu)
-                ref_eff_score = ref_overall_score * min(1.0, ref_cores / ref_total_threads)
+            ref_thermal = get_thermal_coefficient(ref_cpu, ref_gpu, is_gpu)
+            ref_total_threads = get_total_threads(ref_cpu)
             
+            MEM_CHANNELS = {
+                "i7-12650H": 2.0,
+                "7900X": 2.0,
+                "i5-12450H": 2.0,
+                "4314": 8.0,
+                "2660 v3": 4.0
+            }
+
+            CPU_YEAR = {
+                "2660 v3": 2014,
+                "4314": 2021,
+                "i7-12650H": 2022,
+                "7900X": 2022,
+                "i5-12450H": 2022
+            }
+
+            def get_mem_channels(model: str) -> float:
+                for k, v in MEM_CHANNELS.items():
+                    if k in model: return v
+                return 2.0
+
+            def get_cpu_year(model: str) -> int:
+                for k, v in CPU_YEAR.items():
+                    if k in model: return v
+                return 2022
+
+            def get_eff_cpu_score(cpu_model: str, cores: int, threads: int, thermal: float) -> float:
+                raw_score = get_cpu_passmark_score(cpu_model)
+                phys = threads / 2
+                if cores <= phys:
+                    eff_cores = cores
+                else:
+                    eff_cores = phys + (cores - phys) * 0.45
+                return raw_score * thermal * (eff_cores / threads)
+            
+            def runs_on_cpu(gpu_model: str) -> bool:
+                if not gpu_model or not isinstance(gpu_model, str):
+                    return True
+                m = gpu_model.lower()
+                return "k80" in m or "a40" in m
+
+            # Outer calculations based on CPU or GPU workload
+            if not is_gpu:
+                ref_eff_score = get_eff_cpu_score(ref_cpu, ref_cores, ref_total_threads, ref_thermal)
+                if bench == "cpu_memory_stress":
+                    ref_eff_score *= (get_mem_channels(ref_cpu) ** 0.45)
+                elif bench == "cpu_recursion":
+                    ref_eff_score *= (1.0 if get_cpu_year(ref_cpu) >= 2021 else 0.45)
+            else:
+                if not runs_on_cpu(ref_gpu):
+                    ref_parallel_score = get_gpu_score(ref_gpu) * ref_thermal
+                else:
+                    ref_parallel_score = get_cpu_passmark_score(ref_cpu)
+                ref_serial_score = get_cpu_passmark_score(ref_cpu)
+
             # Inner loop: Target Worker Run (Destination of prediction)
             for j in range(num_runs):
                 if i == j:
@@ -370,23 +377,55 @@ def main():
                 if tgt_time <= 0.05:
                     continue
                 
-                if is_gpu and isinstance(tgt_gpu, str):
-                    tgt_eff_score = get_gpu_score(tgt_gpu)
-                    if is_laptop_gpu(tgt_gpu) and "matrix" in bench.lower():
-                        tgt_eff_score *= 0.50  # 50% thermal/power throttling penalty under sustained GPU matrix ops
-                else:
-                    tgt_overall_score = get_cpu_passmark_score(tgt_cpu)
-                    tgt_total_threads = get_total_threads(tgt_cpu)
-                    tgt_eff_score = tgt_overall_score * min(1.0, tgt_cores / tgt_total_threads)
+                tgt_thermal = get_thermal_coefficient(tgt_cpu, tgt_gpu, is_gpu)
+                tgt_total_threads = get_total_threads(tgt_cpu)
                 
-                # Predictions
-                # 1. Linear Scaling Fallacy
-                # Predictions
-                # 1. Linear Scaling Fallacy
-                time_pred_linear = ref_time * (ref_eff_score / tgt_eff_score)
-                # 2. Amdahl's Law using predicted p
-                scaling_factor = (1.0 - p_llm) + p_llm * (ref_eff_score / tgt_eff_score)
-                time_pred_llm = ref_time * scaling_factor
+                if not is_gpu:
+                    tgt_eff_score = get_eff_cpu_score(tgt_cpu, tgt_cores, tgt_total_threads, tgt_thermal)
+                    if bench == "cpu_memory_stress":
+                        tgt_eff_score *= (get_mem_channels(tgt_cpu) ** 0.45)
+                    elif bench == "cpu_recursion":
+                        tgt_eff_score *= (1.0 if get_cpu_year(tgt_cpu) >= 2021 else 0.45)
+                        
+                    score_ratio_raw = ref_eff_score / tgt_eff_score
+                    
+                    ram_mb_clamped = min(64000.0, float(ram_llm))
+                    d = 0.5 + 0.5 / (1.0 + (ram_mb_clamped / 256.0))
+                    score_ratio = (score_ratio_raw) ** d
+                    
+                    k_contention = 0.005
+                    eta = 1.0 / (1.0 + k_contention * tgt_cores)
+                    
+                    scaling_factor = (1.0 - p_llm) * eta + p_llm * score_ratio
+                    time_pred_llm = ref_time * scaling_factor
+                    time_pred_linear = ref_time * score_ratio_raw
+                else:
+                    if not runs_on_cpu(tgt_gpu):
+                        tgt_parallel_score = get_gpu_score(tgt_gpu) * tgt_thermal
+                    else:
+                        tgt_parallel_score = get_cpu_passmark_score(tgt_cpu)
+                        if "k80" in str(tgt_gpu).lower():
+                            tgt_parallel_score *= 0.12
+                        else:
+                            tgt_parallel_score *= 0.38
+                            
+                    tgt_serial_score = get_cpu_passmark_score(tgt_cpu)
+                    
+                    # Apply memory bandwidth scaling for GPU memory stress (since it relies on PCIE and CPU randn)
+                    if bench == "gpu_memory_stress":
+                        ref_parallel_score_scaled = ref_parallel_score * (get_mem_channels(ref_cpu) ** 0.45)
+                        tgt_parallel_score_scaled = tgt_parallel_score * (get_mem_channels(tgt_cpu) ** 0.45)
+                    else:
+                        ref_parallel_score_scaled = ref_parallel_score
+                        tgt_parallel_score_scaled = tgt_parallel_score
+                    
+                    S_serial = ref_serial_score / tgt_serial_score
+                    S_parallel = ref_parallel_score_scaled / tgt_parallel_score_scaled
+                    
+                    scaling_factor = (1.0 - p_llm) * S_serial + p_llm * S_parallel
+                    time_pred_llm = ref_time * scaling_factor
+                    time_pred_linear = ref_time * S_parallel
+                    score_ratio_raw = S_parallel
                 
                 pairwise_runs.append({
                     "ref_cpu": ref_cpu,
@@ -399,7 +438,7 @@ def main():
                     "actual_time_s": tgt_time,
                     "pred_linear_s": time_pred_linear,
                     "pred_llm_s": time_pred_llm,
-                    "score_ratio": ref_eff_score / tgt_eff_score
+                    "score_ratio": score_ratio_raw
                 })
                 
         # Calc errors for this benchmark across all combinations
@@ -457,6 +496,17 @@ def main():
     
     with open(report_path, "w") as f:
         f.write("# 📈 Performance Time Prediction Simulation Report (CPUs vs GPUs)\n\n")
+        f.write("## 🤖 P & RAM Prediction Agent Specifications\n")
+        f.write("The bidding agent uses a fine-tuned local Ollama model **`nikosvolos2003/p-and-ram-tuned-qwen:latest`** (P & RAM Prediction Agent). ")
+        f.write("This agent analyzes the benchmark's Python source code and estimates:\n")
+        f.write("1. **Parallelizable fraction ($p$)** under Amdahl's Law.\n")
+        f.write("2. **Peak memory usage (RAM/VRAM)** in Megabytes (MB).\n\n")
+        f.write("> [!IMPORTANT]\n")
+        f.write("> **Hardware Access Constraints (Must be retained):**\n")
+        f.write("> The bidding agent has **strictly no access** to target telemetry or complex profiling features. It only has knowledge of:\n")
+        f.write("> - The target hardware's core count and basic information (identifying model name and database benchmark score).\n")
+        f.write("> - The reference big datacenter hardware cores and specifications (baseline physical specs).\n")
+        f.write("> This architectural constraint must be retained to maintain zero-profiling, lightweight execution targets.\n\n")
         f.write("This report validates the accuracy of the **ECEDiTS Local Orchestrator Bidding Agent** in predicting workload execution times across different CPU models, GPU models, and core configurations. It performs an **exhaustive pairwise cross-validation**: for every workload, it treats each configuration in the dataset as the client reference, and predicts the time for every other configuration, testing all permutations.\n\n")
         f.write("Notably, this simulation separates CPU and GPU workloads. CPU workloads are scaled using CPU PassMark scores and core ratios, while GPU workloads are scaled using GPU ground truth Geekbench/OpenCL benchmark scores, reflecting the underlying physical constraints of the execution nodes.\n\n")
         

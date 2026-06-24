@@ -25,6 +25,10 @@ parser.add_argument("--csv", required=True)
 parser.add_argument("--cut", type=float, default=0.8)
 parser.add_argument("--validation_split", type=float, default=0.1)
 parser.add_argument("--target_scaling", action="store_true")
+parser.add_argument("--n_estimators", type=int, default=300)
+parser.add_argument("--max_depth", type=int, default=35)
+parser.add_argument("--min_samples_split", type=int, default=15)
+parser.add_argument("--min_samples_leaf", type=int, default=6)
 args = parser.parse_args()
 
 # ── Data ─────────────────────────────────────────────────────────────────────
@@ -48,12 +52,12 @@ print("💾 Saved → test_split.csv")
 # The code snippet you provided is creating an instance of the `RandomForestRegressor` class from
 # scikit-learn library. Let's break down the parameters being passed to the constructor:
 rf = RandomForestRegressor(
-    n_estimators=600,       # ★ number of trees (try 200, 500)
-    max_depth=1000,         # ★ max tree depth  (try 10, 20, 30)
-    min_samples_split=300,    # ★ min samples to split a node
-    min_samples_leaf=80,     # ★ min samples in a leaf
-    max_features=1.0,    # ★ features per split ("sqrt", "log2", 1.0, or int)
-    n_jobs=-1,              # use all CPU cores
+    n_estimators=args.n_estimators,
+    max_depth=args.max_depth,
+    min_samples_split=args.min_samples_split,
+    min_samples_leaf=args.min_samples_leaf,
+    max_features="sqrt",
+    n_jobs=-1,
     random_state=43,
     verbose=1,
 )

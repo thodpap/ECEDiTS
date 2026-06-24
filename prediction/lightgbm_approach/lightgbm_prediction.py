@@ -27,6 +27,10 @@ parser.add_argument("--csv", required=True)
 parser.add_argument("--cut", type=float, default=0.8)
 parser.add_argument("--validation_split", type=float, default=0.1)
 parser.add_argument("--target_scaling", action="store_true")
+parser.add_argument("--n_estimators", type=int, default=300)
+parser.add_argument("--learning_rate", type=float, default=0.02)
+parser.add_argument("--num_leaves", type=int, default=255)
+parser.add_argument("--max_depth", type=int, default=12)
 args = parser.parse_args()
 
 raw_df = pd.read_csv(args.csv)
@@ -47,14 +51,14 @@ future_test_df.to_csv("test_split.csv", index=False)
 print("Saved -> test_split.csv")
 
 model = LGBMRegressor(
-    n_estimators=300,
-    learning_rate=0.01359,
-    num_leaves=1000,
-    max_depth=-1,
-    subsample=1,
-    colsample_bytree=1.0,
-    reg_alpha=0.05,
-    reg_lambda=0.05,
+    n_estimators=args.n_estimators,
+    learning_rate=args.learning_rate,
+    num_leaves=args.num_leaves,
+    max_depth=args.max_depth,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    reg_alpha=0.1,
+    reg_lambda=0.1,
     random_state=43,
     n_jobs=-1,
 )
