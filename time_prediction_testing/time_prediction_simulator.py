@@ -405,9 +405,9 @@ def main():
                     else:
                         tgt_parallel_score = get_cpu_passmark_score(tgt_cpu)
                         if "k80" in str(tgt_gpu).lower():
-                            tgt_parallel_score *= 0.12
-                        else:
                             tgt_parallel_score *= 0.38
+                        else:
+                            tgt_parallel_score *= 0.60
                             
                     tgt_serial_score = get_cpu_passmark_score(tgt_cpu)
                     

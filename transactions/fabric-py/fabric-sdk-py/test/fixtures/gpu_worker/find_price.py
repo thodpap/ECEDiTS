@@ -656,9 +656,9 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
         else:
             tgt_parallel = local_cpu_score
             if "k80" in model_name.lower():
-                tgt_parallel *= 0.12
-            else:
                 tgt_parallel *= 0.38
+            else:
+                tgt_parallel *= 0.60
                 
         S_parallel = score_client_eff / max(1.0, tgt_parallel)
         scaling_factor = (1.0 - p) * S_serial + p * S_parallel
