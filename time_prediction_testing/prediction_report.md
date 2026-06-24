@@ -20,11 +20,11 @@ Notably, this simulation separates CPU and GPU workloads. CPU workloads are scal
 
 | Workload Name | Target Type | Predicted p (LLM) | Evaluated Combinations | Linear MAPE | LLM Amdahl MAPE | Error Reduction |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `cpu_memory_stress` | CPU | 0.800 | 20 | 55.5% | 56.2% | **-0.7%** |
-| `cpu_matrix_mul` | CPU | 0.950 | 20 | 55.9% | 37.4% | **18.5%** |
-| `cpu_recursion` | CPU | 0.950 | 20 | 38.4% | 34.8% | **3.5%** |
-| `cpu_compression` | CPU | 0.950 | 20 | 27.3% | 14.5% | **12.8%** |
-| `cpu_prime_search` | CPU | 0.950 | 20 | 60.9% | 46.9% | **14.0%** |
+| `cpu_memory_stress` | CPU | 0.800 | 20 | 55.5% | 51.6% | **3.9%** |
+| `cpu_matrix_mul` | CPU | 0.950 | 20 | 55.9% | 35.7% | **20.2%** |
+| `cpu_recursion` | CPU | 0.950 | 20 | 38.4% | 33.6% | **4.7%** |
+| `cpu_compression` | CPU | 0.950 | 20 | 27.3% | 14.5% | **12.7%** |
+| `cpu_prime_search` | CPU | 0.950 | 20 | 60.9% | 47.6% | **13.2%** |
 | `gpu_fft_stress` | GPU | 0.950 | 6 | 19.0% | 17.7% | **1.3%** |
 | `gpu_memory_stress` | GPU | 0.800 | 6 | 31.2% | 39.3% | **-8.1%** |
 | `gpu_matrix_mul` | GPU | 0.800 | 20 | 57.0% | 76.6% | **-19.7%** |
@@ -35,32 +35,32 @@ Notably, this simulation separates CPU and GPU workloads. CPU workloads are scal
 
 - **LLM Predicted parallel fraction (p)**: `0.800`  
 - **Linear Scaling Fallacy MAPE**: `55.5%`  
-- **Amdahl's Law (LLM) MAPE**: `56.2%` (An error reduction of **-0.7 percentage points**!)  
+- **Amdahl's Law (LLM) MAPE**: `51.6%` (An error reduction of **3.9 percentage points**!)  
 
 #### Permutations breakdown:
 
 | Reference Config | Target Config | Reference Time | Actual Target Time | Predicted (Linear) | Predicted (LLM Amdahl) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 179.68s | 113.38s | 52.66s | 89.34s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 179.68s | 264.71s | 241.47s | 213.32s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 179.68s | 61.19s | 73.28s | 106.63s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 179.68s | 291.58s | 151.84s | 159.36s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 113.38s | 179.68s | 386.88s | 248.72s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 113.38s | 264.71s | 519.93s | 305.63s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 113.38s | 61.19s | 157.79s | 137.22s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 113.38s | 291.58s | 326.94s | 221.33s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 264.71s | 179.68s | 196.97s | 218.68s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 264.71s | 113.38s | 57.72s | 114.85s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 264.71s | 61.19s | 80.33s | 135.61s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 264.71s | 291.58s | 166.46s | 197.67s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 61.19s | 179.68s | 150.03s | 107.25s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 61.19s | 113.38s | 43.97s | 49.13s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 61.19s | 264.71s | 201.63s | 131.27s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 61.19s | 291.58s | 126.79s | 95.67s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 291.58s | 179.68s | 345.04s | 318.65s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 291.58s | 113.38s | 101.12s | 157.48s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 291.58s | 264.71s | 463.69s | 385.35s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 291.58s | 61.19s | 140.72s | 189.06s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 179.68s | 113.38s | 52.66s | 70.69s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 179.68s | 264.71s | 241.47s | 224.98s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 179.68s | 61.19s | 73.28s | 98.31s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 179.68s | 291.58s | 151.84s | 180.57s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 113.38s | 179.68s | 386.88s | 277.88s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 113.38s | 264.71s | 519.93s | 352.91s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 113.38s | 61.19s | 157.79s | 153.82s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 113.38s | 291.58s | 326.94s | 281.92s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 264.71s | 179.68s | 196.97s | 206.14s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 264.71s | 113.38s | 57.72s | 82.30s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 264.71s | 61.19s | 80.33s | 113.94s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 264.71s | 291.58s | 166.46s | 208.60s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 61.19s | 179.68s | 150.03s | 111.03s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 61.19s | 113.38s | 43.97s | 44.31s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 61.19s | 264.71s | 201.63s | 140.41s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 61.19s | 291.58s | 126.79s | 109.01s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 291.58s | 179.68s | 345.04s | 297.40s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 291.58s | 113.38s | 101.12s | 118.63s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 291.58s | 264.71s | 463.69s | 375.16s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 291.58s | 61.19s | 140.72s | 159.62s |
 
 ![Exhaustive scaling curve chart for cpu_memory_stress](cpu_memory_stress_exhaustive_predictions.png)
 
@@ -70,32 +70,32 @@ Notably, this simulation separates CPU and GPU workloads. CPU workloads are scal
 
 - **LLM Predicted parallel fraction (p)**: `0.950`  
 - **Linear Scaling Fallacy MAPE**: `55.9%`  
-- **Amdahl's Law (LLM) MAPE**: `37.4%` (An error reduction of **18.5 percentage points**!)  
+- **Amdahl's Law (LLM) MAPE**: `35.7%` (An error reduction of **20.2 percentage points**!)  
 
 #### Permutations breakdown:
 
 | Reference Config | Target Config | Reference Time | Actual Target Time | Predicted (Linear) | Predicted (LLM Amdahl) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 301.45s | 259.13s | 88.34s | 167.75s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 301.45s | 610.82s | 405.12s | 346.59s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 301.45s | 248.61s | 229.42s | 263.52s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 301.45s | 550.45s | 347.99s | 321.57s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 259.13s | 301.45s | 884.22s | 468.91s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 259.13s | 610.82s | 1188.30s | 542.51s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 259.13s | 248.61s | 672.95s | 410.18s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 259.13s | 550.45s | 1020.75s | 502.97s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 610.82s | 301.45s | 454.51s | 528.26s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 610.82s | 259.13s | 133.20s | 296.65s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 610.82s | 248.61s | 345.91s | 464.00s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 610.82s | 550.45s | 524.69s | 565.26s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 248.61s | 301.45s | 326.66s | 282.52s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 248.61s | 259.13s | 95.73s | 157.12s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 248.61s | 610.82s | 439.00s | 326.26s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 248.61s | 550.45s | 377.10s | 302.65s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 550.45s | 301.45s | 476.83s | 511.91s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 550.45s | 259.13s | 139.74s | 286.65s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 550.45s | 610.82s | 640.80s | 590.51s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 550.45s | 248.61s | 362.90s | 449.39s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 301.45s | 259.13s | 88.34s | 159.93s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 301.45s | 610.82s | 405.12s | 351.48s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 301.45s | 248.61s | 229.42s | 260.03s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 301.45s | 550.45s | 347.99s | 330.46s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 259.13s | 301.45s | 884.22s | 485.56s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 259.13s | 610.82s | 1188.30s | 569.52s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 259.13s | 248.61s | 672.95s | 419.67s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 259.13s | 550.45s | 1020.75s | 537.59s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 610.82s | 301.45s | 454.51s | 521.03s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 610.82s | 259.13s | 133.20s | 277.88s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 610.82s | 248.61s | 345.91s | 451.50s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 610.82s | 550.45s | 524.69s | 571.57s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 248.61s | 301.45s | 326.66s | 286.36s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 248.61s | 259.13s | 95.73s | 152.21s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 248.61s | 610.82s | 439.00s | 335.55s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 248.61s | 550.45s | 377.10s | 316.20s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 550.45s | 301.45s | 476.83s | 501.88s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 550.45s | 259.13s | 139.74s | 268.32s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 550.45s | 610.82s | 640.80s | 585.71s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 550.45s | 248.61s | 362.90s | 435.50s |
 
 ![Exhaustive scaling curve chart for cpu_matrix_mul](cpu_matrix_mul_exhaustive_predictions.png)
 
@@ -105,32 +105,32 @@ Notably, this simulation separates CPU and GPU workloads. CPU workloads are scal
 
 - **LLM Predicted parallel fraction (p)**: `0.950`  
 - **Linear Scaling Fallacy MAPE**: `38.4%`  
-- **Amdahl's Law (LLM) MAPE**: `34.8%` (An error reduction of **3.5 percentage points**!)  
+- **Amdahl's Law (LLM) MAPE**: `33.6%` (An error reduction of **4.7 percentage points**!)  
 
 #### Permutations breakdown:
 
 | Reference Config | Target Config | Reference Time | Actual Target Time | Predicted (Linear) | Predicted (LLM Amdahl) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 237.31s | 132.15s | 69.55s | 99.51s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 237.31s | 338.19s | 318.92s | 293.26s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 237.31s | 332.47s | 180.61s | 194.28s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 237.31s | 879.00s | 608.78s | 471.25s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 132.15s | 237.31s | 450.93s | 324.44s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 132.15s | 338.19s | 606.01s | 404.51s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 132.15s | 332.47s | 343.19s | 264.93s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 132.15s | 879.00s | 1156.79s | 656.18s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 338.19s | 237.31s | 251.65s | 272.45s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 338.19s | 132.15s | 73.75s | 116.37s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 338.19s | 332.47s | 191.52s | 224.43s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 338.19s | 879.00s | 645.57s | 539.86s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 332.47s | 237.31s | 436.85s | 403.87s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 332.47s | 132.15s | 128.02s | 168.05s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 332.47s | 338.19s | 587.08s | 501.73s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 332.47s | 879.00s | 1120.67s | 808.57s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 879.00s | 237.31s | 342.64s | 449.54s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 879.00s | 132.15s | 100.42s | 200.48s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 879.00s | 338.19s | 460.48s | 552.98s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 879.00s | 332.47s | 260.77s | 373.10s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 237.31s | 132.15s | 69.55s | 93.35s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 237.31s | 338.19s | 318.92s | 297.11s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 237.31s | 332.47s | 180.61s | 191.53s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 237.31s | 879.00s | 608.78s | 478.26s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 132.15s | 237.31s | 450.93s | 332.94s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 132.15s | 338.19s | 606.01s | 418.28s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 132.15s | 332.47s | 343.19s | 269.77s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 132.15s | 879.00s | 1156.79s | 673.84s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 338.19s | 237.31s | 251.65s | 268.44s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 338.19s | 132.15s | 73.75s | 105.98s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 338.19s | 332.47s | 191.52s | 217.51s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 338.19s | 879.00s | 645.57s | 543.35s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 332.47s | 237.31s | 436.85s | 409.01s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 332.47s | 132.15s | 128.02s | 161.50s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 332.47s | 338.19s | 587.08s | 514.15s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 332.47s | 879.00s | 1120.67s | 826.70s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 879.00s | 237.31s | 342.64s | 433.52s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 879.00s | 132.15s | 100.42s | 171.20s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 879.00s | 338.19s | 460.48s | 545.31s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 879.00s | 332.47s | 260.77s | 350.90s |
 
 ![Exhaustive scaling curve chart for cpu_recursion](cpu_recursion_exhaustive_predictions.png)
 
@@ -140,32 +140,32 @@ Notably, this simulation separates CPU and GPU workloads. CPU workloads are scal
 
 - **LLM Predicted parallel fraction (p)**: `0.950`  
 - **Linear Scaling Fallacy MAPE**: `27.3%`  
-- **Amdahl's Law (LLM) MAPE**: `14.5%` (An error reduction of **12.8 percentage points**!)  
+- **Amdahl's Law (LLM) MAPE**: `14.5%` (An error reduction of **12.7 percentage points**!)  
 
 #### Permutations breakdown:
 
 | Reference Config | Target Config | Reference Time | Actual Target Time | Predicted (Linear) | Predicted (LLM Amdahl) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 246.19s | 120.17s | 72.15s | 104.59s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 246.19s | 344.21s | 330.85s | 303.20s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 246.19s | 266.38s | 187.37s | 202.17s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 246.19s | 362.44s | 284.20s | 271.52s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 120.17s | 246.19s | 410.05s | 290.83s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 120.17s | 344.21s | 551.07s | 361.33s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 120.17s | 266.38s | 312.08s | 238.25s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 120.17s | 362.44s | 473.37s | 322.99s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 344.21s | 246.19s | 256.13s | 278.22s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 344.21s | 120.17s | 75.06s | 120.33s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 344.21s | 266.38s | 194.93s | 229.87s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 344.21s | 362.44s | 295.68s | 307.59s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 266.38s | 246.19s | 350.01s | 322.58s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 266.38s | 120.17s | 102.57s | 136.05s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 266.38s | 344.21s | 470.38s | 399.36s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 266.38s | 362.44s | 404.05s | 357.44s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 362.44s | 246.19s | 313.96s | 326.12s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 362.44s | 120.17s | 92.01s | 139.97s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 362.44s | 344.21s | 421.93s | 402.76s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 362.44s | 266.38s | 238.95s | 269.10s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 246.19s | 120.17s | 72.15s | 98.20s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 246.19s | 344.21s | 330.85s | 307.20s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 246.19s | 266.38s | 187.37s | 199.32s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 246.19s | 362.44s | 284.20s | 278.78s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 120.17s | 246.19s | 410.05s | 298.56s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 120.17s | 344.21s | 551.07s | 373.85s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 120.17s | 266.38s | 312.08s | 242.65s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 120.17s | 362.44s | 473.37s | 339.04s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 344.21s | 246.19s | 256.13s | 274.14s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 344.21s | 120.17s | 75.06s | 109.75s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 344.21s | 266.38s | 194.93s | 222.83s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 344.21s | 362.44s | 295.68s | 311.14s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 266.38s | 246.19s | 350.01s | 326.69s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 266.38s | 120.17s | 102.57s | 130.80s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 266.38s | 344.21s | 470.38s | 409.32s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 266.38s | 362.44s | 404.05s | 371.96s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 362.44s | 246.19s | 313.96s | 319.51s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 362.44s | 120.17s | 92.01s | 127.90s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 362.44s | 344.21s | 421.93s | 399.60s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 362.44s | 266.38s | 238.95s | 259.95s |
 
 ![Exhaustive scaling curve chart for cpu_compression](cpu_compression_exhaustive_predictions.png)
 
@@ -175,32 +175,32 @@ Notably, this simulation separates CPU and GPU workloads. CPU workloads are scal
 
 - **LLM Predicted parallel fraction (p)**: `0.950`  
 - **Linear Scaling Fallacy MAPE**: `60.9%`  
-- **Amdahl's Law (LLM) MAPE**: `46.9%` (An error reduction of **14.0 percentage points**!)  
+- **Amdahl's Law (LLM) MAPE**: `47.6%` (An error reduction of **13.2 percentage points**!)  
 
 #### Permutations breakdown:
 
 | Reference Config | Target Config | Reference Time | Actual Target Time | Predicted (Linear) | Predicted (LLM Amdahl) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 340.35s | 310.16s | 99.74s | 142.71s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 340.35s | 700.26s | 457.39s | 420.59s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 340.35s | 330.46s | 259.03s | 278.64s |
-| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 340.35s | 820.93s | 392.90s | 375.98s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 310.16s | 340.35s | 1058.35s | 761.48s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 310.16s | 700.26s | 1422.31s | 949.39s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 310.16s | 330.46s | 805.47s | 621.80s |
-| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 310.16s | 820.93s | 1221.76s | 847.13s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 700.26s | 340.35s | 521.07s | 564.13s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 700.26s | 310.16s | 152.70s | 240.96s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 700.26s | 330.46s | 396.57s | 464.72s |
-| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 700.26s | 820.93s | 601.52s | 624.68s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 330.46s | 340.35s | 434.21s | 401.43s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 330.46s | 310.16s | 127.25s | 167.04s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 330.46s | 700.26s | 583.53s | 498.69s |
-| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 330.46s | 820.93s | 501.25s | 445.55s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 820.93s | 340.35s | 711.13s | 737.46s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 820.93s | 310.16s | 208.40s | 312.50s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 820.93s | 700.26s | 955.68s | 913.84s |
-| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 820.93s | 330.46s | 541.21s | 606.69s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 340.35s | 310.16s | 99.74s | 133.88s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 340.35s | 700.26s | 457.39s | 426.11s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 340.35s | 330.46s | 259.03s | 274.70s |
+| 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 340.35s | 820.93s | 392.90s | 386.03s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 310.16s | 340.35s | 1058.35s | 781.42s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 310.16s | 700.26s | 1422.31s | 981.72s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 310.16s | 330.46s | 805.47s | 633.15s |
+| AMD Ryzen 9 7900X 12-Core Processor (C=24) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 310.16s | 820.93s | 1221.76s | 888.57s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 700.26s | 340.35s | 521.07s | 555.83s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 700.26s | 310.16s | 152.70s | 219.44s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 700.26s | 330.46s | 396.57s | 450.39s |
+| 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 700.26s | 820.93s | 601.52s | 631.91s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 330.46s | 340.35s | 434.21s | 406.53s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 330.46s | 310.16s | 127.25s | 160.52s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 330.46s | 700.26s | 583.53s | 511.04s |
+| Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 330.46s | 820.93s | 501.25s | 463.57s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i7-12650H (C=16) | 820.93s | 340.35s | 711.13s | 722.50s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | AMD Ryzen 9 7900X 12-Core Processor (C=24) | 820.93s | 310.16s | 208.40s | 285.16s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | 12th Gen Intel(R) Core(TM) i5-12450H (C=12) | 820.93s | 700.26s | 955.68s | 906.68s |
+| Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz (C=20) | Intel(R) Xeon(R) Silver 4314 CPU @ 2.40GHz (C=16) | 820.93s | 330.46s | 541.21s | 585.96s |
 
 ![Exhaustive scaling curve chart for cpu_prime_search](cpu_prime_search_exhaustive_predictions.png)
 

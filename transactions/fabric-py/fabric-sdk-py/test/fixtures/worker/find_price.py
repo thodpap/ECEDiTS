@@ -699,7 +699,8 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
         k_contention = 0.005
         eta = 1.0 / (1.0 + k_contention * total_cores)
         
-        scaling_factor = (1.0 - p) * eta + p * score_ratio
+        S_serial = score_client / max(1.0, my_score)
+        scaling_factor = (1.0 - p) * S_serial * eta + p * score_ratio
 
     if my_score_eff == 0:
         my_score_eff = 1.0

@@ -393,10 +393,13 @@ def main():
                     d = 0.5 + 0.5 / (1.0 + (ram_mb_clamped / 256.0))
                     score_ratio = (score_ratio_raw) ** d
                     
+                    ref_serial_score = get_cpu_passmark_score(ref_cpu)
+                    tgt_serial_score = get_cpu_passmark_score(tgt_cpu)
+                    S_serial = ref_serial_score / max(1.0, tgt_serial_score)
+                    
                     k_contention = 0.005
                     eta = 1.0 / (1.0 + k_contention * tgt_cores)
-                    
-                    scaling_factor = (1.0 - p_llm) * eta + p_llm * score_ratio
+                    scaling_factor = (1.0 - p_llm) * S_serial * eta + p_llm * score_ratio
                     time_pred_llm = ref_time * scaling_factor
                     time_pred_linear = ref_time * score_ratio_raw
                 else:
