@@ -333,46 +333,50 @@ def preprocess_input(job_features: dict, bundle: dict) -> torch.Tensor:
 
 def predict_power(job_features: dict) -> float:
     print(f"DEBUG: [PREDICT] Starting prediction for features: {job_features}")
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"DEBUG: [PREDICT] Using device: {device}")
-    
+    import joblib
     try:
-        model, bundle = get_model_bundle()
-        print("DEBUG: [PREDICT] Model and bundle loaded successfully.")
+        bundle_path = BASE_DIR / "lgbm_system_model.joblib"
+        bundle = joblib.load(bundle_path)
+        model = bundle["model"]
+        num_scaler = bundle["num_scaler"]
+        target_scaler = bundle["target_scaler"]
+        print("DEBUG: [PREDICT] LightGBM model and bundle loaded successfully.")
     except Exception as e:
-        print(f"ERROR: [PREDICT] Failed to load model bundle: {e}")
+        print(f"ERROR: [PREDICT] Failed to load LightGBM model bundle: {e}")
         raise
 
-    model.to(device)
-    
     try:
-        x = preprocess_input(job_features, bundle).to(device)
-        print(f"DEBUG: [PREDICT] Input tensor shape: {x.shape}")
-        print(f"DEBUG: [PREDICT] Input tensor values: {x}")
+        # Extract features exactly in training order
+        feature_cols = ["num_cores_req", "num_gpus_req", "mem_req"]
+        x_raw = np.array([[
+            float(job_features.get("num_cores_req", 0.0)),
+            float(job_features.get("num_gpus_req", 0.0)),
+            float(job_features.get("mem_req", 0.0))
+        ]], dtype=np.float32)
+        
+        x_scaled = num_scaler.transform(x_raw)
+        print(f"DEBUG: [PREDICT] Preprocessed input array: {x_scaled}")
     except Exception as e:
         print(f"ERROR: [PREDICT] Preprocessing failed: {e}")
         raise
 
     try:
-        with torch.no_grad():
-            pred_scaled = model(x).item()
-        print(f"DEBUG: [PREDICT] Model forward pass successful. Scaled output: {pred_scaled:.6f}")
+        pred_scaled = float(model.predict(x_scaled)[0])
+        print(f"DEBUG: [PREDICT] LightGBM forward pass successful. Scaled output: {pred_scaled:.6f}")
     except Exception as e:
-        print(f"ERROR: [PREDICT] Model forward pass failed: {e}")
+        print(f"ERROR: [PREDICT] LightGBM forward pass failed: {e}")
         raise
 
     # Undo target scaling (back to Watts)
     try:
-        t_mean = bundle["target_mean"]
-        t_scale = bundle["target_scale"]
-        pred_power = pred_scaled * t_scale + t_mean
+        pred_power = target_scaler.inverse_transform(np.array([[pred_scaled]]))[0, 0].item()
         
         # Ensure power is non-negative
         if pred_power < 0:
             print(f"WARNING: [PREDICT] Model predicted negative power ({pred_power:.2f}W), clipping to 0.")
             pred_power = 0.0
 
-        print(f"DEBUG: [PREDICT] Final Power: ({pred_scaled:.4f} * {t_scale:.2f}) + {t_mean:.2f} = {pred_power:.2f} Watts")
+        print(f"DEBUG: [PREDICT] Final Power: {pred_power:.2f} Watts")
         return pred_power
     except Exception as e:
         print(f"ERROR: [PREDICT] Target de-scaling failed: {e}")
@@ -588,7 +592,13 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
     
     # Estimate target hardware specs dynamically from PassMark / OpenCL score
     if MODE == "gpu":
-        if my_score < 25000:
+        if model_name and "a40" in model_name.lower():
+            my_tdp = 300.0
+            my_idle = 20.0
+        elif model_name and "k80" in model_name.lower():
+            my_tdp = 150.0
+            my_idle = 25.0
+        elif my_score < 25000:
             my_tdp = 30.0
             my_idle = 4.0
         elif my_score < 50000:
@@ -659,6 +669,12 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
         
         # Scale by TDP ratio and bound physically
         watts_scaled = watts_raw * (my_tdp / 300.0)
+        
+        # Apply workload activity factor for memory-bound GPU workloads
+        if MODE == "gpu" and workload_name and "memory" in workload_name.lower():
+            active_power = max(0.0, watts_scaled - my_idle)
+            watts_scaled = active_power * 0.40 + my_idle
+            
         watts_prediction = max(my_idle, min(my_tdp, watts_scaled))
         
         feat_str = f"num_cores_req={num_cores_req:.2f}, num_gpus_req={num_gpus_req:.1f}, mem_req={mem_req:.2f}GB"

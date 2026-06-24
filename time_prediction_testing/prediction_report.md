@@ -27,7 +27,7 @@ Notably, this simulation separates CPU and GPU workloads. CPU workloads are scal
 | `cpu_prime_search` | CPU | 0.950 | 20 | 60.9% | 46.9% | **14.0%** |
 | `gpu_fft_stress` | GPU | 0.950 | 6 | 19.0% | 17.7% | **1.3%** |
 | `gpu_memory_stress` | GPU | 0.800 | 6 | 31.2% | 39.3% | **-8.1%** |
-| `gpu_matrix_mul` | GPU | 0.950 | 20 | 130.2% | 129.8% | **0.4%** |
+| `gpu_matrix_mul` | GPU | 0.800 | 20 | 130.2% | 128.9% | **1.3%** |
 
 ## Analytical Findings
 
@@ -250,34 +250,34 @@ Notably, this simulation separates CPU and GPU workloads. CPU workloads are scal
 
 ### 🎯 Case Study: `gpu_matrix_mul` (GPU Workload)
 
-- **LLM Predicted parallel fraction (p)**: `0.950`  
+- **LLM Predicted parallel fraction (p)**: `0.800`  
 - **Linear Scaling Fallacy MAPE**: `130.2%`  
-- **Amdahl's Law (LLM) MAPE**: `129.8%` (An error reduction of **0.4 percentage points**!)  
+- **Amdahl's Law (LLM) MAPE**: `128.9%` (An error reduction of **1.3 percentage points**!)  
 
 #### Permutations breakdown:
 
 | Reference Config | Target Config | Reference Time | Actual Target Time | Predicted (Linear) | Predicted (LLM Amdahl) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | NVIDIA GeForce RTX 5060 Ti (C=24) | 189.16s | 118.96s | 131.91s | 129.28s |
-| NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | 189.16s | 567.54s | 370.64s | 364.82s |
-| NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | NVIDIA A40 (C=16) | 189.16s | 897.89s | 1400.98s | 1338.02s |
-| NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | Tesla K80 (C=20) | 189.16s | 2946.33s | 9757.51s | 9285.23s |
-| NVIDIA GeForce RTX 5060 Ti (C=24) | NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | 118.96s | 189.16s | 170.59s | 176.27s |
-| NVIDIA GeForce RTX 5060 Ti (C=24) | NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | 118.96s | 567.54s | 334.25s | 336.63s |
-| NVIDIA GeForce RTX 5060 Ti (C=24) | NVIDIA A40 (C=16) | 118.96s | 897.89s | 1263.43s | 1210.91s |
-| NVIDIA GeForce RTX 5060 Ti (C=24) | Tesla K80 (C=20) | 118.96s | 2946.33s | 8799.51s | 8382.97s |
-| NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | 567.54s | 189.16s | 289.65s | 296.28s |
-| NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | NVIDIA GeForce RTX 5060 Ti (C=24) | 567.54s | 118.96s | 201.99s | 200.73s |
-| NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | NVIDIA A40 (C=16) | 567.54s | 897.89s | 2145.25s | 2053.82s |
-| NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | Tesla K80 (C=20) | 567.54s | 2946.33s | 14941.17s | 14228.94s |
-| NVIDIA A40 (C=16) | NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | 897.89s | 189.16s | 319.03s | 362.96s |
-| NVIDIA A40 (C=16) | NVIDIA GeForce RTX 5060 Ti (C=24) | 897.89s | 118.96s | 222.48s | 236.42s |
-| NVIDIA A40 (C=16) | NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | 897.89s | 567.54s | 625.11s | 674.32s |
-| NVIDIA A40 (C=16) | Tesla K80 (C=20) | 897.89s | 2946.33s | 16456.83s | 15732.73s |
-| Tesla K80 (C=20) | NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | 2946.33s | 189.16s | 475.98s | 541.51s |
-| Tesla K80 (C=20) | NVIDIA GeForce RTX 5060 Ti (C=24) | 2946.33s | 118.96s | 331.93s | 352.73s |
-| Tesla K80 (C=20) | NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | 2946.33s | 567.54s | 932.64s | 1006.05s |
-| Tesla K80 (C=20) | NVIDIA A40 (C=16) | 2946.33s | 897.89s | 3525.28s | 3415.99s |
+| NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | NVIDIA GeForce RTX 5060 Ti (C=24) | 189.16s | 118.96s | 131.91s | 121.37s |
+| NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | 189.16s | 567.54s | 370.64s | 347.35s |
+| NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | NVIDIA A40 (C=16) | 189.16s | 897.89s | 1400.98s | 1149.15s |
+| NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | Tesla K80 (C=20) | 189.16s | 2946.33s | 9757.51s | 7868.40s |
+| NVIDIA GeForce RTX 5060 Ti (C=24) | NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | 118.96s | 189.16s | 170.59s | 193.30s |
+| NVIDIA GeForce RTX 5060 Ti (C=24) | NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | 118.96s | 567.54s | 334.25s | 343.77s |
+| NVIDIA GeForce RTX 5060 Ti (C=24) | NVIDIA A40 (C=16) | 118.96s | 897.89s | 1263.43s | 1053.36s |
+| NVIDIA GeForce RTX 5060 Ti (C=24) | Tesla K80 (C=20) | 118.96s | 2946.33s | 8799.51s | 7133.33s |
+| NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | 567.54s | 189.16s | 289.65s | 316.18s |
+| NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | NVIDIA GeForce RTX 5060 Ti (C=24) | 567.54s | 118.96s | 201.99s | 196.95s |
+| NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | NVIDIA A40 (C=16) | 567.54s | 897.89s | 2145.25s | 1779.53s |
+| NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | Tesla K80 (C=20) | 567.54s | 2946.33s | 14941.17s | 12092.23s |
+| NVIDIA A40 (C=16) | NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | 897.89s | 189.16s | 319.03s | 494.72s |
+| NVIDIA A40 (C=16) | NVIDIA GeForce RTX 5060 Ti (C=24) | 897.89s | 118.96s | 222.48s | 278.25s |
+| NVIDIA A40 (C=16) | NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | 897.89s | 567.54s | 625.11s | 821.95s |
+| NVIDIA A40 (C=16) | Tesla K80 (C=20) | 897.89s | 2946.33s | 16456.83s | 13560.43s |
+| Tesla K80 (C=20) | NVIDIA GeForce RTX 4070 Laptop GPU (C=16) | 2946.33s | 189.16s | 475.98s | 738.10s |
+| Tesla K80 (C=20) | NVIDIA GeForce RTX 5060 Ti (C=24) | 2946.33s | 118.96s | 331.93s | 415.13s |
+| Tesla K80 (C=20) | NVIDIA GeForce RTX 3050 Laptop GPU (C=12) | 2946.33s | 567.54s | 932.64s | 1226.30s |
+| Tesla K80 (C=20) | NVIDIA A40 (C=16) | 2946.33s | 897.89s | 3525.28s | 3088.14s |
 
 ![Exhaustive scaling curve chart for gpu_matrix_mul](gpu_matrix_mul_exhaustive_predictions.png)
 
