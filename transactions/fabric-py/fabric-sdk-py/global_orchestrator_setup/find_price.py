@@ -563,32 +563,149 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
     else:
         p = predict_p_value(workload_name, total_cores, num_gpus)
     
-    # Calculate effective scores based on core scaling and laptop penalties
+    # Helper definitions for advanced time prediction scaling
+    MEM_CHANNELS = {
+        "i7-12650H": 2.0,
+        "7900X": 2.0,
+        "i5-12450H": 2.0,
+        "4314": 8.0,
+        "2660 v3": 4.0
+    }
+    
+    CPU_YEAR = {
+        "2660 v3": 2014,
+        "4314": 2021,
+        "i7-12650H": 2022,
+        "7900X": 2022,
+        "i5-12450H": 2022
+    }
+    
+    def get_mem_channels(model: str) -> float:
+        for k, v in MEM_CHANNELS.items():
+            if k in model: return v
+        return 2.0
+        
+    def get_cpu_year(model: str) -> int:
+        for k, v in CPU_YEAR.items():
+            if k in model: return v
+        return 2022
+        
+    def get_thermal_coefficient(name: str) -> float:
+        name_lower = name.lower()
+        if any(x in name_lower for x in ["laptop", "mobile", "max-q"]) or name_lower.endswith("h") or name_lower.endswith("u"):
+            return 0.70
+        return 1.0
+
+    def get_known_cpu_score(model: str) -> float:
+        clean = model.lower()
+        if "12650h" in clean:
+            return 21462.0
+        if "7900x" in clean:
+            return 51264.0
+        if "12450h" in clean:
+            return 15970.0
+        if "4314" in clean or "silver" in clean:
+            return 28623.0
+        if "2660" in clean:
+            return 13014.0
+        return None
+
+    def runs_on_cpu(gpu_model: str) -> bool:
+        if not gpu_model or not isinstance(gpu_model, str):
+            return True
+        m = gpu_model.lower()
+        return "k80" in m or "a40" in m
+
+    is_gpu_workload = (MODE == "gpu")
     score_client_eff = score_client
     my_score_eff = my_score
     
-    if MODE == "gpu":
-        # Apply laptop GPU thermal throttling penalty for sustained matrix workloads
-        if workload_name and "matrix" in workload_name.lower():
-            if is_laptop_gpu(client_model):
-                score_client_eff *= 0.50
-            if is_laptop_gpu(model_name):
-                my_score_eff *= 0.50
+    if is_gpu_workload:
+        # Apply thermal throttling coefficient for GPUs
+        score_client_eff *= get_thermal_coefficient(client_model)
+        my_score_eff *= get_thermal_coefficient(model_name)
+        
+        # Determine local CPU name
+        local_cpu = "Unknown CPU"
+        try:
+            with open("/proc/cpuinfo", "r") as f:
+                for line in f:
+                    if "model name" in line.lower():
+                        local_cpu = line.split(":")[1].strip()
+                        break
+        except Exception:
+            pass
+            
+        # Apply memory bandwidth scaling for GPU memory stress (since it relies on PCIE and CPU randn)
+        if workload_name and "memory" in workload_name.lower():
+            score_client_eff *= (get_mem_channels(client_model) ** 0.45)
+            my_score_eff *= (get_mem_channels(local_cpu) ** 0.45)
+            
+        # Resolve target CPU score for serial portion
+        local_cpu_score = get_known_cpu_score(local_cpu)
+        if local_cpu_score is None:
+            try:
+                local_cpu_score = find_reference_score(local_cpu)
+            except Exception:
+                local_cpu_score = 15000.0
+                
+        S_serial = score_client / max(1.0, local_cpu_score)
+        
+        if not runs_on_cpu(model_name):
+            tgt_parallel = my_score_eff
+        else:
+            tgt_parallel = local_cpu_score
+            if "k80" in model_name.lower():
+                tgt_parallel *= 0.12
+            else:
+                tgt_parallel *= 0.38
+                
+        S_parallel = score_client_eff / max(1.0, tgt_parallel)
+        scaling_factor = (1.0 - p) * S_serial + p * S_parallel
     else:
-        # For CPU, scale based on the fraction of logical threads utilized
-        # The client model benchmark runs at 100% capacity of the client machine, so client score is unscaled.
-        # The worker allocates `total_cores` threads to the job.
+        # CPU mode
         my_total_threads = get_total_threads(model_name)
-        my_score_eff = my_score * min(1.0, total_cores / my_total_threads)
+        
+        # Physical vs logical cores scaling
+        phys_target = my_total_threads / 2
+        if total_cores <= phys_target:
+            eff_cores_target = total_cores
+        else:
+            eff_cores_target = phys_target + (total_cores - phys_target) * 0.45
+            
+        # Target eff score
+        my_score_eff = my_score * get_thermal_coefficient(model_name) * (eff_cores_target / my_total_threads)
+        
+        # Client eff score (runs at 100% capacity)
+        score_client_eff = score_client * get_thermal_coefficient(client_model)
+        
+        # Memory channels scaling for memory-bound workloads
+        if workload_name and "memory" in workload_name.lower():
+            my_score_eff *= (get_mem_channels(model_name) ** 0.45)
+            score_client_eff *= (get_mem_channels(client_model) ** 0.45)
+        # Release year scaling for recursion
+        elif workload_name and "recursion" in workload_name.lower():
+            my_score_eff *= (1.0 if get_cpu_year(model_name) >= 2021 else 0.45)
+            score_client_eff *= (1.0 if get_cpu_year(client_model) >= 2021 else 0.45)
+            
+        score_ratio_raw = score_client_eff / max(1.0, my_score_eff)
+        
+        # RAM-dampening on the score ratio
+        ram_mb_clamped = min(64000.0, float(total_memory_mb))
+        d = 0.5 + 0.5 / (1.0 + (ram_mb_clamped / 256.0))
+        score_ratio = (score_ratio_raw) ** d
+        
+        # Core contention factor
+        k_contention = 0.005
+        eta = 1.0 / (1.0 + k_contention * total_cores)
+        
+        scaling_factor = (1.0 - p) * eta + p * score_ratio
 
     if my_score_eff == 0:
         my_score_eff = 1.0
 
-    # Calculate execution time using Amdahl's Law as a dampener
-    # Calculate execution time using Amdahl's Law as a dampener
-    scaling_factor = (1.0 - p) + p * (score_client_eff / my_score_eff)
     execution_time = float(client_time) * scaling_factor
-    print(f"DEBUG: [FIND_PRICE] Amdahl's Law dampener applied: p={p:.3f}, scaling_factor={scaling_factor:.4f} -> execution time: {execution_time:.2f}s")
+    print(f"DEBUG: [FIND_PRICE] Advanced Amdahl's Law applied: p={p:.3f}, scaling_factor={scaling_factor:.4f} -> execution time: {execution_time:.2f}s")
     
     # Estimate target hardware specs dynamically from PassMark / OpenCL score
     if MODE == "gpu":
