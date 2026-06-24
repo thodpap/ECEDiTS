@@ -617,7 +617,24 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
             my_tdp = 300.0
             my_idle = 20.0
     else:
-        if my_score < 8000:
+        model_name_lower = model_name.lower()
+        if "xeon" in model_name_lower:
+            if "4314" in model_name_lower or "silver" in model_name_lower:
+                my_tdp = 135.0
+                my_idle = 35.0
+            elif "2660" in model_name_lower:
+                my_tdp = 105.0
+                my_idle = 30.0
+            else:
+                my_tdp = 120.0
+                my_idle = 30.0
+        elif "12650h" in model_name_lower or "12450h" in model_name_lower:
+            my_tdp = 45.0
+            my_idle = 8.0
+        elif "7900x" in model_name_lower:
+            my_tdp = 170.0
+            my_idle = 17.0
+        elif my_score < 8000:
             my_tdp = 15.0
             my_idle = 3.0
         elif my_score < 16000:

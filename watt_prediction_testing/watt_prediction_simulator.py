@@ -130,25 +130,50 @@ def load_and_fit_scalers():
     return num_scaler, target_scaler
 
 def get_cpu_specs(cpu_model: str) -> dict:
-    score = get_cpu_passmark_score(cpu_model)
-    # Estimate TDP based on PassMark score
-    if score < 8000:
-        tdp = 15.0
-        idle = 3.0
-    elif score < 16000:
+    cpu_model_lower = cpu_model.lower()
+    
+    # Check explicit name-based overrides
+    if "xeon" in cpu_model_lower:
+        if "4314" in cpu_model_lower or "silver" in cpu_model_lower:
+            tdp = 135.0
+            idle = 35.0
+        elif "2660" in cpu_model_lower:
+            tdp = 105.0
+            idle = 30.0
+        else:
+            tdp = 120.0
+            idle = 30.0
+        ram = 64000.0
+    elif "12650h" in cpu_model_lower or "12450h" in cpu_model_lower:
         tdp = 45.0
         idle = 8.0
-    elif score < 30000:
-        tdp = 65.0
-        idle = 10.0
-    elif score < 45000:
-        tdp = 125.0
-        idle = 15.0
-    else:
+        ram = 16000.0
+    elif "7900x" in cpu_model_lower:
         tdp = 170.0
         idle = 17.0
+        ram = 64000.0
+    else:
+        # Score-based fallback
+        score = get_cpu_passmark_score(cpu_model)
+        if score < 8000:
+            tdp = 15.0
+            idle = 3.0
+        elif score < 16000:
+            tdp = 45.0
+            idle = 8.0
+        elif score < 30000:
+            tdp = 65.0
+            idle = 10.0
+        elif score < 45000:
+            tdp = 125.0
+            idle = 15.0
+        else:
+            tdp = 170.0
+            idle = 17.0
+        ram = 16000.0
+        
     threads = get_total_threads(cpu_model)
-    return {"tdp": tdp, "idle": idle, "threads": threads, "ram": 16000.0}
+    return {"tdp": tdp, "idle": idle, "threads": threads, "ram": ram}
 
 def get_gpu_specs(gpu_model: str) -> dict:
     if not gpu_model:
