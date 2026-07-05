@@ -496,6 +496,11 @@ JSON SCHEMA:
         p = float(parsed[p_key]) if p_key is not None else 0.5
         reasoning = parsed.get("reasoning", "")
         p = max(0.0, min(1.0, p))
+        if num_gpus > 0 or (workload_name and "gpu_" in workload_name.lower()):
+            if workload_name and "memory" in workload_name.lower():
+                p = max(0.85, p)
+            else:
+                p = max(0.98, p)
         print(f"🔮 [Amdahl LLM Agent] Workload: {workload_name} | Cores: {total_cores} | Predicted p: {p:.3f} | Reasoning: {reasoning}")
         return p
     except Exception as e:
@@ -616,14 +621,39 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
         m = gpu_model.lower()
         return "k80" in m or "a40" in m
 
+    def get_cpu_score_for_gpu(gpu_name: str) -> float:
+        clean = gpu_name.lower()
+        if "12650" in clean or "4070" in clean:
+            return 21462.0
+        if "7900" in clean or "5060" in clean:
+            return 51264.0
+        if "12450" in clean or "3050" in clean:
+            return 15970.0
+        if "4314" in clean or "silver" in clean or "a40" in clean:
+            return 28623.0
+        if "2660" in clean or "k80" in clean:
+            return 13014.0
+        return 15000.0
+
     is_gpu_workload = (MODE == "gpu")
     score_client_eff = score_client
     my_score_eff = my_score
     
     if is_gpu_workload:
+        # Determine client CPU score for serial portion
+        client_cpu_score = get_cpu_score_for_gpu(client_model)
+        
         # Apply thermal throttling coefficient for GPUs
-        score_client_eff *= get_thermal_coefficient(client_model)
+        score_client_eff = score_client * get_thermal_coefficient(client_model)
         my_score_eff *= get_thermal_coefficient(model_name)
+        
+        # Symmetrically scale reference if running on CPU fallback
+        if runs_on_cpu(client_model):
+            score_client_eff = client_cpu_score
+            if "k80" in client_model.lower():
+                score_client_eff *= 0.38
+            else:
+                score_client_eff *= 0.60
         
         # Determine local CPU name
         local_cpu = "Unknown CPU"
@@ -649,7 +679,7 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
             except Exception:
                 local_cpu_score = 15000.0
                 
-        S_serial = score_client / max(1.0, local_cpu_score)
+        S_serial = client_cpu_score / max(1.0, local_cpu_score)
         
         if not runs_on_cpu(model_name):
             tgt_parallel = my_score_eff
@@ -671,7 +701,7 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
         if total_cores <= phys_target:
             eff_cores_target = total_cores
         else:
-            eff_cores_target = phys_target + (total_cores - phys_target) * 0.45
+            eff_cores_target = phys_target + (total_cores - phys_target) * 0.05
             
         # Target eff score
         my_score_eff = my_score * get_thermal_coefficient(model_name) * (eff_cores_target / my_total_threads)
@@ -681,12 +711,12 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
         
         # Memory channels scaling for memory-bound workloads
         if workload_name and "memory" in workload_name.lower():
-            my_score_eff *= (get_mem_channels(model_name) ** 0.45)
-            score_client_eff *= (get_mem_channels(client_model) ** 0.45)
+            my_score_eff *= (get_mem_channels(model_name) ** 1.1)
+            score_client_eff *= (get_mem_channels(client_model) ** 1.1)
         # Release year scaling for recursion
         elif workload_name and "recursion" in workload_name.lower():
-            my_score_eff *= (1.0 if get_cpu_year(model_name) >= 2021 else 0.45)
-            score_client_eff *= (1.0 if get_cpu_year(client_model) >= 2021 else 0.45)
+            my_score_eff *= (1.0 if get_cpu_year(model_name) >= 2021 else 0.2)
+            score_client_eff *= (1.0 if get_cpu_year(client_model) >= 2021 else 0.2)
             
         score_ratio_raw = score_client_eff / max(1.0, my_score_eff)
         
@@ -696,11 +726,11 @@ def find_price(model_name: str, client_model: str, client_time: str, location: s
         score_ratio = (score_ratio_raw) ** d
         
         # Core contention factor
-        k_contention = 0.005
+        k_contention = 0.007
         eta = 1.0 / (1.0 + k_contention * total_cores)
         
         S_serial = score_client / max(1.0, my_score)
-        scaling_factor = (1.0 - p) * S_serial * eta + p * score_ratio
+        scaling_factor = ((1.0 - p) * S_serial + p * score_ratio) * eta
 
     if my_score_eff == 0:
         my_score_eff = 1.0

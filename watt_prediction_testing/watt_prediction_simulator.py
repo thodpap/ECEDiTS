@@ -469,6 +469,11 @@ JSON SCHEMA:
             ram = float(parsed[ram_key]) if ram_key is not None else 1024.0
             
             p = max(0.0, min(1.0, p))
+            if workload_name.startswith("gpu_"):
+                if "memory" in workload_name:
+                    p = max(0.85, p)
+                else:
+                    p = max(0.98, p)
             ram = max(16.0, ram)
             reasoning = parsed.get("reasoning", "")
             print(f"🔮 [P & RAM Agent] Predicted p={p:.3f}, VRAM/RAM={ram:.1f} MB for {workload_name}. Reason: {reasoning}")

@@ -139,18 +139,26 @@ def query_score_agent_direct_from_csv(filtered: list, is_gpu: bool) -> float:
         return 100000.0 if is_gpu else 15000.0
     return float(filtered[0][score_col].replace(",", ""))
 
+_cpu_cache = {}
 def get_cpu_passmark_score(cpu_model: str) -> float:
+    if cpu_model in _cpu_cache:
+        return _cpu_cache[cpu_model]
     normalized_name = normalize_cpu_name_with_llm(cpu_model)
     filtered = filter_cpus(CPU_CANDIDATES, normalized_name)
     score = query_score_agent_direct_from_csv(filtered, is_gpu=False)
     print(f"🤖 [CSV Score Lookup] CPU: '{cpu_model}' -> '{normalized_name}' -> Resolved Mark = {score}")
+    _cpu_cache[cpu_model] = score
     return score
 
+_gpu_cache = {}
 def get_gpu_score(gpu_model: str) -> float:
+    if gpu_model in _gpu_cache:
+        return _gpu_cache[gpu_model]
     normalized_name = normalize_gpu_name_with_llm(gpu_model)
     filtered = filter_gpus(GPU_CANDIDATES, normalized_name)
     score = query_score_agent_direct_from_csv(filtered, is_gpu=True)
     print(f"🤖 [CSV Score Lookup] GPU: '{gpu_model}' -> '{normalized_name}' -> Resolved OpenCL = {score}")
+    _gpu_cache[gpu_model] = score
     return score
 
 def get_short_label(cpu_model: str, gpu_model: str, cores: int, is_gpu: bool) -> str:
@@ -241,6 +249,11 @@ JSON SCHEMA:
                 reasoning = "Extracted via regex fallback"
                 
         p = max(0.0, min(1.0, p))
+        if workload_name.startswith("gpu_"):
+            if "memory" in workload_name:
+                p = max(0.85, p)
+            else:
+                p = max(0.98, p)
         ram = max(16.0, ram)
         print(f"🔮 [P & RAM Agent] Predicted p={p:.3f}, VRAM/RAM={ram:.1f} MB for {workload_name}. Reason: {reasoning}")
         return p, ram
@@ -341,7 +354,7 @@ def main():
                 if cores <= phys:
                     eff_cores = cores
                 else:
-                    eff_cores = phys + (cores - phys) * 0.45
+                    eff_cores = phys + (cores - phys) * 0.05
                 return raw_score * thermal * (eff_cores / threads)
             
             def runs_on_cpu(gpu_model: str) -> bool:
@@ -354,14 +367,18 @@ def main():
             if not is_gpu:
                 ref_eff_score = get_eff_cpu_score(ref_cpu, ref_cores, ref_total_threads, ref_thermal)
                 if bench == "cpu_memory_stress":
-                    ref_eff_score *= (get_mem_channels(ref_cpu) ** 0.45)
+                    ref_eff_score *= (get_mem_channels(ref_cpu) ** 1.1)
                 elif bench == "cpu_recursion":
-                    ref_eff_score *= (1.0 if get_cpu_year(ref_cpu) >= 2021 else 0.45)
+                    ref_eff_score *= (1.0 if get_cpu_year(ref_cpu) >= 2021 else 0.2)
             else:
                 if not runs_on_cpu(ref_gpu):
                     ref_parallel_score = get_gpu_score(ref_gpu) * ref_thermal
                 else:
                     ref_parallel_score = get_cpu_passmark_score(ref_cpu)
+                    if "k80" in str(ref_gpu).lower():
+                        ref_parallel_score *= 0.38
+                    else:
+                        ref_parallel_score *= 0.60
                 ref_serial_score = get_cpu_passmark_score(ref_cpu)
 
             # Inner loop: Target Worker Run (Destination of prediction)
@@ -383,9 +400,9 @@ def main():
                 if not is_gpu:
                     tgt_eff_score = get_eff_cpu_score(tgt_cpu, tgt_cores, tgt_total_threads, tgt_thermal)
                     if bench == "cpu_memory_stress":
-                        tgt_eff_score *= (get_mem_channels(tgt_cpu) ** 0.45)
+                        tgt_eff_score *= (get_mem_channels(tgt_cpu) ** 1.1)
                     elif bench == "cpu_recursion":
-                        tgt_eff_score *= (1.0 if get_cpu_year(tgt_cpu) >= 2021 else 0.45)
+                        tgt_eff_score *= (1.0 if get_cpu_year(tgt_cpu) >= 2021 else 0.2)
                         
                     score_ratio_raw = ref_eff_score / tgt_eff_score
                     
@@ -397,9 +414,9 @@ def main():
                     tgt_serial_score = get_cpu_passmark_score(tgt_cpu)
                     S_serial = ref_serial_score / max(1.0, tgt_serial_score)
                     
-                    k_contention = 0.005
+                    k_contention = 0.007
                     eta = 1.0 / (1.0 + k_contention * tgt_cores)
-                    scaling_factor = (1.0 - p_llm) * S_serial * eta + p_llm * score_ratio
+                    scaling_factor = ((1.0 - p_llm) * S_serial + p_llm * score_ratio) * eta
                     time_pred_llm = ref_time * scaling_factor
                     time_pred_linear = ref_time * score_ratio_raw
                 else:
