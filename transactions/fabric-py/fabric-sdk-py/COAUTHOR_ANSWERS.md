@@ -81,11 +81,14 @@ draft my own CRediT entry once the group fixes the format.
 ## Q5 — Repository snapshot, file inventory, commit hash
 
 The report (`TODO_IMPLEMENTATION.md`, 2026-07-30) and these answers are
-based **entirely on the current working tree**, which is about to be
-committed and pushed to `github.com/thodpap/ECEDiTS`. **There is no immutable
-commit hash yet** — the accountability-layer work is still uncommitted local
-state. The hash will be supplied immediately after the push; everything
-below regenerates deterministically from those files.
+based **entirely on one snapshot**, now committed on branch
+`feat/polinikis-work` of `github.com/thodpap/ECEDiTS` as commit
+**`fd17dfab12b54fab66ad5b5593f6526879d99f3d`** (2026-08-20). Yes — the
+report is based entirely on that commit: it contains every file listed
+below, and everything regenerates deterministically from them. (A hash
+cannot reference its own commit, so this sentence was stamped in the
+immediate follow-up commit on the same branch; the snapshot commit is the
+one above.)
 
 All requested files exist, under `transactions/fabric-py/fabric-sdk-py/`:
 
