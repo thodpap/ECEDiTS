@@ -1,0 +1,62 @@
+{
+  "reference_version": "2026.07-r1",
+  "reference_tables_hash": "c23b4e4e57a65ccb",
+  "bounds": {
+    "completion_s": [
+      0.0,
+      76972.77
+    ],
+    "facility_energy_kwh": [
+      0.0,
+      11.777598
+    ],
+    "operational_co2_g": [
+      0.0,
+      10556.7437
+    ],
+    "price": [
+      0.0,
+      3.022917
+    ]
+  },
+  "transfer": {
+    "default_bandwidth_mbps": 100.0,
+    "default_image_size_bytes": 477288177
+  },
+  "tie_epsilon": 1e-09,
+  "validation": {
+    "l1_rel_eps": 0.001,
+    "lookup_rel_eps": 0.0001,
+    "time_band": 0.1,
+    "power_band_kw": [
+      0.005,
+      2.0
+    ],
+    "outlier_mad_z": 3.5
+  },
+  "settlement": {
+    "tau": 0.2798,
+    "k": 1.0,
+    "slash_cap_x_bid": 1.0,
+    "stake": 3.016883,
+    "report_deadline_x": 3.0
+  },
+  "reputation": {
+    "init": 0.2798,
+    "alpha": 0.3,
+    "bar_x_tau": 2.0,
+    "decay": 0.98,
+    "probation_stake_x": 2.0,
+    "nondelivery_delta": 1.0
+  },
+  "confirmation": {
+    "timeout_s": 15.0
+  },
+  "calibration": {
+    "fixture": "test/fixtures/worker/bids_fixture.json",
+    "n_fixture_bids": 50,
+    "bound_rule": "U = 1.5 x fixture max (completion: 1.5 x (2 x max_exec + transfer))",
+    "tau_rule": "p95 of positive honest cost deviation, lognormal sigma=0.15: tau = exp(z*sigma)-1",
+    "stake_rule": "2 x p95(fixture bid price)"
+  }
+}

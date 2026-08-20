@@ -1,0 +1,61 @@
+[
+  {"ip": "10.0.0.1",  "cpu": "AMD Ryzen 9 7950X",               "location": "Toronto"},
+  {"ip": "10.0.0.2",  "cpu": "12th Gen Intel Core i7-12650H",   "location": "Toronto"},
+  {"ip": "10.0.0.3",  "cpu": "Intel Core i5-13600K",            "location": "Toronto"},
+  {"ip": "10.0.0.4",  "cpu": "Apple M1 8 Core",                 "location": "Toronto"},
+  {"ip": "10.0.0.5",  "cpu": "AMD Ryzen 5 5600X",               "location": "Toronto"},
+
+  {"ip": "10.0.0.6",  "cpu": "Apple M2 Max 12 Core 3680 MHz",   "location": "Paris"},
+  {"ip": "10.0.0.7",  "cpu": "12th Gen Intel Core i7-12650H",   "location": "Paris"},
+  {"ip": "10.0.0.8",  "cpu": "Apple M1 8 Core",                 "location": "Paris"},
+  {"ip": "10.0.0.9",  "cpu": "AMD Ryzen 5 5600X",               "location": "Paris"},
+  {"ip": "10.0.0.10", "cpu": "Intel Core i5-13600K",            "location": "Paris"},
+
+  {"ip": "10.0.0.11", "cpu": "AMD Ryzen 9 7950X",               "location": "São Paulo"},
+  {"ip": "10.0.0.12", "cpu": "Intel Xeon Platinum 8380",        "location": "São Paulo"},
+  {"ip": "10.0.0.13", "cpu": "12th Gen Intel Core i7-12650H",   "location": "São Paulo"},
+  {"ip": "10.0.0.14", "cpu": "Apple M1 8 Core",                 "location": "São Paulo"},
+  {"ip": "10.0.0.15", "cpu": "AMD Ryzen 5 5600X",               "location": "São Paulo"},
+
+  {"ip": "10.0.0.16", "cpu": "AMD EPYC 7763",                   "location": "London"},
+  {"ip": "10.0.0.17", "cpu": "Intel Xeon Platinum 8380",        "location": "London"},
+  {"ip": "10.0.0.18", "cpu": "12th Gen Intel Core i7-12650H",   "location": "London"},
+  {"ip": "10.0.0.19", "cpu": "AMD Ryzen 5 5600X",               "location": "London"},
+  {"ip": "10.0.0.20", "cpu": "Apple M1 8 Core",                 "location": "London"},
+
+  {"ip": "10.0.0.21", "cpu": "Apple M2 Max 12 Core 3680 MHz",   "location": "New York"},
+  {"ip": "10.0.0.22", "cpu": "AMD Ryzen 9 7950X",               "location": "New York"},
+  {"ip": "10.0.0.23", "cpu": "12th Gen Intel Core i7-12650H",   "location": "New York"},
+  {"ip": "10.0.0.24", "cpu": "Intel Core i5-13600K",            "location": "New York"},
+  {"ip": "10.0.0.25", "cpu": "AMD Turion II N550 Dual-Core",    "location": "New York"},
+
+  {"ip": "10.0.0.26", "cpu": "Intel Xeon Platinum 8380",        "location": "Berlin"},
+  {"ip": "10.0.0.27", "cpu": "AMD EPYC 7763",                   "location": "Berlin"},
+  {"ip": "10.0.0.28", "cpu": "12th Gen Intel Core i7-12650H",   "location": "Berlin"},
+  {"ip": "10.0.0.29", "cpu": "AMD Ryzen 5 5600X",               "location": "Berlin"},
+  {"ip": "10.0.0.30", "cpu": "Apple M1 8 Core",                 "location": "Berlin"},
+
+  {"ip": "10.0.0.31", "cpu": "Intel Xeon Platinum 8380",        "location": "Tokyo"},
+  {"ip": "10.0.0.32", "cpu": "12th Gen Intel Core i7-12650H",   "location": "Tokyo"},
+  {"ip": "10.0.0.33", "cpu": "Apple M1 8 Core",                 "location": "Tokyo"},
+  {"ip": "10.0.0.34", "cpu": "Raspberry Pi 4 BCM2711",          "location": "Tokyo"},
+  {"ip": "10.0.0.35", "cpu": "AMD Ryzen 5 5600X",               "location": "Tokyo"},
+
+  {"ip": "10.0.0.36", "cpu": "AMD EPYC 7763",                   "location": "Sydney"},
+  {"ip": "10.0.0.37", "cpu": "AMD Ryzen 9 7950X",               "location": "Sydney"},
+  {"ip": "10.0.0.38", "cpu": "12th Gen Intel Core i7-12650H",   "location": "Sydney"},
+  {"ip": "10.0.0.39", "cpu": "Intel Core i5-13600K",            "location": "Sydney"},
+  {"ip": "10.0.0.40", "cpu": "AMD Turion II N550 Dual-Core",    "location": "Sydney"},
+
+  {"ip": "10.0.0.41", "cpu": "AMD Ryzen 9 7950X",               "location": "Mumbai"},
+  {"ip": "10.0.0.42", "cpu": "12th Gen Intel Core i7-12650H",   "location": "Mumbai"},
+  {"ip": "10.0.0.43", "cpu": "Intel Core i5-13600K",            "location": "Mumbai"},
+  {"ip": "10.0.0.44", "cpu": "Apple M1 8 Core",                 "location": "Mumbai"},
+  {"ip": "10.0.0.45", "cpu": "Raspberry Pi 4 BCM2711",          "location": "Mumbai"},
+
+  {"ip": "10.0.0.46", "cpu": "AMD Ryzen 9 7950X",               "location": "Cape Town"},
+  {"ip": "10.0.0.47", "cpu": "Intel Core i5-13600K",            "location": "Cape Town"},
+  {"ip": "10.0.0.48", "cpu": "AMD Ryzen 5 5600X",               "location": "Cape Town"},
+  {"ip": "10.0.0.49", "cpu": "Apple M1 8 Core",                 "location": "Cape Town"},
+  {"ip": "10.0.0.50", "cpu": "AMD Turion II N550 Dual-Core",    "location": "Cape Town"}
+]

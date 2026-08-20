@@ -1,0 +1,4095 @@
+{
+  "base_id": "exp-1778838742",
+  "client": {
+    "cpu": "12th Gen Intel Core i7-12650H",
+    "time": "1000"
+  },
+  "modes": {
+    "price": {
+      "per_bidder": {
+        "10.0.0.7": {
+          "bid_price": "0.0736190334041181",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Paris",
+          "total_co2_g": 13.002079078154207,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.7",
+          "information": "10.0.0.7 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.42": {
+          "bid_price": "0.0285591077860803",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Mumbai",
+          "total_co2_g": 200.26256221438348,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.42",
+          "information": "10.0.0.42 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.37": {
+          "bid_price": "0.021498839580435386",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "Sydney",
+          "total_co2_g": 44.02413163743306,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.37",
+          "information": "10.0.0.37 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.46": {
+          "bid_price": "0.014369546971181332",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "Cape Town",
+          "total_co2_g": 92.54215799379628,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.46",
+          "information": "10.0.0.46 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.20": {
+          "bid_price": "0.10665454690906047",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "London",
+          "total_co2_g": 78.70292211279458,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.20",
+          "information": "10.0.0.20 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.16": {
+          "bid_price": "0.017801208535400122",
+          "cpu_model": "AMD EPYC 7763",
+          "location": "London",
+          "total_co2_g": 13.381757366665772,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.16",
+          "information": "10.0.0.16 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.9": {
+          "bid_price": "0.07360215989917503",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Paris",
+          "total_co2_g": 12.999099122140564,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.9",
+          "information": "10.0.0.9 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.14": {
+          "bid_price": "0.06436050244512269",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 43.3965893428987,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.14",
+          "information": "10.0.0.14 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.22": {
+          "bid_price": "0.01840855476848635",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "New York",
+          "total_co2_g": 22.08144504630482,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.22",
+          "information": "10.0.0.22 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.4": {
+          "bid_price": "0.06178608234731779",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Toronto",
+          "total_co2_g": 10.787268104036535,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.4",
+          "information": "10.0.0.4 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.15": {
+          "bid_price": "0.04163915296020139",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 28.108163196270784,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.15",
+          "information": "10.0.0.15 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.32": {
+          "bid_price": "0.07330170998427277",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Tokyo",
+          "total_co2_g": 126.0088819705747,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.32",
+          "information": "10.0.0.32 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.2": {
+          "bid_price": "0.03998275090051241",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Toronto",
+          "total_co2_g": 7.01259952857348,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.2",
+          "information": "10.0.0.2 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.45": {
+          "bid_price": "0.7851732235360906",
+          "cpu_model": "Raspberry Pi 4 BCM2711",
+          "location": "Mumbai",
+          "total_co2_g": 5498.245043320983,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.45",
+          "information": "10.0.0.45 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.12": {
+          "bid_price": "0.014583605847729227",
+          "cpu_model": "Intel Xeon Platinum 8380",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 10.111431215846583,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.12",
+          "information": "10.0.0.12 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.33": {
+          "bid_price": "0.11327448430341595",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Tokyo",
+          "total_co2_g": 194.67441794724422,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.33",
+          "information": "10.0.0.33 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.6": {
+          "bid_price": "0.05999831699909962",
+          "cpu_model": "Apple M2 Max 12 Core 3680 MHz",
+          "location": "Paris",
+          "total_co2_g": 10.699970780549796,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.6",
+          "information": "10.0.0.6 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.1": {
+          "bid_price": "0.013981180836825074",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "Toronto",
+          "total_co2_g": 2.496695699482389,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.1",
+          "information": "10.0.0.1 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.39": {
+          "bid_price": "0.0356209279726982",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Sydney",
+          "total_co2_g": 72.8873057551534,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.39",
+          "information": "10.0.0.39 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.36": {
+          "bid_price": "0.015857398407971377",
+          "cpu_model": "AMD EPYC 7763",
+          "location": "Sydney",
+          "total_co2_g": 32.67663052630063,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.36",
+          "information": "10.0.0.36 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.31": {
+          "bid_price": "0.02566714629200344",
+          "cpu_model": "Intel Xeon Platinum 8380",
+          "location": "Tokyo",
+          "total_co2_g": 44.389849532223465,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.31",
+          "information": "10.0.0.31 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.18": {
+          "bid_price": "0.06901784381636071",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "London",
+          "total_co2_g": 50.9618931771526,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.18",
+          "information": "10.0.0.18 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.13": {
+          "bid_price": "0.041648698854700426",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 28.114606948288365,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.13",
+          "information": "10.0.0.13 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.40": {
+          "bid_price": "1.6379332015890256",
+          "cpu_model": "AMD Turion II N550 Dual-Core",
+          "location": "Sydney",
+          "total_co2_g": 3348.492075899355,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.40",
+          "information": "10.0.0.40 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.34": {
+          "bid_price": "2.015277940409299",
+          "cpu_model": "Raspberry Pi 4 BCM2711",
+          "location": "Tokyo",
+          "total_co2_g": 3456.7946621271476,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.34",
+          "information": "10.0.0.34 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.24": {
+          "bid_price": "0.030500706842171002",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "New York",
+          "total_co2_g": 36.53097797914788,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.24",
+          "information": "10.0.0.24 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.44": {
+          "bid_price": "0.04413291596236985",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Mumbai",
+          "total_co2_g": 309.41999944940585,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.44",
+          "information": "10.0.0.44 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.43": {
+          "bid_price": "0.01654649557441465",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Mumbai",
+          "total_co2_g": 116.04608171175161,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.43",
+          "information": "10.0.0.43 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.49": {
+          "bid_price": "0.06350236241252107",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Cape Town",
+          "total_co2_g": 408.719060364738,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.49",
+          "information": "10.0.0.49 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.25": {
+          "bid_price": "1.4024935129993257",
+          "cpu_model": "AMD Turion II N550 Dual-Core",
+          "location": "New York",
+          "total_co2_g": 1676.743479180749,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.25",
+          "information": "10.0.0.25 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.8": {
+          "bid_price": "0.11376485003633117",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Paris",
+          "total_co2_g": 20.042921312811323,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.8",
+          "information": "10.0.0.8 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.35": {
+          "bid_price": "0.07328490920995445",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Tokyo",
+          "total_co2_g": 125.98000082082032,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.35",
+          "information": "10.0.0.35 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.5": {
+          "bid_price": "0.03997358684179333",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Toronto",
+          "total_co2_g": 7.010992363102078,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.5",
+          "information": "10.0.0.5 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.19": {
+          "bid_price": "0.06900202490547659",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "London",
+          "total_co2_g": 50.950212820152686,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.19",
+          "information": "10.0.0.19 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.28": {
+          "bid_price": "0.08329739770940087",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Berlin",
+          "total_co2_g": 90.78598236774235,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.28",
+          "information": "10.0.0.28 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.47": {
+          "bid_price": "0.023808568632074412",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Cape Town",
+          "total_co2_g": 153.27569675418457,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.47",
+          "information": "10.0.0.47 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.38": {
+          "bid_price": "0.06148141259503397",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Sydney",
+          "total_co2_g": 125.77088940569071,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.38",
+          "information": "10.0.0.38 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.11": {
+          "bid_price": "0.014563730038359453",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 9.875652252251179,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.11",
+          "information": "10.0.0.11 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.41": {
+          "bid_price": "0.009986557740589342",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "Mumbai",
+          "total_co2_g": 70.07240307747027,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.41",
+          "information": "10.0.0.41 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "\ud83c\udf89 You won the auction for exp-1778838742_price! Your bid was 0.009986557997763157, but you pay 0.01398118119686842"
+          }
+        },
+        "10.0.0.10": {
+          "bid_price": "0.042653188591824424",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Paris",
+          "total_co2_g": 7.551629480068888,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.10",
+          "information": "10.0.0.10 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.23": {
+          "bid_price": "0.05264395535234135",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "New York",
+          "total_co2_g": 63.020183131275395,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.23",
+          "information": "10.0.0.23 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.29": {
+          "bid_price": "0.08327830592040278",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Berlin",
+          "total_co2_g": 90.76517431733573,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.29",
+          "information": "10.0.0.29 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.17": {
+          "bid_price": "0.02416711826195129",
+          "cpu_model": "Intel Xeon Platinum 8380",
+          "location": "London",
+          "total_co2_g": 18.111580709458043,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.17",
+          "information": "10.0.0.17 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.50": {
+          "bid_price": "1.0947734173201489",
+          "cpu_model": "AMD Turion II N550 Dual-Core",
+          "location": "Cape Town",
+          "total_co2_g": 7044.937456001556,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.50",
+          "information": "10.0.0.50 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.21": {
+          "bid_price": "0.042903968923063036",
+          "cpu_model": "Apple M2 Max 12 Core 3680 MHz",
+          "location": "New York",
+          "total_co2_g": 51.46391352616651,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.21",
+          "information": "10.0.0.21 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.30": {
+          "bid_price": "0.12872100489024538",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Berlin",
+          "total_co2_g": 140.24382159365476,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.30",
+          "information": "10.0.0.30 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.3": {
+          "bid_price": "0.023165093804180508",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Toronto",
+          "total_co2_g": 4.081461658212484,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.3",
+          "information": "10.0.0.3 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.26": {
+          "bid_price": "0.02916721169545845",
+          "cpu_model": "Intel Xeon Platinum 8380",
+          "location": "Berlin",
+          "total_co2_g": 32.056285729572465,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.26",
+          "information": "10.0.0.26 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.27": {
+          "bid_price": "0.0214842171978967",
+          "cpu_model": "AMD EPYC 7763",
+          "location": "Berlin",
+          "total_co2_g": 23.653259303184,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.27",
+          "information": "10.0.0.27 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        },
+        "10.0.0.48": {
+          "bid_price": "0.041083964254065374",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Cape Town",
+          "total_co2_g": 264.45992666560437,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.48",
+          "information": "10.0.0.48 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.41",
+            "bid_price": 0.009986557997763157,
+            "final_price": 0.01398118119686842,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_price. Winner is 10.0.0.41 with bid 0.009986557997763157, pays 0.01398118119686842"
+          }
+        }
+      },
+      "history": {
+        "workload_id": "exp-1778838742_price",
+        "initiator": "10.0.0.0",
+        "bids": [
+          {
+            "price": 0.02316509373486042,
+            "address": "10.0.0.3",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Toronto",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.06178608164191246,
+            "address": "10.0.0.4",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Toronto",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.03997358679771423,
+            "address": "10.0.0.5",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Toronto",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.059998318552970886,
+            "address": "10.0.0.6",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Apple M2 Max 12 Core 3680 MHz",
+            "location": "Paris",
+            "expected_time": 815.2267456054688,
+            "expected_kW": 0.5710119009017944
+          },
+          {
+            "price": 0.03998275101184845,
+            "address": "10.0.0.2",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Toronto",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.11376485228538513,
+            "address": "10.0.0.8",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Paris",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.01398118119686842,
+            "address": "10.0.0.1",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "Toronto",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.07360216230154037,
+            "address": "10.0.0.9",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Paris",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.07361903041601181,
+            "address": "10.0.0.7",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Paris",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.04164869710803032,
+            "address": "10.0.0.13",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.014583606272935867,
+            "address": "10.0.0.12",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Intel Xeon Platinum 8380",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 350.52471923828125,
+            "expected_kW": 0.5705838203430176
+          },
+          {
+            "price": 0.014563729986548424,
+            "address": "10.0.0.11",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.04265318810939789,
+            "address": "10.0.0.10",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Paris",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.04163915291428566,
+            "address": "10.0.0.15",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.017801208421587944,
+            "address": "10.0.0.16",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "AMD EPYC 7763",
+            "location": "London",
+            "expected_time": 258.23077392578125,
+            "expected_kW": 0.5704987645149231
+          },
+          {
+            "price": 0.10665454715490341,
+            "address": "10.0.0.20",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Apple M1 8 Core",
+            "location": "London",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.06436049938201904,
+            "address": "10.0.0.14",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Apple M1 8 Core",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.06901784241199493,
+            "address": "10.0.0.18",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "London",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.06900202482938766,
+            "address": "10.0.0.19",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "London",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.024167118594050407,
+            "address": "10.0.0.17",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Intel Xeon Platinum 8380",
+            "location": "London",
+            "expected_time": 350.52471923828125,
+            "expected_kW": 0.5705838203430176
+          },
+          {
+            "price": 0.04290396720170975,
+            "address": "10.0.0.21",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Apple M2 Max 12 Core 3680 MHz",
+            "location": "New York",
+            "expected_time": 815.2267456054688,
+            "expected_kW": 0.5710119009017944
+          },
+          {
+            "price": 0.018408555537462234,
+            "address": "10.0.0.22",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "New York",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.05264395475387573,
+            "address": "10.0.0.23",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "New York",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.030500706285238266,
+            "address": "10.0.0.24",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "New York",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 1.4024934768676758,
+            "address": "10.0.0.25",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "AMD Turion II N550 Dual-Core",
+            "location": "New York",
+            "expected_time": 24907.640625,
+            "expected_kW": 0.6109341382980347
+          },
+          {
+            "price": 0.08329739421606064,
+            "address": "10.0.0.28",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Berlin",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.12872099876403809,
+            "address": "10.0.0.30",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Berlin",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.07330171018838882,
+            "address": "10.0.0.32",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Tokyo",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.08327830582857132,
+            "address": "10.0.0.29",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Berlin",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.021484216675162315,
+            "address": "10.0.0.27",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "AMD EPYC 7763",
+            "location": "Berlin",
+            "expected_time": 258.23077392578125,
+            "expected_kW": 0.5704987645149231
+          },
+          {
+            "price": 0.029167212545871735,
+            "address": "10.0.0.26",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Intel Xeon Platinum 8380",
+            "location": "Berlin",
+            "expected_time": 350.52471923828125,
+            "expected_kW": 0.5705838203430176
+          },
+          {
+            "price": 0.02566714584827423,
+            "address": "10.0.0.31",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Intel Xeon Platinum 8380",
+            "location": "Tokyo",
+            "expected_time": 350.52471923828125,
+            "expected_kW": 0.5705838203430176
+          },
+          {
+            "price": 0.113274484872818,
+            "address": "10.0.0.33",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Tokyo",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 2.015277862548828,
+            "address": "10.0.0.34",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "Raspberry Pi 4 BCM2711",
+            "location": "Tokyo",
+            "expected_time": 25638.498046875,
+            "expected_kW": 0.612495481967926
+          },
+          {
+            "price": 0.015857398509979248,
+            "address": "10.0.0.36",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "AMD EPYC 7763",
+            "location": "Sydney",
+            "expected_time": 258.23077392578125,
+            "expected_kW": 0.5704987645149231
+          },
+          {
+            "price": 0.07328490912914276,
+            "address": "10.0.0.35",
+            "timestamp": "2026-05-15T09:53:52.761000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Tokyo",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.021498840302228928,
+            "address": "10.0.0.37",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "Sydney",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.06148141250014305,
+            "address": "10.0.0.38",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Sydney",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.035620927810668945,
+            "address": "10.0.0.39",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Sydney",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 1.6379332542419434,
+            "address": "10.0.0.40",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "AMD Turion II N550 Dual-Core",
+            "location": "Sydney",
+            "expected_time": 24907.640625,
+            "expected_kW": 0.6109341382980347
+          },
+          {
+            "price": 0.009986557997763157,
+            "address": "10.0.0.41",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "Mumbai",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.028559107333421707,
+            "address": "10.0.0.42",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Mumbai",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.016546495258808136,
+            "address": "10.0.0.43",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Mumbai",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.014369547367095947,
+            "address": "10.0.0.46",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "Cape Town",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.785173237323761,
+            "address": "10.0.0.45",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "Raspberry Pi 4 BCM2711",
+            "location": "Mumbai",
+            "expected_time": 25638.498046875,
+            "expected_kW": 0.612495481967926
+          },
+          {
+            "price": 0.023808568716049194,
+            "address": "10.0.0.47",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Cape Town",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.044132914394140244,
+            "address": "10.0.0.44",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Mumbai",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.06350236386060715,
+            "address": "10.0.0.49",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Cape Town",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 1.0947734117507935,
+            "address": "10.0.0.50",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "AMD Turion II N550 Dual-Core",
+            "location": "Cape Town",
+            "expected_time": 24907.640625,
+            "expected_kW": 0.6109341382980347
+          },
+          {
+            "price": 0.041083965450525284,
+            "address": "10.0.0.48",
+            "timestamp": "2026-05-15T09:53:52.762000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Cape Town",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          }
+        ],
+        "winner": "10.0.0.41",
+        "final_price": 0.01398118119686842
+      }
+    },
+    "co2": {
+      "per_bidder": {
+        "10.0.0.32": {
+          "bid_price": "0.07330170998427277",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Tokyo",
+          "total_co2_g": 126.0088819705747,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.32",
+          "information": "10.0.0.32 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.35": {
+          "bid_price": "0.07328490920995445",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Tokyo",
+          "total_co2_g": 125.98000082082032,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.35",
+          "information": "10.0.0.35 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.36": {
+          "bid_price": "0.015857398407971377",
+          "cpu_model": "AMD EPYC 7763",
+          "location": "Sydney",
+          "total_co2_g": 32.67663052630063,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.36",
+          "information": "10.0.0.36 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.1": {
+          "bid_price": "0.013981180836825074",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "Toronto",
+          "total_co2_g": 2.496695699482389,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.1",
+          "information": "10.0.0.1 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "\ud83c\udf89 You won the auction for exp-1778838742_co2! Your bid was 0.01398118119686842, but you pay 0.02316509373486042"
+          }
+        },
+        "10.0.0.41": {
+          "bid_price": "0.009986557740589342",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "Mumbai",
+          "total_co2_g": 70.07240307747027,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.41",
+          "information": "10.0.0.41 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.7": {
+          "bid_price": "0.0736190334041181",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Paris",
+          "total_co2_g": 13.002079078154207,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.7",
+          "information": "10.0.0.7 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.25": {
+          "bid_price": "1.4024935129993257",
+          "cpu_model": "AMD Turion II N550 Dual-Core",
+          "location": "New York",
+          "total_co2_g": 1676.743479180749,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.25",
+          "information": "10.0.0.25 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.50": {
+          "bid_price": "1.0947734173201489",
+          "cpu_model": "AMD Turion II N550 Dual-Core",
+          "location": "Cape Town",
+          "total_co2_g": 7044.937456001556,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.50",
+          "information": "10.0.0.50 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.46": {
+          "bid_price": "0.014369546971181332",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "Cape Town",
+          "total_co2_g": 92.54215799379628,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.46",
+          "information": "10.0.0.46 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.2": {
+          "bid_price": "0.03998275090051241",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Toronto",
+          "total_co2_g": 7.01259952857348,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.2",
+          "information": "10.0.0.2 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.48": {
+          "bid_price": "0.041083964254065374",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Cape Town",
+          "total_co2_g": 264.45992666560437,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.48",
+          "information": "10.0.0.48 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.39": {
+          "bid_price": "0.0356209279726982",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Sydney",
+          "total_co2_g": 72.8873057551534,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.39",
+          "information": "10.0.0.39 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.23": {
+          "bid_price": "0.05264395535234135",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "New York",
+          "total_co2_g": 63.020183131275395,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.23",
+          "information": "10.0.0.23 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.10": {
+          "bid_price": "0.042653188591824424",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Paris",
+          "total_co2_g": 7.551629480068888,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.10",
+          "information": "10.0.0.10 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.20": {
+          "bid_price": "0.10665454690906047",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "London",
+          "total_co2_g": 78.70292211279458,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.20",
+          "information": "10.0.0.20 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.45": {
+          "bid_price": "0.7851732235360906",
+          "cpu_model": "Raspberry Pi 4 BCM2711",
+          "location": "Mumbai",
+          "total_co2_g": 5498.245043320983,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.45",
+          "information": "10.0.0.45 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.38": {
+          "bid_price": "0.06148141259503397",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Sydney",
+          "total_co2_g": 125.77088940569071,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.38",
+          "information": "10.0.0.38 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.34": {
+          "bid_price": "2.015277940409299",
+          "cpu_model": "Raspberry Pi 4 BCM2711",
+          "location": "Tokyo",
+          "total_co2_g": 3456.7946621271476,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.34",
+          "information": "10.0.0.34 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.9": {
+          "bid_price": "0.07360215989917503",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Paris",
+          "total_co2_g": 12.999099122140564,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.9",
+          "information": "10.0.0.9 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.16": {
+          "bid_price": "0.017801208535400122",
+          "cpu_model": "AMD EPYC 7763",
+          "location": "London",
+          "total_co2_g": 13.381757366665772,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.16",
+          "information": "10.0.0.16 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.43": {
+          "bid_price": "0.01654649557441465",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Mumbai",
+          "total_co2_g": 116.04608171175161,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.43",
+          "information": "10.0.0.43 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.3": {
+          "bid_price": "0.023165093804180508",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Toronto",
+          "total_co2_g": 4.081461658212484,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.3",
+          "information": "10.0.0.3 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.11": {
+          "bid_price": "0.014563730038359453",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 9.875652252251179,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.11",
+          "information": "10.0.0.11 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.21": {
+          "bid_price": "0.042903968923063036",
+          "cpu_model": "Apple M2 Max 12 Core 3680 MHz",
+          "location": "New York",
+          "total_co2_g": 51.46391352616651,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.21",
+          "information": "10.0.0.21 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.4": {
+          "bid_price": "0.06178608234731779",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Toronto",
+          "total_co2_g": 10.787268104036535,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.4",
+          "information": "10.0.0.4 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.22": {
+          "bid_price": "0.01840855476848635",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "New York",
+          "total_co2_g": 22.08144504630482,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.22",
+          "information": "10.0.0.22 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.17": {
+          "bid_price": "0.02416711826195129",
+          "cpu_model": "Intel Xeon Platinum 8380",
+          "location": "London",
+          "total_co2_g": 18.111580709458043,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.17",
+          "information": "10.0.0.17 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.18": {
+          "bid_price": "0.06901784381636071",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "London",
+          "total_co2_g": 50.9618931771526,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.18",
+          "information": "10.0.0.18 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.29": {
+          "bid_price": "0.08327830592040278",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Berlin",
+          "total_co2_g": 90.76517431733573,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.29",
+          "information": "10.0.0.29 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.37": {
+          "bid_price": "0.021498839580435386",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "Sydney",
+          "total_co2_g": 44.02413163743306,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.37",
+          "information": "10.0.0.37 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.14": {
+          "bid_price": "0.06436050244512269",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 43.3965893428987,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.14",
+          "information": "10.0.0.14 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.27": {
+          "bid_price": "0.0214842171978967",
+          "cpu_model": "AMD EPYC 7763",
+          "location": "Berlin",
+          "total_co2_g": 23.653259303184,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.27",
+          "information": "10.0.0.27 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.42": {
+          "bid_price": "0.0285591077860803",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Mumbai",
+          "total_co2_g": 200.26256221438348,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.42",
+          "information": "10.0.0.42 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.28": {
+          "bid_price": "0.08329739770940087",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Berlin",
+          "total_co2_g": 90.78598236774235,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.28",
+          "information": "10.0.0.28 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.5": {
+          "bid_price": "0.03997358684179333",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Toronto",
+          "total_co2_g": 7.010992363102078,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.5",
+          "information": "10.0.0.5 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.26": {
+          "bid_price": "0.02916721169545845",
+          "cpu_model": "Intel Xeon Platinum 8380",
+          "location": "Berlin",
+          "total_co2_g": 32.056285729572465,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.26",
+          "information": "10.0.0.26 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.15": {
+          "bid_price": "0.04163915296020139",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 28.108163196270784,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.15",
+          "information": "10.0.0.15 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.40": {
+          "bid_price": "1.6379332015890256",
+          "cpu_model": "AMD Turion II N550 Dual-Core",
+          "location": "Sydney",
+          "total_co2_g": 3348.492075899355,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.40",
+          "information": "10.0.0.40 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.30": {
+          "bid_price": "0.12872100489024538",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Berlin",
+          "total_co2_g": 140.24382159365476,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.30",
+          "information": "10.0.0.30 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.47": {
+          "bid_price": "0.023808568632074412",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Cape Town",
+          "total_co2_g": 153.27569675418457,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.47",
+          "information": "10.0.0.47 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.12": {
+          "bid_price": "0.014583605847729227",
+          "cpu_model": "Intel Xeon Platinum 8380",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 10.111431215846583,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.12",
+          "information": "10.0.0.12 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.24": {
+          "bid_price": "0.030500706842171002",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "New York",
+          "total_co2_g": 36.53097797914788,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.24",
+          "information": "10.0.0.24 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.6": {
+          "bid_price": "0.05999831699909962",
+          "cpu_model": "Apple M2 Max 12 Core 3680 MHz",
+          "location": "Paris",
+          "total_co2_g": 10.699970780549796,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.6",
+          "information": "10.0.0.6 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.33": {
+          "bid_price": "0.11327448430341595",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Tokyo",
+          "total_co2_g": 194.67441794724422,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.33",
+          "information": "10.0.0.33 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.44": {
+          "bid_price": "0.04413291596236985",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Mumbai",
+          "total_co2_g": 309.41999944940585,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.44",
+          "information": "10.0.0.44 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.19": {
+          "bid_price": "0.06900202490547659",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "London",
+          "total_co2_g": 50.950212820152686,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.19",
+          "information": "10.0.0.19 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.31": {
+          "bid_price": "0.02566714629200344",
+          "cpu_model": "Intel Xeon Platinum 8380",
+          "location": "Tokyo",
+          "total_co2_g": 44.389849532223465,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.31",
+          "information": "10.0.0.31 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.8": {
+          "bid_price": "0.11376485003633117",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Paris",
+          "total_co2_g": 20.042921312811323,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.8",
+          "information": "10.0.0.8 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.13": {
+          "bid_price": "0.041648698854700426",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 28.114606948288365,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.13",
+          "information": "10.0.0.13 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        },
+        "10.0.0.49": {
+          "bid_price": "0.06350236241252107",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Cape Town",
+          "total_co2_g": 408.719060364738,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.49",
+          "information": "10.0.0.49 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.02316509373486042,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_co2. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.02316509373486042"
+          }
+        }
+      },
+      "history": {
+        "workload_id": "exp-1778838742_co2",
+        "initiator": "10.0.0.0",
+        "bids": [
+          {
+            "price": 0.03997358679771423,
+            "address": "10.0.0.5",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Toronto",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.01398118119686842,
+            "address": "10.0.0.1",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "Toronto",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.03998275101184845,
+            "address": "10.0.0.2",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Toronto",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.02316509373486042,
+            "address": "10.0.0.3",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Toronto",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.07361903041601181,
+            "address": "10.0.0.7",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Paris",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.06178608164191246,
+            "address": "10.0.0.4",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Toronto",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.04265318810939789,
+            "address": "10.0.0.10",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Paris",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.014583606272935867,
+            "address": "10.0.0.12",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Intel Xeon Platinum 8380",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 350.52471923828125,
+            "expected_kW": 0.5705838203430176
+          },
+          {
+            "price": 0.059998318552970886,
+            "address": "10.0.0.6",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Apple M2 Max 12 Core 3680 MHz",
+            "location": "Paris",
+            "expected_time": 815.2267456054688,
+            "expected_kW": 0.5710119009017944
+          },
+          {
+            "price": 0.07360216230154037,
+            "address": "10.0.0.9",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Paris",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.11376485228538513,
+            "address": "10.0.0.8",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Paris",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.014563729986548424,
+            "address": "10.0.0.11",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.04163915291428566,
+            "address": "10.0.0.15",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.06436049938201904,
+            "address": "10.0.0.14",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Apple M1 8 Core",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.04164869710803032,
+            "address": "10.0.0.13",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.017801208421587944,
+            "address": "10.0.0.16",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "AMD EPYC 7763",
+            "location": "London",
+            "expected_time": 258.23077392578125,
+            "expected_kW": 0.5704987645149231
+          },
+          {
+            "price": 0.024167118594050407,
+            "address": "10.0.0.17",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Intel Xeon Platinum 8380",
+            "location": "London",
+            "expected_time": 350.52471923828125,
+            "expected_kW": 0.5705838203430176
+          },
+          {
+            "price": 0.06901784241199493,
+            "address": "10.0.0.18",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "London",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.06900202482938766,
+            "address": "10.0.0.19",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "London",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.030500706285238266,
+            "address": "10.0.0.24",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "New York",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.04290396720170975,
+            "address": "10.0.0.21",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Apple M2 Max 12 Core 3680 MHz",
+            "location": "New York",
+            "expected_time": 815.2267456054688,
+            "expected_kW": 0.5710119009017944
+          },
+          {
+            "price": 0.05264395475387573,
+            "address": "10.0.0.23",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "New York",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.10665454715490341,
+            "address": "10.0.0.20",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Apple M1 8 Core",
+            "location": "London",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.018408555537462234,
+            "address": "10.0.0.22",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "New York",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 1.4024934768676758,
+            "address": "10.0.0.25",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "AMD Turion II N550 Dual-Core",
+            "location": "New York",
+            "expected_time": 24907.640625,
+            "expected_kW": 0.6109341382980347
+          },
+          {
+            "price": 0.021484216675162315,
+            "address": "10.0.0.27",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "AMD EPYC 7763",
+            "location": "Berlin",
+            "expected_time": 258.23077392578125,
+            "expected_kW": 0.5704987645149231
+          },
+          {
+            "price": 0.08329739421606064,
+            "address": "10.0.0.28",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Berlin",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.029167212545871735,
+            "address": "10.0.0.26",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Intel Xeon Platinum 8380",
+            "location": "Berlin",
+            "expected_time": 350.52471923828125,
+            "expected_kW": 0.5705838203430176
+          },
+          {
+            "price": 0.12872099876403809,
+            "address": "10.0.0.30",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Berlin",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.08327830582857132,
+            "address": "10.0.0.29",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Berlin",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.02566714584827423,
+            "address": "10.0.0.31",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Intel Xeon Platinum 8380",
+            "location": "Tokyo",
+            "expected_time": 350.52471923828125,
+            "expected_kW": 0.5705838203430176
+          },
+          {
+            "price": 0.113274484872818,
+            "address": "10.0.0.33",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Tokyo",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.07328490912914276,
+            "address": "10.0.0.35",
+            "timestamp": "2026-05-15T09:55:29.895000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Tokyo",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 2.015277862548828,
+            "address": "10.0.0.34",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "Raspberry Pi 4 BCM2711",
+            "location": "Tokyo",
+            "expected_time": 25638.498046875,
+            "expected_kW": 0.612495481967926
+          },
+          {
+            "price": 0.07330171018838882,
+            "address": "10.0.0.32",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Tokyo",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.021498840302228928,
+            "address": "10.0.0.37",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "Sydney",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 1.6379332542419434,
+            "address": "10.0.0.40",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "AMD Turion II N550 Dual-Core",
+            "location": "Sydney",
+            "expected_time": 24907.640625,
+            "expected_kW": 0.6109341382980347
+          },
+          {
+            "price": 0.035620927810668945,
+            "address": "10.0.0.39",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Sydney",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.028559107333421707,
+            "address": "10.0.0.42",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Mumbai",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.06148141250014305,
+            "address": "10.0.0.38",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Sydney",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.015857398509979248,
+            "address": "10.0.0.36",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "AMD EPYC 7763",
+            "location": "Sydney",
+            "expected_time": 258.23077392578125,
+            "expected_kW": 0.5704987645149231
+          },
+          {
+            "price": 0.009986557997763157,
+            "address": "10.0.0.41",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "Mumbai",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.016546495258808136,
+            "address": "10.0.0.43",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Mumbai",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.044132914394140244,
+            "address": "10.0.0.44",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Mumbai",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.785173237323761,
+            "address": "10.0.0.45",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "Raspberry Pi 4 BCM2711",
+            "location": "Mumbai",
+            "expected_time": 25638.498046875,
+            "expected_kW": 0.612495481967926
+          },
+          {
+            "price": 0.041083965450525284,
+            "address": "10.0.0.48",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Cape Town",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.014369547367095947,
+            "address": "10.0.0.46",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "Cape Town",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.06350236386060715,
+            "address": "10.0.0.49",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Cape Town",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.023808568716049194,
+            "address": "10.0.0.47",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Cape Town",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 1.0947734117507935,
+            "address": "10.0.0.50",
+            "timestamp": "2026-05-15T09:55:29.896000",
+            "cpu": "AMD Turion II N550 Dual-Core",
+            "location": "Cape Town",
+            "expected_time": 24907.640625,
+            "expected_kW": 0.6109341382980347
+          }
+        ],
+        "winner": "10.0.0.1",
+        "final_price": 0.02316509373486042
+      }
+    },
+    "hybrid": {
+      "per_bidder": {
+        "10.0.0.33": {
+          "bid_price": "0.11327448430341595",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Tokyo",
+          "total_co2_g": 194.67441794724422,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.33",
+          "information": "10.0.0.33 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.7": {
+          "bid_price": "0.0736190334041181",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Paris",
+          "total_co2_g": 13.002079078154207,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.7",
+          "information": "10.0.0.7 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.13": {
+          "bid_price": "0.041648698854700426",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 28.114606948288365,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.13",
+          "information": "10.0.0.13 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.34": {
+          "bid_price": "2.015277940409299",
+          "cpu_model": "Raspberry Pi 4 BCM2711",
+          "location": "Tokyo",
+          "total_co2_g": 3456.7946621271476,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.34",
+          "information": "10.0.0.34 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.21": {
+          "bid_price": "0.042903968923063036",
+          "cpu_model": "Apple M2 Max 12 Core 3680 MHz",
+          "location": "New York",
+          "total_co2_g": 51.46391352616651,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.21",
+          "information": "10.0.0.21 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.17": {
+          "bid_price": "0.02416711826195129",
+          "cpu_model": "Intel Xeon Platinum 8380",
+          "location": "London",
+          "total_co2_g": 18.111580709458043,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.17",
+          "information": "10.0.0.17 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.11": {
+          "bid_price": "0.014563730038359453",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 9.875652252251179,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.11",
+          "information": "10.0.0.11 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.15": {
+          "bid_price": "0.04163915296020139",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 28.108163196270784,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.15",
+          "information": "10.0.0.15 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.5": {
+          "bid_price": "0.03997358684179333",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Toronto",
+          "total_co2_g": 7.010992363102078,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.5",
+          "information": "10.0.0.5 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.50": {
+          "bid_price": "1.0947734173201489",
+          "cpu_model": "AMD Turion II N550 Dual-Core",
+          "location": "Cape Town",
+          "total_co2_g": 7044.937456001556,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.50",
+          "information": "10.0.0.50 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.24": {
+          "bid_price": "0.030500706842171002",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "New York",
+          "total_co2_g": 36.53097797914788,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.24",
+          "information": "10.0.0.24 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.2": {
+          "bid_price": "0.03998275090051241",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Toronto",
+          "total_co2_g": 7.01259952857348,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.2",
+          "information": "10.0.0.2 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.27": {
+          "bid_price": "0.0214842171978967",
+          "cpu_model": "AMD EPYC 7763",
+          "location": "Berlin",
+          "total_co2_g": 23.653259303184,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.27",
+          "information": "10.0.0.27 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.38": {
+          "bid_price": "0.06148141259503397",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Sydney",
+          "total_co2_g": 125.77088940569071,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.38",
+          "information": "10.0.0.38 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.39": {
+          "bid_price": "0.0356209279726982",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Sydney",
+          "total_co2_g": 72.8873057551534,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.39",
+          "information": "10.0.0.39 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.12": {
+          "bid_price": "0.014583605847729227",
+          "cpu_model": "Intel Xeon Platinum 8380",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 10.111431215846583,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.12",
+          "information": "10.0.0.12 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.48": {
+          "bid_price": "0.041083964254065374",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Cape Town",
+          "total_co2_g": 264.45992666560437,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.48",
+          "information": "10.0.0.48 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.8": {
+          "bid_price": "0.11376485003633117",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Paris",
+          "total_co2_g": 20.042921312811323,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.8",
+          "information": "10.0.0.8 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.31": {
+          "bid_price": "0.02566714629200344",
+          "cpu_model": "Intel Xeon Platinum 8380",
+          "location": "Tokyo",
+          "total_co2_g": 44.389849532223465,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.31",
+          "information": "10.0.0.31 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.23": {
+          "bid_price": "0.05264395535234135",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "New York",
+          "total_co2_g": 63.020183131275395,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.23",
+          "information": "10.0.0.23 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.19": {
+          "bid_price": "0.06900202490547659",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "London",
+          "total_co2_g": 50.950212820152686,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.19",
+          "information": "10.0.0.19 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.6": {
+          "bid_price": "0.05999831699909962",
+          "cpu_model": "Apple M2 Max 12 Core 3680 MHz",
+          "location": "Paris",
+          "total_co2_g": 10.699970780549796,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.6",
+          "information": "10.0.0.6 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.4": {
+          "bid_price": "0.06178608234731779",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Toronto",
+          "total_co2_g": 10.787268104036535,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.4",
+          "information": "10.0.0.4 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.37": {
+          "bid_price": "0.021498839580435386",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "Sydney",
+          "total_co2_g": 44.02413163743306,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.37",
+          "information": "10.0.0.37 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.49": {
+          "bid_price": "0.06350236241252107",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Cape Town",
+          "total_co2_g": 408.719060364738,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.49",
+          "information": "10.0.0.49 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.9": {
+          "bid_price": "0.07360215989917503",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Paris",
+          "total_co2_g": 12.999099122140564,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.9",
+          "information": "10.0.0.9 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.32": {
+          "bid_price": "0.07330170998427277",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Tokyo",
+          "total_co2_g": 126.0088819705747,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.32",
+          "information": "10.0.0.32 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.35": {
+          "bid_price": "0.07328490920995445",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Tokyo",
+          "total_co2_g": 125.98000082082032,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.35",
+          "information": "10.0.0.35 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.30": {
+          "bid_price": "0.12872100489024538",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Berlin",
+          "total_co2_g": 140.24382159365476,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.30",
+          "information": "10.0.0.30 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.10": {
+          "bid_price": "0.042653188591824424",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Paris",
+          "total_co2_g": 7.551629480068888,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.10",
+          "information": "10.0.0.10 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.26": {
+          "bid_price": "0.02916721169545845",
+          "cpu_model": "Intel Xeon Platinum 8380",
+          "location": "Berlin",
+          "total_co2_g": 32.056285729572465,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.26",
+          "information": "10.0.0.26 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.22": {
+          "bid_price": "0.01840855476848635",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "New York",
+          "total_co2_g": 22.08144504630482,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.22",
+          "information": "10.0.0.22 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.46": {
+          "bid_price": "0.014369546971181332",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "Cape Town",
+          "total_co2_g": 92.54215799379628,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.46",
+          "information": "10.0.0.46 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.14": {
+          "bid_price": "0.06436050244512269",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "S\u00e3o Paulo",
+          "total_co2_g": 43.3965893428987,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.14",
+          "information": "10.0.0.14 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.28": {
+          "bid_price": "0.08329739770940087",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Berlin",
+          "total_co2_g": 90.78598236774235,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.28",
+          "information": "10.0.0.28 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.36": {
+          "bid_price": "0.015857398407971377",
+          "cpu_model": "AMD EPYC 7763",
+          "location": "Sydney",
+          "total_co2_g": 32.67663052630063,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.36",
+          "information": "10.0.0.36 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.41": {
+          "bid_price": "0.009986557740589342",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "Mumbai",
+          "total_co2_g": 70.07240307747027,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.41",
+          "information": "10.0.0.41 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.45": {
+          "bid_price": "0.7851732235360906",
+          "cpu_model": "Raspberry Pi 4 BCM2711",
+          "location": "Mumbai",
+          "total_co2_g": 5498.245043320983,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.45",
+          "information": "10.0.0.45 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.44": {
+          "bid_price": "0.04413291596236985",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "Mumbai",
+          "total_co2_g": 309.41999944940585,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.44",
+          "information": "10.0.0.44 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.16": {
+          "bid_price": "0.017801208535400122",
+          "cpu_model": "AMD EPYC 7763",
+          "location": "London",
+          "total_co2_g": 13.381757366665772,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.16",
+          "information": "10.0.0.16 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.25": {
+          "bid_price": "1.4024935129993257",
+          "cpu_model": "AMD Turion II N550 Dual-Core",
+          "location": "New York",
+          "total_co2_g": 1676.743479180749,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.25",
+          "information": "10.0.0.25 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.43": {
+          "bid_price": "0.01654649557441465",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Mumbai",
+          "total_co2_g": 116.04608171175161,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.43",
+          "information": "10.0.0.43 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.1": {
+          "bid_price": "0.013981180836825074",
+          "cpu_model": "AMD Ryzen 9 7950X",
+          "location": "Toronto",
+          "total_co2_g": 2.496695699482389,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.1",
+          "information": "10.0.0.1 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "\ud83c\udf89 You won the auction for exp-1778838742_hybrid! Your bid was 0.01398118119686842, but you pay 0.014563729986548424"
+          }
+        },
+        "10.0.0.20": {
+          "bid_price": "0.10665454690906047",
+          "cpu_model": "Apple M1 8 Core",
+          "location": "London",
+          "total_co2_g": 78.70292211279458,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.20",
+          "information": "10.0.0.20 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.18": {
+          "bid_price": "0.06901784381636071",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "London",
+          "total_co2_g": 50.9618931771526,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.18",
+          "information": "10.0.0.18 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.29": {
+          "bid_price": "0.08327830592040278",
+          "cpu_model": "AMD Ryzen 5 5600X",
+          "location": "Berlin",
+          "total_co2_g": 90.76517431733573,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.29",
+          "information": "10.0.0.29 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.42": {
+          "bid_price": "0.0285591077860803",
+          "cpu_model": "12th Gen Intel Core i7-12650H",
+          "location": "Mumbai",
+          "total_co2_g": 200.26256221438348,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.42",
+          "information": "10.0.0.42 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.47": {
+          "bid_price": "0.023808568632074412",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Cape Town",
+          "total_co2_g": 153.27569675418457,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.47",
+          "information": "10.0.0.47 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.3": {
+          "bid_price": "0.023165093804180508",
+          "cpu_model": "Intel Core i5-13600K",
+          "location": "Toronto",
+          "total_co2_g": 4.081461658212484,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.3",
+          "information": "10.0.0.3 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        },
+        "10.0.0.40": {
+          "bid_price": "1.6379332015890256",
+          "cpu_model": "AMD Turion II N550 Dual-Core",
+          "location": "Sydney",
+          "total_co2_g": 3348.492075899355,
+          "server_response": "\u2705 Bid accepted",
+          "ip": "10.0.0.40",
+          "information": "10.0.0.40 will run the workload",
+          "auction_result": {
+            "winner": "10.0.0.1",
+            "bid_price": 0.01398118119686842,
+            "final_price": 0.014563729986548424,
+            "auction_mode": "",
+            "winner_total_co2_g": 0.0,
+            "winner_score": 0.0,
+            "msg": "You lost exp-1778838742_hybrid. Winner is 10.0.0.1 with bid 0.01398118119686842, pays 0.014563729986548424"
+          }
+        }
+      },
+      "history": {
+        "workload_id": "exp-1778838742_hybrid",
+        "initiator": "10.0.0.0",
+        "bids": [
+          {
+            "price": 0.01398118119686842,
+            "address": "10.0.0.1",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "Toronto",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.03997358679771423,
+            "address": "10.0.0.5",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Toronto",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.03998275101184845,
+            "address": "10.0.0.2",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Toronto",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.07361903041601181,
+            "address": "10.0.0.7",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Paris",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.06178608164191246,
+            "address": "10.0.0.4",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Toronto",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.059998318552970886,
+            "address": "10.0.0.6",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Apple M2 Max 12 Core 3680 MHz",
+            "location": "Paris",
+            "expected_time": 815.2267456054688,
+            "expected_kW": 0.5710119009017944
+          },
+          {
+            "price": 0.02316509373486042,
+            "address": "10.0.0.3",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Toronto",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.11376485228538513,
+            "address": "10.0.0.8",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Paris",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.04265318810939789,
+            "address": "10.0.0.10",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Paris",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.07360216230154037,
+            "address": "10.0.0.9",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Paris",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.06436049938201904,
+            "address": "10.0.0.14",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Apple M1 8 Core",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.014563729986548424,
+            "address": "10.0.0.11",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.04163915291428566,
+            "address": "10.0.0.15",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.017801208421587944,
+            "address": "10.0.0.16",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "AMD EPYC 7763",
+            "location": "London",
+            "expected_time": 258.23077392578125,
+            "expected_kW": 0.5704987645149231
+          },
+          {
+            "price": 0.04164869710803032,
+            "address": "10.0.0.13",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.014583606272935867,
+            "address": "10.0.0.12",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Intel Xeon Platinum 8380",
+            "location": "S\u00e3o Paulo",
+            "expected_time": 350.52471923828125,
+            "expected_kW": 0.5705838203430176
+          },
+          {
+            "price": 0.024167118594050407,
+            "address": "10.0.0.17",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Intel Xeon Platinum 8380",
+            "location": "London",
+            "expected_time": 350.52471923828125,
+            "expected_kW": 0.5705838203430176
+          },
+          {
+            "price": 0.06901784241199493,
+            "address": "10.0.0.18",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "London",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.10665454715490341,
+            "address": "10.0.0.20",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Apple M1 8 Core",
+            "location": "London",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.030500706285238266,
+            "address": "10.0.0.24",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "New York",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.04290396720170975,
+            "address": "10.0.0.21",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Apple M2 Max 12 Core 3680 MHz",
+            "location": "New York",
+            "expected_time": 815.2267456054688,
+            "expected_kW": 0.5710119009017944
+          },
+          {
+            "price": 0.06900202482938766,
+            "address": "10.0.0.19",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "London",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.05264395475387573,
+            "address": "10.0.0.23",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "New York",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 1.4024934768676758,
+            "address": "10.0.0.25",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "AMD Turion II N550 Dual-Core",
+            "location": "New York",
+            "expected_time": 24907.640625,
+            "expected_kW": 0.6109341382980347
+          },
+          {
+            "price": 0.021484216675162315,
+            "address": "10.0.0.27",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "AMD EPYC 7763",
+            "location": "Berlin",
+            "expected_time": 258.23077392578125,
+            "expected_kW": 0.5704987645149231
+          },
+          {
+            "price": 0.018408555537462234,
+            "address": "10.0.0.22",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "New York",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.12872099876403809,
+            "address": "10.0.0.30",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Berlin",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.029167212545871735,
+            "address": "10.0.0.26",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Intel Xeon Platinum 8380",
+            "location": "Berlin",
+            "expected_time": 350.52471923828125,
+            "expected_kW": 0.5705838203430176
+          },
+          {
+            "price": 0.02566714584827423,
+            "address": "10.0.0.31",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Intel Xeon Platinum 8380",
+            "location": "Tokyo",
+            "expected_time": 350.52471923828125,
+            "expected_kW": 0.5705838203430176
+          },
+          {
+            "price": 0.08329739421606064,
+            "address": "10.0.0.28",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Berlin",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 2.015277862548828,
+            "address": "10.0.0.34",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Raspberry Pi 4 BCM2711",
+            "location": "Tokyo",
+            "expected_time": 25638.498046875,
+            "expected_kW": 0.612495481967926
+          },
+          {
+            "price": 0.08327830582857132,
+            "address": "10.0.0.29",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Berlin",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.07328490912914276,
+            "address": "10.0.0.35",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Tokyo",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.113274484872818,
+            "address": "10.0.0.33",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Tokyo",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.07330171018838882,
+            "address": "10.0.0.32",
+            "timestamp": "2026-05-15T09:57:07.019000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Tokyo",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.015857398509979248,
+            "address": "10.0.0.36",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "AMD EPYC 7763",
+            "location": "Sydney",
+            "expected_time": 258.23077392578125,
+            "expected_kW": 0.5704987645149231
+          },
+          {
+            "price": 0.021498840302228928,
+            "address": "10.0.0.37",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "Sydney",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 1.6379332542419434,
+            "address": "10.0.0.40",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "AMD Turion II N550 Dual-Core",
+            "location": "Sydney",
+            "expected_time": 24907.640625,
+            "expected_kW": 0.6109341382980347
+          },
+          {
+            "price": 0.035620927810668945,
+            "address": "10.0.0.39",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Sydney",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.06148141250014305,
+            "address": "10.0.0.38",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Sydney",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.009986557997763157,
+            "address": "10.0.0.41",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "Mumbai",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.023808568716049194,
+            "address": "10.0.0.47",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Cape Town",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          },
+          {
+            "price": 0.028559107333421707,
+            "address": "10.0.0.42",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "12th Gen Intel Core i7-12650H",
+            "location": "Mumbai",
+            "expected_time": 1000.0,
+            "expected_kW": 0.571182131767273
+          },
+          {
+            "price": 0.014369547367095947,
+            "address": "10.0.0.46",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "AMD Ryzen 9 7950X",
+            "location": "Cape Town",
+            "expected_time": 350.0472717285156,
+            "expected_kW": 0.5705834031105042
+          },
+          {
+            "price": 0.785173237323761,
+            "address": "10.0.0.45",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "Raspberry Pi 4 BCM2711",
+            "location": "Mumbai",
+            "expected_time": 25638.498046875,
+            "expected_kW": 0.612495481967926
+          },
+          {
+            "price": 0.044132914394140244,
+            "address": "10.0.0.44",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Mumbai",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 1.0947734117507935,
+            "address": "10.0.0.50",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "AMD Turion II N550 Dual-Core",
+            "location": "Cape Town",
+            "expected_time": 24907.640625,
+            "expected_kW": 0.6109341382980347
+          },
+          {
+            "price": 0.06350236386060715,
+            "address": "10.0.0.49",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "Apple M1 8 Core",
+            "location": "Cape Town",
+            "expected_time": 1543.9638671875,
+            "expected_kW": 0.5716832876205444
+          },
+          {
+            "price": 0.041083965450525284,
+            "address": "10.0.0.48",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "AMD Ryzen 5 5600X",
+            "location": "Cape Town",
+            "expected_time": 999.7711791992188,
+            "expected_kW": 0.5711819529533386
+          },
+          {
+            "price": 0.016546495258808136,
+            "address": "10.0.0.43",
+            "timestamp": "2026-05-15T09:57:07.020000",
+            "cpu": "Intel Core i5-13600K",
+            "location": "Mumbai",
+            "expected_time": 579.7701416015625,
+            "expected_kW": 0.5707949995994568
+          }
+        ],
+        "winner": "10.0.0.1",
+        "final_price": 0.014563729986548424
+      }
+    }
+  }
+}

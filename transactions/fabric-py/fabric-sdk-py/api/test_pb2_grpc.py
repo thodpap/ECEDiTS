@@ -49,6 +49,46 @@ class firstApiStub(object):
                 request_serializer=test__pb2.WorkloadRequest.SerializeToString,
                 response_deserializer=test__pb2.CpuInfo.FromString,
                 )
+        self.GetNodeWaitingTime = channel.unary_unary(
+                '/firstApi.firstApi/GetNodeWaitingTime',
+                request_serializer=test__pb2.IpAddr.SerializeToString,
+                response_deserializer=test__pb2.NodeWaitingTime.FromString,
+                )
+        self.ListNodeWaitingTimes = channel.unary_unary(
+                '/firstApi.firstApi/ListNodeWaitingTimes',
+                request_serializer=test__pb2.Empty.SerializeToString,
+                response_deserializer=test__pb2.NodeWaitingTimeList.FromString,
+                )
+        self.ReportWorkloadComplete = channel.unary_unary(
+                '/firstApi.firstApi/ReportWorkloadComplete',
+                request_serializer=test__pb2.WorkloadCompleteNotice.SerializeToString,
+                response_deserializer=test__pb2.Message.FromString,
+                )
+        self.SeedNodeSchedule = channel.unary_unary(
+                '/firstApi.firstApi/SeedNodeSchedule',
+                request_serializer=test__pb2.SeedBusyRequest.SerializeToString,
+                response_deserializer=test__pb2.Message.FromString,
+                )
+        self.ResetNodeSchedule = channel.unary_unary(
+                '/firstApi.firstApi/ResetNodeSchedule',
+                request_serializer=test__pb2.Empty.SerializeToString,
+                response_deserializer=test__pb2.Message.FromString,
+                )
+        self.ConfirmAward = channel.unary_unary(
+                '/firstApi.firstApi/ConfirmAward',
+                request_serializer=test__pb2.ConfirmRequest.SerializeToString,
+                response_deserializer=test__pb2.ConfirmReply.FromString,
+                )
+        self.SubmitExecutionReport = channel.unary_unary(
+                '/firstApi.firstApi/SubmitExecutionReport',
+                request_serializer=test__pb2.ExecutionReport.SerializeToString,
+                response_deserializer=test__pb2.SettlementResult.FromString,
+                )
+        self.GetSettlement = channel.unary_unary(
+                '/firstApi.firstApi/GetSettlement',
+                request_serializer=test__pb2.WorkloadRequest.SerializeToString,
+                response_deserializer=test__pb2.SettlementResult.FromString,
+                )
 
 
 class firstApiServicer(object):
@@ -98,6 +138,65 @@ class firstApiServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetNodeWaitingTime(self, request, context):
+        """Centralized waiting-time registry: the orchestrator tracks, per node,
+        the estimated time remaining on the workload it is currently executing.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ListNodeWaitingTimes(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ReportWorkloadComplete(self, request, context):
+        """A winner calls this once its workload finishes so its entry is cleared.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def SeedNodeSchedule(self, request, context):
+        """Experiment helpers: pre-load nodes as "already executing" at a given
+        completion percentage, or wipe the registry between runs.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ResetNodeSchedule(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ConfirmAward(self, request, context):
+        """Winner confirmation (T4): the tentative winner accepts the award and the
+        settlement conditions within the confirmation timeout, or the award
+        falls back to the next-ranked eligible bidder.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def SubmitExecutionReport(self, request, context):
+        """Accountability (T18): the winner submits its execution evidence after
+        run_workload; the orchestrator reconciles it against the winning bid and
+        settles the escrow (release / penalize / refund+slash).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def GetSettlement(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_firstApiServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -135,6 +234,46 @@ def add_firstApiServicer_to_server(servicer, server):
                     servicer.GetClientCpu,
                     request_deserializer=test__pb2.WorkloadRequest.FromString,
                     response_serializer=test__pb2.CpuInfo.SerializeToString,
+            ),
+            'GetNodeWaitingTime': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetNodeWaitingTime,
+                    request_deserializer=test__pb2.IpAddr.FromString,
+                    response_serializer=test__pb2.NodeWaitingTime.SerializeToString,
+            ),
+            'ListNodeWaitingTimes': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListNodeWaitingTimes,
+                    request_deserializer=test__pb2.Empty.FromString,
+                    response_serializer=test__pb2.NodeWaitingTimeList.SerializeToString,
+            ),
+            'ReportWorkloadComplete': grpc.unary_unary_rpc_method_handler(
+                    servicer.ReportWorkloadComplete,
+                    request_deserializer=test__pb2.WorkloadCompleteNotice.FromString,
+                    response_serializer=test__pb2.Message.SerializeToString,
+            ),
+            'SeedNodeSchedule': grpc.unary_unary_rpc_method_handler(
+                    servicer.SeedNodeSchedule,
+                    request_deserializer=test__pb2.SeedBusyRequest.FromString,
+                    response_serializer=test__pb2.Message.SerializeToString,
+            ),
+            'ResetNodeSchedule': grpc.unary_unary_rpc_method_handler(
+                    servicer.ResetNodeSchedule,
+                    request_deserializer=test__pb2.Empty.FromString,
+                    response_serializer=test__pb2.Message.SerializeToString,
+            ),
+            'ConfirmAward': grpc.unary_unary_rpc_method_handler(
+                    servicer.ConfirmAward,
+                    request_deserializer=test__pb2.ConfirmRequest.FromString,
+                    response_serializer=test__pb2.ConfirmReply.SerializeToString,
+            ),
+            'SubmitExecutionReport': grpc.unary_unary_rpc_method_handler(
+                    servicer.SubmitExecutionReport,
+                    request_deserializer=test__pb2.ExecutionReport.FromString,
+                    response_serializer=test__pb2.SettlementResult.SerializeToString,
+            ),
+            'GetSettlement': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetSettlement,
+                    request_deserializer=test__pb2.WorkloadRequest.FromString,
+                    response_serializer=test__pb2.SettlementResult.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -262,5 +401,141 @@ class firstApi(object):
         return grpc.experimental.unary_unary(request, target, '/firstApi.firstApi/GetClientCpu',
             test__pb2.WorkloadRequest.SerializeToString,
             test__pb2.CpuInfo.FromString,
+            options, channel_credentials,
+            insecure, call_credentials, compression, wait_for_ready, timeout, metadata)
+
+    @staticmethod
+    def GetNodeWaitingTime(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(request, target, '/firstApi.firstApi/GetNodeWaitingTime',
+            test__pb2.IpAddr.SerializeToString,
+            test__pb2.NodeWaitingTime.FromString,
+            options, channel_credentials,
+            insecure, call_credentials, compression, wait_for_ready, timeout, metadata)
+
+    @staticmethod
+    def ListNodeWaitingTimes(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(request, target, '/firstApi.firstApi/ListNodeWaitingTimes',
+            test__pb2.Empty.SerializeToString,
+            test__pb2.NodeWaitingTimeList.FromString,
+            options, channel_credentials,
+            insecure, call_credentials, compression, wait_for_ready, timeout, metadata)
+
+    @staticmethod
+    def ReportWorkloadComplete(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(request, target, '/firstApi.firstApi/ReportWorkloadComplete',
+            test__pb2.WorkloadCompleteNotice.SerializeToString,
+            test__pb2.Message.FromString,
+            options, channel_credentials,
+            insecure, call_credentials, compression, wait_for_ready, timeout, metadata)
+
+    @staticmethod
+    def SeedNodeSchedule(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(request, target, '/firstApi.firstApi/SeedNodeSchedule',
+            test__pb2.SeedBusyRequest.SerializeToString,
+            test__pb2.Message.FromString,
+            options, channel_credentials,
+            insecure, call_credentials, compression, wait_for_ready, timeout, metadata)
+
+    @staticmethod
+    def ResetNodeSchedule(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(request, target, '/firstApi.firstApi/ResetNodeSchedule',
+            test__pb2.Empty.SerializeToString,
+            test__pb2.Message.FromString,
+            options, channel_credentials,
+            insecure, call_credentials, compression, wait_for_ready, timeout, metadata)
+
+    @staticmethod
+    def ConfirmAward(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(request, target, '/firstApi.firstApi/ConfirmAward',
+            test__pb2.ConfirmRequest.SerializeToString,
+            test__pb2.ConfirmReply.FromString,
+            options, channel_credentials,
+            insecure, call_credentials, compression, wait_for_ready, timeout, metadata)
+
+    @staticmethod
+    def SubmitExecutionReport(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(request, target, '/firstApi.firstApi/SubmitExecutionReport',
+            test__pb2.ExecutionReport.SerializeToString,
+            test__pb2.SettlementResult.FromString,
+            options, channel_credentials,
+            insecure, call_credentials, compression, wait_for_ready, timeout, metadata)
+
+    @staticmethod
+    def GetSettlement(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(request, target, '/firstApi.firstApi/GetSettlement',
+            test__pb2.WorkloadRequest.SerializeToString,
+            test__pb2.SettlementResult.FromString,
             options, channel_credentials,
             insecure, call_credentials, compression, wait_for_ready, timeout, metadata)

@@ -24,6 +24,33 @@ service firstApi {
     rpc StartAuction (AuctionRequest) returns (Message);
 
     rpc GetClientCpu(WorkloadRequest) returns (CpuInfo) {}
+
+    // Centralized waiting-time registry: the orchestrator tracks, per node,
+    // the estimated time remaining on the workload it is currently executing.
+    rpc GetNodeWaitingTime(IpAddr) returns (NodeWaitingTime) {}
+
+    rpc ListNodeWaitingTimes(Empty) returns (NodeWaitingTimeList) {}
+
+    // A winner calls this once its workload finishes so its entry is cleared.
+    rpc ReportWorkloadComplete(WorkloadCompleteNotice) returns (Message) {}
+
+    // Experiment helpers: pre-load nodes as "already executing" at a given
+    // completion percentage, or wipe the registry between runs.
+    rpc SeedNodeSchedule(SeedBusyRequest) returns (Message) {}
+
+    rpc ResetNodeSchedule(Empty) returns (Message) {}
+
+    // Winner confirmation (T4): the tentative winner accepts the award and the
+    // settlement conditions within the confirmation timeout, or the award
+    // falls back to the next-ranked eligible bidder.
+    rpc ConfirmAward(ConfirmRequest) returns (ConfirmReply) {}
+
+    // Accountability (T18): the winner submits its execution evidence after
+    // run_workload; the orchestrator reconciles it against the winning bid and
+    // settles the escrow (release / penalize / refund+slash).
+    rpc SubmitExecutionReport(ExecutionReport) returns (SettlementResult) {}
+
+    rpc GetSettlement(WorkloadRequest) returns (SettlementResult) {}
 }
 
 message AuctionRequest {
@@ -31,6 +58,23 @@ message AuctionRequest {
   string cpu_name = 2;
   string time = 3;
   string ip = 4;
+  string auction_mode = 5;
+  // Client constraint: max seconds the workload may wait before it starts
+  // executing. Bids from nodes whose remaining busy time exceeds this are
+  // excluded from winner determination. <= 0 means "no constraint".
+  float max_waiting_time = 6;
+  // Hard completion deadline in seconds from auction start (waiting +
+  // execution + transfer must fit inside it). <= 0 means "no deadline".
+  float deadline_s = 7;
+  // Maximum payment the client accepts; bids priced above it are infeasible.
+  // <= 0 means "no budget cap".
+  float max_budget = 8;
+  // Custom preference weights, used only when auction_mode == "weighted".
+  // Must sum to 1; the named modes are preset vectors over the same score.
+  float w_time = 9;
+  float w_energy = 10;
+  float w_co2 = 11;
+  float w_price = 12;
 }
 
 message CpuInfo {
@@ -43,6 +87,14 @@ message AuctionResult {
     float bid_price = 2;
     float final_price = 3;
     string msg = 4;
+    string auction_mode = 5;
+    float winner_total_co2_g = 6;
+    float winner_score = 7;
+    float winner_expected_time = 8;
+    float winner_waiting_time = 9;
+    // Allocation lifecycle (T4): pending | awaiting_confirmation | confirmed
+    // | unallocated. The award is binding only once "confirmed".
+    string phase = 10;
 }
 
 
@@ -79,6 +131,29 @@ message Bid {
   string workload_id = 5;
   string cpu_model = 6;
   string location = 7;
+  float total_co2_g = 8;
+  float operational_co2_g = 9;
+  float embodied_co2_g = 10;
+  float pue = 11;
+  float grid_intensity_gco2_per_kwh = 12;
+  float it_energy_kwh = 13;
+  float facility_energy_kwh = 14;
+  float electricity_price_per_kwh = 15;
+  float embodied_kg_total = 16;
+  // Stamped by the orchestrator (never trusted from the bidder): estimated
+  // seconds until this node finishes its currently-executing workload.
+  // 0 means the node is idle.
+  float waiting_time_s = 17;
+  // Authentication placeholders (T17): transported but NOT verified in v1.
+  // Node identity rests on the consortium-trust assumption; signature
+  // verification is future work.
+  string node_pubkey = 18;
+  string bid_signature = 19;
+  // Transfer-term inputs (T14): whether the workload image is already cached
+  // on this node, and its size in bytes when known (0 = unknown; the
+  // orchestrator then uses its configured default image size).
+  bool image_cached = 20;
+  int64 image_size_bytes = 21;
 }
 
 
@@ -94,6 +169,16 @@ message BidEntry {
   string timestamp = 5;
   string cpu = 6;
   string location = 7;
+  float total_co2_g = 8;
+  float operational_co2_g = 9;
+  float embodied_co2_g = 10;
+  float pue = 11;
+  float grid_intensity_gco2_per_kwh = 12;
+  float it_energy_kwh = 13;
+  float facility_energy_kwh = 14;
+  float electricity_price_per_kwh = 15;
+  float embodied_kg_total = 16;
+  float waiting_time_s = 17;
 }
 
 message WorkloadHistory {
@@ -105,4 +190,93 @@ message WorkloadHistory {
   string winner = 6;
   float bid_price = 7;
   float final_price = 8;
+  string auction_mode = 9;
+  float winner_total_co2_g = 10;
+  float max_waiting_time = 11;
+  float winner_expected_time = 12;
+  float winner_waiting_time = 13;
+}
+
+message Empty {}
+
+message NodeWaitingTime {
+  string address = 1;
+  bool busy = 2;
+  string workload_id = 3;
+  // Estimated seconds until the node is free (0 if idle).
+  float waiting_time_s = 4;
+  // Percentage [0, 100] of the current workload already completed.
+  float progress_pct = 5;
+}
+
+message NodeWaitingTimeList {
+  repeated NodeWaitingTime nodes = 1;
+}
+
+message WorkloadCompleteNotice {
+  string address = 1;
+  string workload_id = 2;
+}
+
+message SeedBusyRequest {
+  string address = 1;
+  string workload_id = 2;
+  // Full expected execution time of the in-flight workload, in seconds.
+  float total_duration_s = 3;
+  // Percentage [0, 100] of it already completed at seeding time.
+  float completion_pct = 4;
+}
+
+// ──────────────── Winner confirmation (T4) ────────────────
+
+message ConfirmRequest {
+  string workload_id = 1;
+  string address = 2;
+  // false lets a tentative winner decline explicitly instead of timing out.
+  bool accept = 3;
+}
+
+message ConfirmReply {
+  // confirmed | declined | expired | not_tentative_winner | no_auction
+  string status = 1;
+  string msg = 2;
+  float final_price = 3;
+}
+
+// ──────────────── Execution evidence and settlement (T18) ────────────────
+
+message ExecutionReport {
+  string workload_id = 1;
+  string address = 2;
+  float exec_duration_s = 3;
+  int32 exit_code = 4;
+  // proto3 floats default to 0, so energy presence is an explicit flag:
+  // rapl/marginal values are meaningful only when energy_available is true.
+  bool energy_available = 5;
+  float rapl_energy_kwh = 6;
+  float marginal_energy_kwh = 7;
+  int64 cpu_total_ns = 8;
+  int32 online_cpus = 9;
+  bool image_cached = 10;
+  int64 image_size_bytes = 11;
+  float pull_duration_s = 12;
+}
+
+message SettlementResult {
+  string workload_id = 1;
+  string address = 2;
+  // NONE | ESCROWED | SETTLED_HONEST | SETTLED_PENALIZED | REFUNDED_SLASHED
+  string state = 3;
+  float paid_to_node = 4;
+  float refund_client = 5;
+  float slash = 6;
+  // Relative deviations of realized vs bid (Eq. 29 of the paper).
+  float delta_cost = 7;
+  float delta_time = 8;
+  // Winner's reputation (EWMA of |deviation|) after this settlement.
+  float reputation = 9;
+  // false = energy-unverified settlement: no trusted energy counter was
+  // available, so reconciliation fell back to the time deviation.
+  bool energy_verified = 10;
+  string msg = 11;
 }

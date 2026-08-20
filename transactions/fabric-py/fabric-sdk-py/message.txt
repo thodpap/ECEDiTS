@@ -1,0 +1,2095 @@
+%% ECEDiTS -- from-scratch FGCS manuscript rewrite
+%% Target: Future Generation Computer Systems
+%% Special issue article type: VSI: Powering Data-driven Innovation
+%% Draft status: verified measurements are reported numerically; unresolved
+%% evidence and experiments are marked in red and must be removed before submission.
+%%
+%% Suggested Elsevier highlights (submit as a separate file if requested):
+%% - Predictive procurement enables placement across autonomous CPU/GPU clusters.
+%% - Local bids expose outcomes rather than complete queues or raw telemetry.
+%% - Runtime, power, energy, carbon, cost, and queue delay form one bid schema.
+%% - Reconciliation separates tentative allocation from accountable settlement.
+%% - Current evidence validates the prediction and auction substrate at small scale.
+
+\documentclass[5p,times,number]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{balance}
+
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+
+\journal{Future Generation Computer Systems}
+\biboptions{sort&compress}
+\emergencystretch=2em
+
+\newcommand{\ecedits}{\textsc{ECEDiTS}}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{TODO:} #1}}
+\newcommand{\co}{\mathrm{CO}_{2}\mathrm{eq}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\argminop}{\operatorname*{arg\,min}}
+\newcommand{\mape}{\mathrm{MAPE}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\tikzset{
+  ebox/.style={draw,rounded corners,align=center,minimum height=7mm,
+    inner xsep=4pt,fill=blue!4},
+  pbox/.style={draw,rounded corners,align=center,minimum height=7mm,
+    inner xsep=4pt,fill=green!5},
+  dbox/.style={draw,rounded corners,align=center,minimum height=7mm,
+    inner xsep=4pt,fill=orange!7},
+  arr/.style={-{Latex[length=2mm]},thick},
+  darr/.style={-{Latex[length=2mm]},thick,dashed}
+}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{\ecedits{}: Predictive and Accountable Carbon-Aware Workload Placement Across Federated Heterogeneous Clusters}
+
+\author[aff1]{Theodoros Frixos Paparrigopoulos\corref{cor1}}
+\ead{paparrigopoulosthodoris@gmail.com}
+\author[aff1]{Polyneikis Krimitsas}
+\author[aff1]{Nikolaos Anagnostou}
+\author[aff1]{Alexandros Soumplis}
+\author[aff1]{Marios Koniaris}
+\author[aff1]{Panayiotis Tsanakas}
+
+\cortext[cor1]{Corresponding author.}
+\address[aff1]{School of Electrical and Computer Engineering,
+National Technical University of Athens, Iroon Polytechniou 9,
+15772 Zografou, Greece}
+
+\begin{abstract}
+Heterogeneous high-performance and AI infrastructures differ in execution
+speed, queueing delay, electricity use, price, and grid carbon intensity.
+Selecting an execution site is therefore a multi-objective placement problem,
+yet conventional schedulers generally assume federation-wide control or
+visibility.  That assumption is unsuitable when clusters belong to independent
+administrative domains.  We present \ecedits{}, a predictive, multi-objective
+procurement framework for accountable workload placement across independent
+CPU/GPU clusters.  Each cluster retains its detailed queue, telemetry, and
+operating policy, constructs workload-specific bids from local runtime and
+power estimates, and discloses predicted outcomes rather than complete local
+state.  A coordinated clearing service filters infeasible offers and ranks
+them by normalized completion-time, energy, operational-emissions, and price
+attributes.  We further specify an accountability-hardened protocol that
+separates tentative allocation from final settlement through winner
+confirmation, escrow, execution evidence, reconciliation, penalties, and
+reputation-based eligibility.  Small-scale prototype evidence comprises 36
+non-zero executions across eight workload families and five heterogeneous node
+classes.  The reported local average-power MAPE ranges from 7.7\% to 26.6\%;
+the hardware-resolution and runtime-transfer artifacts contain
+provenance-specific result tables that are retained separately pending
+reconciliation.  These observations establish the feasibility and current
+limits of the local prediction and auction substrate, but do not establish
+federation-scale carbon savings.  The manuscript therefore defines an
+oracle-first, noise-aware, and adversarial evaluation protocol for the
+scheduling and accountability layers.
+\todo{Insert the reconciled hardware-resolution and runtime-transfer findings,
+and update the quantitative abstract from the frozen evidence set.}
+\end{abstract}
+
+\begin{keyword}
+federated scheduling \sep heterogeneous computing \sep carbon-aware computing
+\sep workload prediction \sep multi-attribute procurement \sep accountable
+execution \sep energy-aware scheduling \sep CPU/GPU clusters
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Data-driven AI and scientific computing increasingly depend on heterogeneous
+CPU/GPU infrastructure.  The same workload can finish at different times and
+consume different amounts of energy on different devices.  Its operational
+emissions additionally depend on where and when the electricity is consumed,
+and its economic cost depends on facility efficiency and electricity price.
+Consequently, ``find an available machine'' is an inadequate placement
+objective: queueing, compatibility, completion time, energy, carbon, and price
+must be considered together.
+
+Most cluster schedulers resolve these trade-offs within one administrative
+domain.  A central controller observes machine inventories, queues, active
+jobs, accelerator capabilities, maintenance windows, local policies, and
+telemetry, and can directly reserve resources.  This model has enabled
+production-scale scheduling systems~\cite{verma2015borg,schwarzkopf2013omega},
+heterogeneity-aware placement~\cite{delimitrou2013paragon,
+delimitrou2014quasar,narayanan2020heterogeneity}, and carbon-aware workload
+shifting~\cite{radovanovic2023carbon,hanafy2023carbonscaler,
+hanafy2024gaia,xu2025green}.  It becomes problematic when research clusters,
+institutional GPU pools, regional HPC providers, or edge--cloud sites are
+operated independently.  A federation-wide scheduler may neither own those
+machines nor be permitted to inspect complete queues, workloads, contracts, or
+operational constraints.
+
+Cross-domain placement also requires prediction.  A site cannot offer a
+meaningful future execution merely by declaring that a worker is compatible.
+It must estimate when execution can begin, how long it will take, how much
+power and energy it will require, what operational emissions follow from the
+local electricity mix, and what payment it requests.  Prediction is therefore
+not an isolated machine-learning add-on; it is the information substrate that
+makes cross-domain procurement possible.
+
+Self-reported prediction creates an accountability problem.  A site can be
+honestly inaccurate, strategically optimistic, or unable to deliver after it
+wins.  A price-only second-price rule addresses monetary bidding only under
+restrictive assumptions; it does not make claims about runtime, energy, or
+carbon truthful.  Allocation and payment must therefore be separated from
+final settlement so that advertised and realised outcomes can be reconciled.
+
+This paper presents \ecedits{}, whose central proposition is:
+\begin{quote}
+\emph{\ecedits{} enables independently administered heterogeneous CPU/GPU
+clusters to cooperate in carbon-, energy-, cost-, and time-aware placement by
+generating local predictive bids, clearing them through multi-attribute
+procurement, and reconciling selected bids with realised execution outcomes.}
+\end{quote}
+Figure~\ref{fig:motivation} illustrates the operating model.  The federation
+coordinates clearing, but each site controls its workers, queue, telemetry,
+predictor, and participation policy.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=10mm and 12mm]
+  \node[ebox] (owner) {Workload owner\\constraints and weights};
+  \node[dbox,right=of owner] (clear) {Initiating orchestrator\\coordinated clearing};
+  \node[pbox,below left=11mm and -3mm of clear] (c1) {Cluster $C_1$\\CPU workers\\private queue};
+  \node[pbox,below=11mm of clear] (c2) {Cluster $C_2$\\GPU workers\\private telemetry};
+  \node[pbox,below right=11mm and -3mm of clear] (c3) {Cluster $C_N$\\mixed workers\\local policy};
+  \draw[arr] (owner) -- node[above]{request} (clear);
+  \draw[arr] (clear) -- node[left]{auction} (c1);
+  \draw[arr] (clear) -- (c2);
+  \draw[arr] (clear) -- (c3);
+  \draw[arr] (c1) -- node[below left]{bid} (clear);
+  \draw[arr] (c2) -- (clear);
+  \draw[arr] (c3) -- node[below right]{bid} (clear);
+\end{tikzpicture}}
+\caption{Motivating scenario.  Independently administered clusters disclose
+workload-specific bid attributes, not complete internal state.  Clearing is
+coordinated; worker control remains local.}
+\label{fig:motivation}
+\end{figure}
+
+We investigate five research questions:
+\begin{description}[leftmargin=*,style=nextline]
+  \item[RQ1---Heterogeneous characterisation.]
+  How accurately can \ecedits{} derive hardware and workload characteristics
+  needed for cross-platform estimation?
+  \item[RQ2---Runtime and power estimation.]
+  How accurately can local models estimate runtime and average power across
+  heterogeneous CPU/GPU workers and workload families?
+  \item[RQ3---Federated multi-objective placement.]
+  How does procurement-based placement compare with conventional policies in
+  completion time, queueing, energy, operational emissions, price,
+  utilisation, and fairness?
+  \item[RQ4---Prediction-error sensitivity.]
+  How does placement quality degrade when runtime, power, queue, carbon, and
+  price attributes contain realistic errors?
+  \item[RQ5---Accountability.]
+  Can validation, escrow, reconciliation, collateral penalties, and reputation
+  reduce the profitability and system impact of materially inaccurate bids and
+  non-delivery?
+\end{description}
+
+The paper makes the following contributions, with evidence status stated
+explicitly.
+\begin{enumerate}[leftmargin=*]
+  \item It formulates cross-domain heterogeneous placement as predictive
+  multi-attribute procurement in which clusters preserve local operational
+  autonomy and disclose only workload-specific offers.
+  \item It develops and prototypes a model-agnostic bid-generation pipeline
+  combining hardware normalisation, workload characterisation, runtime and
+  power prediction, queue information, energy and operational-carbon
+  accounting, and price formation.
+  \item It defines a federated orchestration protocol with feasibility
+  filtering, normalized preference-aware ranking, and a confirmation step that
+  closes the race between bid construction and dispatch.
+  \item It specifies an accountability layer---validation, escrow,
+  post-execution reconciliation, penalties, and reputation-based
+  eligibility---while clearly treating that layer as a proposed design until
+  its implementation and evaluation are complete.
+  \item It reports the available heterogeneous prediction experiments and
+  provides an oracle-first federation experiment that separates scheduler
+  quality, predictor error, and strategic behaviour.
+\end{enumerate}
+
+Together, these contributions target four properties of responsible
+data-driven infrastructure.  Scalability comes from federating autonomous
+clusters without a federation-wide machine controller; sustainability comes
+from explicit time, energy, price, and operational-carbon attributes;
+trustworthiness comes from validation and outcome reconciliation; and
+responsible operation comes from retaining detailed queues, telemetry, and
+policies within each administrative domain.  This is federated
+compute-resource scheduling, not a federated-learning algorithm.
+
+The rest of the paper first locates \ecedits{} relative to carbon-aware
+scheduling, heterogeneous prediction, federation, procurement, and accountable
+execution.  Sections~\ref{sec:problem}--\ref{sec:accountability} define the
+system, bid pipeline, allocation rule, and accountability design.
+Sections~\ref{sec:implementation}--\ref{sec:results} distinguish the implemented
+prototype from planned experiments.  The final sections discuss implications,
+validity, reproducibility, and limitations.
+
+\section{Background and related work}
+\label{sec:related}
+
+\subsection{Carbon- and energy-aware scheduling}
+
+Carbon-aware systems exploit spatial or temporal variation in electricity
+carbon intensity.  Google's carbon-intelligent capacity shaping delays flexible
+work while preserving daily capacity~\cite{radovanovic2023carbon}.
+CarbonScaler varies cloud resources over time for elastic batch
+workloads~\cite{hanafy2023carbonscaler}, GAIA exposes a cost--carbon--performance
+trade-off~\cite{hanafy2024gaia}, and GREEN jointly addresses job-completion time
+and cluster carbon for ML workloads~\cite{xu2025green}.  Ecovisor instead
+virtualises the energy system visible to applications~\cite{souza2023ecovisor}.
+Kubernetes-oriented work likewise schedules deferrable jobs using predicted
+carbon signals~\cite{piontek2024kubernetes}.
+
+These systems demonstrate why carbon signals belong in resource management,
+but most retain direct control over the target infrastructure.  Moreover,
+spatial and temporal shifting have practical upper bounds and can introduce
+latency, capacity, and cost trade-offs~\cite{sukprasert2024limitations}.
+\ecedits{} addresses a different administrative setting: a site constructs an
+offer from private local knowledge, while the federation coordinates
+allocation without controlling each local scheduler.
+
+\subsection{Heterogeneous runtime and power prediction}
+
+Performance-aware systems such as Paragon and Quasar use classification and
+collaborative filtering to place applications on heterogeneous machines
+\cite{delimitrou2013paragon,delimitrou2014quasar}.  Heterogeneity-aware ML
+schedulers additionally account for accelerator-dependent goodput and elastic
+resource use~\cite{narayanan2020heterogeneity}.  Lotaru is particularly close
+to the prediction problem in this paper: it combines local workflow profiling,
+microbenchmarks, and Bayesian regression to transfer runtime estimates to
+heterogeneous targets and expose uncertainty~\cite{bader2024lotaru}.
+
+Power prediction is similarly workload dependent.  PM100 provides roughly
+230,000 production-HPC job and power records~\cite{antici2023pm100}; recent
+online models predict pre-execution job power from evolving historical
+evidence~\cite{antici2026online}.  RAPL can provide accessible package/domain
+energy readings, but domain coverage and attribution must be reported rather
+than assumed~\cite{khan2018rapl}.  \ecedits{} combines these concerns because
+runtime and average power jointly determine the energy and carbon terms of a
+bid.
+
+\subsection{Federated and market-based orchestration}
+
+Grid and inter-cloud research has long considered resources owned by different
+organisations.  Nimrod-G implemented economic brokering over a geographically
+distributed Grid~\cite{abramson2002nimrod}; cooperative cluster federation used
+incentives to coordinate otherwise independent schedulers
+\cite{ranjan2008federation}; and inter-cloud surveys describe discovery,
+selection, provisioning, and governance across providers
+\cite{toosi2014intercloud,elhabbash2019brokerage}.  These systems establish the
+case for brokering and federation, but they generally do not combine
+workload-specific CPU/GPU prediction, operational-carbon bids, and
+post-execution reconciliation.
+
+\subsection{Multi-attribute procurement}
+
+A reverse Vickrey auction supports truthful revelation of a scalar private cost
+under the standard single-item assumptions~\cite{vickrey1961}.  Cross-domain
+execution is multi-attribute: delivery time, energy, carbon, reliability, and
+price affect the buyer.  Multi-attribute procurement therefore maps a vector
+to a buyer-side score and requires an allocation and payment rule designed
+together.  Exact VCG-based mechanisms can provide strong incentive properties
+under their stated valuation and optimisation assumptions
+\cite{xu2017multiattribute}; monotone gradual-procurement strategies can use
+weighted threshold payments~\cite{farhadi2023gradual}.  Multi-dimensional
+auctions have also selected participants for federated learning
+\cite{zeng2020fmore}, although participant selection for learning is not the
+problem studied here.
+
+A weighted sum alone is not truthful.  Iterative or approximate allocation can
+change strategic properties~\cite{chetan2021iterative}.  We therefore describe
+the target \ecedits{} mechanism as \emph{multi-attribute reverse procurement
+with score-based allocation and second-score settlement}; we make no
+dominant-strategy truthfulness claim for non-price attributes.
+
+\subsection{Verification, reputation, and auditable settlement}
+
+Repeated resource-sharing systems often combine immediate performance checks
+with future reputation or eligibility effects
+\cite{luo2017incentives,tao2018staged,ihle2023p2p}.  Such methods rely on stable
+identities and credible observation.  A permissioned ledger can provide a
+shared ordering and audit record among known organisations; Hyperledger Fabric
+is one implementation substrate with an execute--order--validate architecture
+\cite{androulaki2018fabric}.  A ledger does not independently verify physical
+execution, however.  \ecedits{} therefore treats Fabric as an auditable
+settlement substrate and states separately whether execution telemetry is
+measured, modelled, or self-reported.
+
+\begin{table*}[t]
+\centering
+\caption{Representative comparison.  ``Limited'' denotes partial support or a
+different trust/administrative model.}
+\label{tab:related-comparison}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+System & Heterogeneous & Cross-domain & Limited & Runtime & Power/ & Carbon & Multi- & Execution & Penalty/ \\
+ & CPU/GPU & autonomy & disclosure & prediction & energy & aware & attribute & reconciliation & reputation \\
+\midrule
+Paragon/Quasar~\cite{delimitrou2013paragon,delimitrou2014quasar}
+  & Yes & No & No & Yes & No & No & Limited & No & No \\
+Lotaru~\cite{bader2024lotaru}
+  & Yes & Limited & Limited & Yes & No & Limited & No & No & No \\
+CarbonScaler~\cite{hanafy2023carbonscaler}
+  & Limited & No & No & Yes & Yes & Yes & Limited & No & No \\
+GAIA~\cite{hanafy2024gaia}
+  & Limited & No & No & Yes & Yes & Yes & Yes & No & No \\
+GREEN~\cite{xu2025green}
+  & GPU & No & No & Yes & Yes & Yes & Yes & No & No \\
+Nimrod-G~\cite{abramson2002nimrod}
+  & Limited & Yes & Limited & Limited & No & No & Cost/QoS & Limited & No \\
+Grid Federation~\cite{ranjan2008federation}
+  & Limited & Yes & Limited & Limited & No & No & Economic & Limited & Limited \\
+\ecedits{} (this work)
+  & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Designed & Designed \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Table~\ref{tab:related-comparison} supports a deliberately conservative gap:
+existing work covers many dimensions individually, but comparatively little
+work integrates workload-specific heterogeneous prediction, cross-domain
+procurement, carbon-aware multi-objective placement, and post-execution
+accountability in one architecture.
+
+\section{System model, assumptions, and problem formulation}
+\label{sec:problem}
+
+\subsection{Federation and workload model}
+
+Let $\mathcal{C}=\{C_1,\ldots,C_N\}$ denote independently administered
+clusters.  Cluster $C_i$ contains a local orchestrator and workers
+$\mathcal{H}_i$.  The local orchestrator observes private state $s_i(t)$:
+worker inventory, queue, active workloads, telemetry, electricity contract,
+maintenance, and local placement policy.  An \emph{initiating orchestrator}
+opens and clears an auction on behalf of the workload owner.  The current
+prototype assumes that this coordinator is correct and available; it is not
+Byzantine fault tolerant and the system is not described as fully
+decentralised.
+
+A workload $J_j$ is represented by
+\begin{equation}
+J_j=(r_j,a_j,m_j,I_j,T_j^{\mathrm{ref}},H_j^{\mathrm{ref}},
+D_j,B_j^{\max},\boldsymbol{w}_j,\Gamma_j),
+\label{eq:job}
+\end{equation}
+where $r_j$ is the resource class, $a_j$ the requested parallelism, $m_j$ the
+RAM requirement, $I_j$ the container digest, $T_j^{\mathrm{ref}}$ a reference
+runtime on hardware $H_j^{\mathrm{ref}}$, $D_j$ an optional deadline,
+$B_j^{\max}$ a maximum payment, $\boldsymbol{w}_j$ preference weights, and
+$\Gamma_j$ compatibility, locality, and governance constraints.
+
+The prototype expects a reference runtime and hardware description.  A
+production service must also define behaviour when they are absent.  Candidate
+policies are a historical workload profile, a workload-family prior, a small
+optional profiling run, a conservative upper bound, or rejection when the
+resulting uncertainty exceeds a declared limit.
+\todo{Select and implement the no-reference-runtime policy before submission.}
+\todo{Mark which workload fields are mandatory in the current API versus the
+target interface, and include the frozen request/protobuf schema in the
+reproducibility package.}
+
+\subsection{Bid and information model}
+
+For each feasible workload--worker pair $(j,h)$, cluster $C_i$ constructs
+\begin{equation}
+\begin{aligned}
+B_{ijh}={}&(\widehat{T}_{ijh},\widehat{Q}_{ijh},
+\widehat{P}_{ijh},\widehat{E}_{ijh},\widehat{C}_{ijh},\\
+&\widehat{M}_{ijh},b_{ijh},u_{ijh},\sigma_{ijh}),
+\end{aligned}
+\label{eq:bid}
+\end{equation}
+where $\widehat{T}$ is runtime, $\widehat{Q}$ waiting time, $\widehat{P}$
+average IT power, $\widehat{E}$ facility energy, $\widehat{C}$ operational
+emissions, $\widehat{M}$ RAM, $b$ requested payment, $u$ uncertainty metadata,
+and $\sigma$ authentication/provenance metadata.  A cluster submits at most
+its best local feasible candidate under its policy.
+
+The following remain local: the full queue, active-job identities, raw
+telemetry, electricity contract, maintenance plan, worker-selection logic, and
+local policy.  The federation receives the workload-specific bid, necessary
+hardware/compatibility descriptors, predicted start and completion times, and
+the minimum evidence required for settlement.  We call this
+\emph{limited-disclosure} or \emph{local-state-preserving}; no formal
+privacy-preserving mechanism is claimed.
+
+\begin{table}[t]
+\centering
+\caption{Principal notation.}
+\label{tab:notation}
+\small
+\begin{tabularx}{\linewidth}{lY}
+\toprule
+Symbol & Meaning \\
+\midrule
+$C_i,\mathcal{H}_i$ & Cluster $i$ and its workers \\
+$J_j$ & Workload request \\
+$B_{ijh}$ & Bid for workload $j$ on worker $h$ at cluster $i$ \\
+$T,Q,F$ & Runtime, waiting time, and completion time \\
+$P,E,C$ & Average IT power, facility energy, and operational emissions \\
+$b,p$ & Bid price and settled payment \\
+$u,R$ & Prediction uncertainty and participant reputation \\
+$w_k$ & Workload-owner weight for attribute $k$ \\
+$\tau,k,P_{\max}$ & Reconciliation tolerance, penalty slope, and cap \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Objectives, normalisation, and feasibility}
+
+Completion time is
+\begin{equation}
+\widehat{F}_{ijh}=\widehat{Q}_{ijh}+
+\widehat{T}_{ijh}+\widehat{T}^{\mathrm{transfer}}_{ijh}.
+\label{eq:completion}
+\end{equation}
+Transfer time is optional in the current prototype but must be included when
+containers or input data are not cached.
+
+Raw seconds, kWh, g$\co$, and currency units cannot be summed directly.  For
+each lower-is-better attribute $x_k$, we use a fixed service-level interval
+$[L_k,U_k]$:
+\begin{equation}
+\widetilde{x}_{ijk}=
+\begin{cases}
+\clip\!\left(\dfrac{x_{ijk}-L_k}{U_k-L_k},0,1\right), & U_k>L_k,\\[6pt]
+0, & U_k=L_k.
+\end{cases}
+\label{eq:normalisation}
+\end{equation}
+Fixed or historically calibrated intervals are preferable to auction-relative
+min--max normalisation because an irrelevant new bidder should not rescale all
+existing offers.
+
+The target allocation score is
+\begin{equation}
+\begin{aligned}
+S_{ij}={}&w_F\widetilde{F}_{ij}
++w_E\widetilde{E}_{ij}
++w_C\widetilde{C}_{ij}
++w_b\widetilde{b}_{ij},\\
+&w_F+w_E+w_C+w_b=1.
+\end{aligned}
+\label{eq:score}
+\end{equation}
+and lower is better.  Reputation is initially used for eligibility,
+collateral, and audit probability rather than mixed into
+Equation~\eqref{eq:score}; this keeps the allocation semantics interpretable.
+Uncertainty can be enforced as a confidence constraint or a conservative
+upper estimate rather than as an arbitrary score weight.
+
+Before scoring, a bid is rejected if it violates the resource class, RAM,
+accelerator/software compatibility, data-locality rule, maximum payment,
+deadline, or participant-eligibility threshold.  In particular,
+\begin{equation}
+t_j^{\mathrm{arrival}}+\widehat{F}_{ij}>D_j
+\end{equation}
+makes a bid infeasible when the deadline is hard rather than a soft
+preference.
+
+\subsection{Trust and threat model}
+
+The baseline assumes authenticated, stable organisational identities, a
+correct initiating orchestrator, and enforceable ledger balances.  We consider
+honest but inaccurate predictors, strategic under-quoting, stale availability,
+execution failure, non-delivery, delayed reports, and repeated poor
+performance.  Self-reported telemetry, Sybil identities, bidder collusion,
+runner-up-price manipulation, a malicious coordinator, and Byzantine ledger
+governance are not fully solved.  Table~\ref{tab:threats} records scope rather
+than implying complete trustworthiness.
+
+\begin{table*}[t]
+\centering
+\caption{Threat-model coverage.  ``Proposed'' means designed but not yet
+implemented and evaluated.}
+\label{tab:threats}
+\scriptsize
+\begin{tabularx}{\textwidth}{lYYl}
+\toprule
+Behaviour & Detection or mitigation & Remaining limitation & Status \\
+\midrule
+Arithmetic inconsistency & Recompute bid derivations & Cannot validate false but consistent inputs & Proposed \\
+Implausible constants & Reference bounds and provenance & Reference data may be stale or coarse & Proposed \\
+Stale availability & Winner confirmation and fallback & Reservation races within the local scheduler & Proposed \\
+Material under-estimation & Post-run reconciliation and collateral & Requires credible measurements & Proposed \\
+Non-delivery & Timeout, refund, maximum penalty & External failures require dispute rules & Proposed \\
+Repeated inaccuracy & Reputation-based eligibility/collateral & Cold start and identity persistence & Proposed \\
+Fabricated telemetry & Plausibility and random audit hooks & Self-report is not independent evidence & Partial design \\
+Sybil/collusion/coordinator attack & Consortium identity and governance & No formal resistance in this version & Out of scope \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{\ecedits{} architecture}
+\label{sec:architecture}
+
+Figure~\ref{fig:architecture} organises \ecedits{} into a submission and policy
+layer, cluster-local prediction layer, coordinated procurement layer, execution
+and evidence layer, and settlement layer.  The architecture is model-agnostic:
+a cluster may replace the supplied predictor while preserving the bid and
+evidence schemas.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[node distance=8mm and 8mm]
+  \node[ebox,minimum width=30mm] (submit) {Submission\\container, constraints,\\deadline, weights};
+  \node[pbox,right=of submit,minimum width=32mm] (analyse) {Local analysis\\hardware, workload,\\queue, compatibility};
+  \node[pbox,right=of analyse,minimum width=32mm] (predict) {Predictive bid\\runtime, power, energy,\\carbon, price, uncertainty};
+  \node[dbox,right=of predict,minimum width=32mm] (procure) {Procurement\\validate, normalise,\\rank, confirm};
+  \node[ebox,right=of procure,minimum width=29mm] (execute) {Execution\\container and\\telemetry};
+  \node[dbox,right=of execute,minimum width=31mm] (settle) {Accountability\\reconcile, release,\\refund, penalise};
+  \draw[arr] (submit)--(analyse);
+  \draw[arr] (analyse)--(predict);
+  \draw[arr] (predict)--(procure);
+  \draw[arr] (procure)--(execute);
+  \draw[arr] (execute)--(settle);
+  \draw[darr,bend left=30] (settle.north) to node[above]{calibration and reputation} (predict.north);
+\end{tikzpicture}}
+\caption{\ecedits{} system architecture.  Solid arrows are one allocation;
+the dashed feedback path updates local calibration and repeated-participant
+credibility.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Submission and local analysis}
+
+The owner submits the workload package, resource and software constraints,
+reference runtime/hardware when available, a deadline, maximum budget, and one
+of the policy profiles in Table~\ref{tab:profiles}.  The request is rejected
+before auction if mandatory fields are inconsistent or the container digest is
+absent.
+
+\begin{table}[t]
+\centering
+\caption{Example preference profiles.  The values are interface defaults, not
+universal recommendations.}
+\label{tab:profiles}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Profile & $w_F$ & $w_E$ & $w_C$ & $w_b$ \\
+\midrule
+Fastest & 1 & 0 & 0 & 0 \\
+Lowest energy & 0 & 1 & 0 & 0 \\
+Lowest carbon & 0 & 0 & 1 & 0 \\
+Lowest price & 0 & 0 & 0 & 1 \\
+Balanced & 0.25 & 0.25 & 0.25 & 0.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each cluster resolves hardware identifiers, analyses the submitted code,
+selects compatible workers, reads the local queue, and estimates a bid for each
+candidate.  Code analysis is a hybrid design: deterministic parsing and
+container metadata should establish reproducible facts, while the current
+prototype uses a fine-tuned language-model component to estimate workload
+family, parallel fraction, and memory demand.  Language-model outputs are
+features with provenance and confidence, not trusted facts.
+
+\subsection{Predictive bid construction}
+
+For every feasible local worker, the orchestrator estimates start time,
+runtime, average power, energy, operational emissions, and electricity-derived
+cost.  It then chooses its locally preferred candidate and signs the bid.
+Figure~\ref{fig:bid-pipeline} shows this sequence.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=5mm]
+  \node[ebox] (h) {Hardware\\resolution};
+  \node[ebox,right=of h] (w) {Workload\\analysis};
+  \node[pbox,right=of w] (t) {Runtime\\and queue};
+  \node[pbox,right=of t] (p) {Average\\power};
+  \node[dbox,right=of p] (a) {Energy, carbon,\\cost, uncertainty};
+  \node[ebox,right=of a] (b) {Signed bid};
+  \draw[arr] (h)--(w);
+  \draw[arr] (w)--(t);
+  \draw[arr] (t)--(p);
+  \draw[arr] (p)--(a);
+  \draw[arr] (a)--(b);
+\end{tikzpicture}}
+\caption{Cluster-local predictive bid generation.}
+\label{fig:bid-pipeline}
+\end{figure}
+
+\subsection{Clearing, confirmation, execution, and evidence}
+
+The initiating orchestrator opens an auction, broadcasts the request, receives
+bids during a bounded window, validates feasibility, normalises attributes,
+computes scores, and selects a tentative winner.  The target protocol adds a
+short reservation/confirmation step.  The tentative winner confirms that the
+resource remains available, the start-time estimate remains valid, and it
+accepts the settlement conditions.  Failure causes deterministic fallback to
+the next-ranked eligible bid.
+\todo{Record whether confirmation is implemented, simulated, or design-only
+in the frozen revision; specify its timeout, reservation lifetime, and fallback
+order.}
+
+After commitment, the workload material is transferred and executed.  The
+evidence record may contain start/end timestamps, wall time, CPU time, GPU
+utilisation, RAPL energy, sampled GPU power, peak memory, exit status, hardware
+identifier, and container digest.  Evidence fields are labelled by source:
+measured, derived, modelled, or self-reported.
+
+\subsection{Current and hardened protocols}
+
+The current implementation and target design must not be conflated.
+Figure~\ref{fig:protocols} makes the distinction explicit.  The implemented
+path is \texttt{StartAuction}, a 90\,s bid window, price-only reverse-Vickrey
+selection, immediate ledger payment, execution, and later
+\texttt{run\_records.jsonl} telemetry.  Winner confirmation, escrow, delayed
+release, reconciliation, slashing, and reputation are proposed extensions.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}{0.47\textwidth}
+\centering
+\textbf{Implemented prototype}\\[2mm]
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=5mm]
+  \node[ebox] (a) {Start auction};
+  \node[ebox,right=of a] (b) {90\,s bids};
+  \node[dbox,right=of b] (c) {Price-only winner};
+  \node[dbox,right=of c] (d) {Immediate payment};
+  \node[pbox,right=of d] (e) {Execute and log};
+  \draw[arr] (a)--(b);
+  \draw[arr] (b)--(c);
+  \draw[arr] (c)--(d);
+  \draw[arr] (d)--(e);
+\end{tikzpicture}}
+\end{minipage}\hfill
+\begin{minipage}{0.50\textwidth}
+\centering
+\textbf{Accountability-hardened target}\\[2mm]
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=4mm]
+  \node[ebox] (a) {Validate/rank};
+  \node[ebox,right=of a] (b) {Confirm};
+  \node[dbox,right=of b] (c) {Escrow};
+  \node[pbox,right=of c] (d) {Execute/evidence};
+  \node[dbox,right=of d] (e) {Reconcile};
+  \node[dbox,right=of e] (f) {Release/refund/slash};
+  \draw[arr] (a)--(b);
+  \draw[arr] (b)--(c);
+  \draw[arr] (c)--(d);
+  \draw[arr] (d)--(e);
+  \draw[arr] (e)--(f);
+\end{tikzpicture}}
+\end{minipage}
+\caption{Implemented and target protocols.  Only the upper-left path has
+functional prototype evidence at present.}
+\label{fig:protocols}
+\end{figure*}
+
+\section{Predictive bid generation}
+\label{sec:prediction}
+
+\subsection{Hardware-name resolution}
+
+User- and operating-system-reported device names include abbreviations,
+vendor suffixes, punctuation differences, and laptop/desktop variants such as
+\texttt{Ti}, \texttt{Super}, \texttt{Max-Q}, \texttt{K}, and \texttt{HX}.
+Incorrect resolution propagates into benchmark lookup, runtime scaling,
+physical power bounds, compatibility checks, and the resulting bid.
+
+\ecedits{} applies a two-stage resolver.  A deterministic token prefilter adds
+50 points for an exact token match, 30 for a prefix match, and 20 for a
+substring match, and forwards the forty highest-scoring benchmark candidates.
+A locally served, fine-tuned Ministral-3B model then chooses the canonical
+device using separate CPU and GPU prompts.  The documented model identifier is
+\nolinkurl{nikosvolos2003/hardware-extractor-tuned-ministral:latest}.  The thesis
+describes PassMark CPU Mark for CPUs and Geekbench/OpenCL or
+NanoReview-style data for GPUs~\cite{passmark,nanoreview}.
+\todo{Freeze one exact benchmark source, version, score field, and snapshot for
+each device class.}
+
+The documented thesis evaluation~\cite{anagnostou2026thesis} contains 400
+adversarial names: 200 CPUs (162
+desktop and 38 mobile) and 200 GPUs (152 desktop and 48 mobile).  Sixty per
+cent are semantic descriptions, 25\% contain contextual noise, and 15\%
+contain typographical errors or abbreviations.  Exact canonical-name accuracy
+and mean absolute benchmark-score error are reported separately.
+\todo{Attach the 400 labelled inputs and per-method predictions; record
+fine-tuning/test overlap, CPU/GPU and desktop/mobile breakdowns, latency,
+unknown-device behaviour, and bootstrap confidence intervals.}
+
+Resolution can occur during node registration and be cached; only ambiguous
+or low-confidence descriptions need a model call.  The evaluated alternatives
+are fuzzy matching, TF--IDF retrieval, an API language model, and the locally
+fine-tuned model.  Section~\ref{sec:results} keeps two incompatible result
+artifacts separate rather than combining their denominators or metrics.
+
+For CPU allocation, the prototype uses a capacity-adjusted benchmark score.
+Let $S_h$ be the whole-device score, $c_h$ allocated logical threads, $L_h$
+total logical threads, and $\theta_h$ an empirical thermal factor:
+\begin{equation}
+S_h^{\mathrm{eff}}=\theta_h S_h
+\frac{C_{\mathrm{eff}}(c_h)}{L_h},
+\label{eq:effective-score}
+\end{equation}
+\begin{equation}
+C_{\mathrm{eff}}(c_h)=
+\min(c_h,C_h^{\mathrm{phys}})
++\rho_{\mathrm{HT}}\max(0,c_h-C_h^{\mathrm{phys}}).
+\label{eq:effective-cores}
+\end{equation}
+The current draft records $\theta_h=0.7$ for laptop-class devices and $1.0$
+otherwise.  These coefficients are calibration parameters rather than physical
+constants.
+\todo{Confirm $\rho_{\mathrm{HT}}$, allocation semantics, thermal-class rule,
+and exact code equation; report a sensitivity analysis.}
+
+GPU scores use a corresponding device-class score and an optional
+workload-family correction.  A scalar GPU benchmark is only a first-order
+normaliser: memory capacity, bandwidth, tensor precision, driver/CUDA
+compatibility, and host--device transfer remain explicit feasibility or model
+features.
+
+\subsection{Static workload characterisation}
+
+The prototype processes Python source before execution using
+Qwen2.5-7B-Instruct.  It was fine-tuned for three epochs with QLoRA and 4-bit
+NF4 quantisation through PEFT, using a maximum sequence length of 2048 tokens
+and 200 synthetic Python programs generated with scripts and language-model
+APIs.  The documented domains include web scraping, dataframe processing,
+single-threaded mathematical code, machine-learning pipelines, and web
+servers.  The target is strict JSON containing a parallel fraction
+$p_j\in[0,1]$ and predicted peak RAM in MB.  The adapters were merged,
+converted to GGUF, and served locally through Ollama as
+\texttt{p-and-ram-tuned-qwen}.
+
+Deterministic extraction of imports, accelerator calls, explicit
+thread/process constructs, and container metadata complements the model.  The
+same interface may later include workload family and CPU/GPU suitability, but
+those outputs are not treated as validated fields in the present evidence.
+
+The artifact documents implementation and training configuration but not a
+complete held-out quantitative evaluation.  The component is therefore
+reported as implemented prototype functionality, not as an accurate validated
+predictor.
+\todo{Add the 200-example generator and dataset, prompt and JSON schema,
+training configuration, adapter/checkpoint availability, held-out split, JSON
+validity, human agreement, parallel-fraction error, RAM MAE/MAPE, calibration,
+real-code generalisation, and failure cases.  Verify whether the reported
+$p_j$ values were model outputs or manual assignments, particularly
+$p_j=0.95$ for recursion and prime search.}
+
+\subsection{Runtime estimation}
+
+The first baseline is inverse benchmark-score scaling:
+\begin{equation}
+\widehat{T}_{ijh}^{\mathrm{lin}}=
+T_j^{\mathrm{ref}}\frac{S_j^{\mathrm{ref}}}{S_h^{\mathrm{eff}}}.
+\label{eq:linear-runtime}
+\end{equation}
+It assumes that the benchmark ratio represents the complete workload.
+
+The thesis separately defines CPU and GPU hardware ratios:
+\begin{equation}
+\begin{aligned}
+S_{\mathrm{CPU}}&=
+\frac{\mathrm{Score}_{\mathrm{tgt}}}
+{\mathrm{Score}_{\mathrm{ref}}}
+\frac{C_{\mathrm{tgt}}}{C_{\mathrm{ref}}},\\
+S_{\mathrm{GPU}}&=
+\frac{\mathrm{Score}_{\mathrm{tgt}}}
+{\mathrm{Score}_{\mathrm{ref}}},
+\end{aligned}
+\label{eq:hardware-ratios}
+\end{equation}
+where $C$ is described as core count.  This convention must be reconciled with
+the capacity-adjusted score in Equations~\eqref{eq:effective-score} and
+\eqref{eq:effective-cores}.  CPU and GPU execution-unit counts are not
+comparable quantities.
+
+The documented extended Amdahl term is
+\begin{equation}
+S_{\mathrm{ext}}(N)=
+\frac{1}{(1-p_j)+\dfrac{p_j}{N}d_j+\eta_jN},
+\label{eq:extended-amdahl}
+\end{equation}
+where $p_j$ is the predicted parallel fraction, $d_j\geq1$ is a memory-wall
+dampening factor, $\eta_j$ represents operating-system, network, and
+resource-contention overhead, and $N$ is the effective hardware-scaling
+quantity.  The thesis also describes GPU-specific memory/bandwidth
+corrections.  Equation~\eqref{eq:extended-amdahl} is an empirical transfer
+heuristic rather than a universal performance law.
+\todo{Freeze the exact implemented mapping from
+$S_{\mathrm{CPU}}$, $S_{\mathrm{GPU}}$, and $S_{\mathrm{ext}}$ to
+$\widehat{T}_{ijh}$; define physical-versus-logical core conventions, $N$,
+$d_j$, $\eta_j$, thermal factors, clipping, GPU corrections, benchmark
+snapshot, incompatibility filtering, and all constants.}
+
+\subsection{Power, energy, cost, and carbon}
+
+The power estimator outputs workload-average IT power
+$\widehat{P}_{ijh}$ in watts.  The training source is PM100, a production
+Marconi100 telemetry dataset containing roughly 230,000 exclusive jobs on IBM
+POWER9 nodes with NVIDIA V100 GPUs~\cite{antici2023pm100}.  Candidate
+submit-time features are requested cores, GPUs, nodes, memory, tasks, runtime,
+and priority; a second description lists only memory, requested cores, and
+requested GPUs for the final LightGBM model.
+
+The documented candidate models are a mean baseline, LightGBM, Random Forest,
+a parallel MLP, a 1D CNN, and a GNN.  The LightGBM configuration uses learning
+rate 0.02, 300 estimators, maximum depth 12, 255 leaves, 0.8 subsampling, and
+0.8 column subsampling.  One split description sorts by start time, using the
+oldest 80\% for training/validation and the newest 20\% as a future test; a
+second describes a random 80/20 split with seed 42 and five-fold
+cross-validation.
+
+The Random Forest uses 300 trees, depth 35, minimum split size 15, and minimum
+leaf size 6.  The 1D CNN uses three width-3 convolution blocks (reported
+channels 512, 64, and 512), batch normalisation, ReLU, adaptive average
+pooling, and a 64-unit regression head; it is trained with Adam at
+$10^{-4}$, batch size 512, L1 loss, at most 200 epochs, and patience 5.  The
+parallel MLP has separate memory, CPU, GPU, and node branches with widths
+2048--1024--512--256--128 and 1\% dropout, followed by a
+1024--512--256--128--64--32 head with 10\% dropout; training uses Adam at
+$10^{-4}$ for at most 300 epochs with patience 5.  The GNN constructs a
+$k=100$ nearest-neighbour graph, applies a 1024-dimensional embedding and two
+1024-unit residual GCN layers with batch normalisation, and uses a
+2048--512 MLP head; its reported batch size is 1024 and patience is 3.
+\todo{Identify the exact feature set, preprocessing, chronological indices,
+role of cross-validation, final model artifact, and split that generated
+Table~\ref{tab:pm100-results}; add raw future-test predictions, prediction
+intervals, and device/workload breakdowns.}
+
+Direct transfer from PM100 to local hardware is bounded by a physical scaling
+bridge.  Let $P^{\mathrm{idle}}_h$ and
+$P^{\mathrm{TDP}}_h$ denote configured idle and maximum device power:
+\begin{align}
+P_h &= P_h^{\mathrm{idle}}+P_h^{\mathrm{dyn}},
+\label{eq:power-components}\\
+D_j &= \frac{1}{1-p_jS_j+p_j},
+\label{eq:duty-cycle}\\
+U_{\mathrm{tgt}} &=
+U_{\mathrm{ref}}D_j\frac{C_{\mathrm{tgt}}}{C_{\mathrm{ref}}},
+\label{eq:target-util}\\
+\widehat{P}_{\mathrm{tgt}}^{\mathrm{dyn}} &=
+U_{\mathrm{tgt}}
+\left(P_{\mathrm{tgt}}^{\mathrm{TDP}}-
+P_{\mathrm{tgt}}^{\mathrm{idle}}\right),
+\label{eq:dynamic-power}\\
+\widehat{P}_{\mathrm{tgt}} &=
+\min\!\left(P_{\mathrm{tgt}}^{\mathrm{idle}}+
+\widehat{P}_{\mathrm{tgt}}^{\mathrm{dyn}},
+P_{\mathrm{tgt}}^{\mathrm{TDP}}\right).
+\label{eq:bounded-power}
+\end{align}
+This bridge enforces a non-zero lower bound and caps predicted power at
+TDP/TGP; it does not demonstrate that PM100-trained behaviour transfers
+directly to consumer devices.  Recorded configuration examples are
+approximately 17\,W idle for desktop/high-power CPUs, 8\,W for laptop CPUs,
+20\,W for RTX 5060 Ti, and 5\,W for RTX 3050 Laptop.
+\todo{Confirm the bridge code, utilisation units, device idle/TDP sources,
+CPU/GPU-specific treatment, and whether the local power table contains direct
+LightGBM outputs or post-processed/capped predictions.}
+
+The accounting layer is independent of the predictor.  Predicted IT energy is
+\begin{equation}
+\widehat{E}_{ijh}^{\mathrm{IT}}=
+\frac{\widehat{P}_{ijh}\widehat{T}_{ijh}}{3.6\times 10^{6}}
+\quad [\mathrm{kWh}],
+\label{eq:it-energy}
+\end{equation}
+and facility energy is
+\begin{equation}
+\widehat{E}_{ijh}^{\mathrm{fac}}=
+\mathrm{PUE}_i\widehat{E}_{ijh}^{\mathrm{IT}}.
+\label{eq:facility-energy}
+\end{equation}
+For electricity price $\pi_i(t)$ and location-based carbon intensity
+$CI_i(t)$,
+\begin{align}
+\widehat{K}_{ijh}^{\mathrm{elec}}
+ &=\widehat{E}_{ijh}^{\mathrm{fac}}\pi_i(t),
+\label{eq:electricity-cost}\\
+\widehat{C}_{ijh}^{\mathrm{op}}
+ &=\widehat{E}_{ijh}^{\mathrm{fac}}CI_i(t).
+\label{eq:operational-carbon}
+\end{align}
+Equation~\eqref{eq:electricity-cost} is electricity-derived accounting cost,
+not the provider's unobservable private economic cost.  The current artifact
+uses static/fallback inputs---PUE 1.58 and carbon intensity
+475\,g$\co$/kWh when a local value is absent---and records provenance.
+These fallbacks are not live measurements.
+\todo{Record the source and version of the PUE fallback; the geography, year,
+and accounting basis of the carbon fallback; whether electricity prices are
+static, historical, live, synthetic, or site-provided; the time and geographic
+resolution of $CI_i(t)$ and $\pi_i(t)$; and unit/arithmetic tests.}
+
+The Software Carbon Intensity specification separates operational emissions
+from allocated embodied emissions and requires an explicit boundary and
+functional unit~\cite{gsf2024sci}.  The implementation's optional embodied
+term is
+\begin{equation}
+\widehat{C}_{ijh}^{\mathrm{emb}}=
+\frac{1000M_h^{\mathrm{emb}}}{35040\times 0.5}
+\frac{\widehat{T}_{ijh}}{3600},
+\label{eq:embodied}
+\end{equation}
+where $M_h^{\mathrm{emb}}$ is in kg$\co$, 35040\,h represents four years, and
+0.5 is assumed lifetime utilisation.  Because the result is highly sensitive
+to the hardware boundary, lifetime, utilisation, and resource share,
+\ecedits{} reports it separately and does not use it in primary ranking until
+the source and allocation rule are validated.
+\todo{Add the manufacturing-footprint source for each device, allocation rule,
+and lifetime/utilisation sensitivity ranges; confirm whether embodied
+emissions remain an optional field or enter a secondary ranking experiment.}
+
+\subsection{Queue, transfer, uncertainty, and provenance}
+
+The local site exposes estimated waiting time or earliest start, not its full
+queue.  Image-pull bytes, image size, and transfer duration are logged
+separately.  The present accounting excludes network energy because it lacks a
+path- and cache-aware model.
+\todo{Specify how $\widehat{Q}_{ijh}$ is obtained, whether image pull and input
+transfer enter the bid or only the execution log, and the fallback used when
+queue or transfer estimates are unavailable.}
+
+Each prediction carries model version, input provenance, fallback flags, and
+an uncertainty interval or empirical error class.  The target scheduler uses
+upper confidence bounds for hard deadlines and carbon-sensitive jobs.
+Prediction residuals are partitioned by workload family and hardware class so
+that an accurate CPU model does not mask poor GPU transfer.
+
+\section{Procurement and accountability}
+\label{sec:accountability}
+
+\subsection{Implemented price-only procurement}
+
+The prototype uses a reverse Vickrey rule over feasible monetary bids:
+\begin{equation}
+i^*=\argminop_{i\in\mathcal{F}_j} b_{ij},
+\qquad
+p_{i^*j}=b_{(2)j},
+\label{eq:vickrey}
+\end{equation}
+where $b_{(2)j}$ is the second-lowest bid.  With one bidder, the current code
+pays its own bid.
+\todo{Freeze the current single-bid/reserve-price policy, tie-breaking,
+eligibility checks, and whether the code uses second-price, second-score,
+critical-price, or another rule at the selected revision.}
+Equation~\eqref{eq:vickrey} does not make runtime, energy, or carbon claims
+truthful.
+
+\subsection{Target score-based allocation and second-score settlement}
+
+After feasibility filtering and Equation~\eqref{eq:normalisation}, the target
+winner is
+\begin{equation}
+i^*=\argminop_{i\in\mathcal{F}_j}S_{ij}.
+\label{eq:score-winner}
+\end{equation}
+Ties are broken by: (1) earliest completion, (2) highest reputation,
+(3) deterministic hash of auction and bidder identifiers.
+
+For fixed reported non-price attributes and $w_b>0$, let
+$S_i=A_i+w_b\widetilde{b}_i$, where $A_i$ contains completion, energy, and
+carbon terms.  If $S_{(2)}$ is the runner-up score, the winner's critical
+normalised price is
+\begin{equation}
+\widetilde{b}^{\,\mathrm{crit}}_{i^*}=
+\clip\left(\frac{S_{(2)}-A_{i^*}}{w_b},0,1\right),
+\label{eq:critical-price}
+\end{equation}
+which maps back through the fixed price interval.  This provides precise
+``second-score'' semantics for the price dimension.  It is not a proof of
+truthfulness for self-reported non-price attributes; those require a formal
+multi-attribute mechanism or credible enforcement.
+\todo{Freeze normalization bounds and their calibration source, final user
+weight profiles, $w_b=0$ and one-feasible-bid behaviour, and whether reputation
+affects only eligibility/collateral or also the score.}
+
+\begin{algorithm}[t]
+\caption{Target allocation protocol}
+\label{alg:allocation}
+\small
+\begin{algorithmic}[1]
+\Require request $J_j$, signed bids $\mathcal{B}_j$, fixed bounds
+\Ensure committed winner or \textsc{Unallocated}
+\State authenticate bids and reject late/duplicate submissions
+\State apply resource, software, locality, budget, and deadline filters
+\State apply arithmetic and reference plausibility checks
+\If{no feasible bid remains}
+  \State \Return \textsc{Unallocated}
+\EndIf
+\State normalise attributes with fixed service bounds
+\State score and sort by Equation~\eqref{eq:score}; apply deterministic ties
+\For{each ranked eligible bidder $i$}
+  \State request reservation confirmation
+  \If{$i$ confirms before timeout}
+    \State compute settlement terms; lock client escrow and verify collateral
+    \State dispatch workload to $i$; \Return $i$
+  \EndIf
+\EndFor
+\State \Return \textsc{Unallocated}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Pre-auction validation}
+
+Layer~1 recomputes arithmetic from the bid:
+\begin{align}
+E^{\mathrm{IT,bid}}&=P^{\mathrm{bid}}T^{\mathrm{bid}}/(3.6\times10^6),\\
+E^{\mathrm{fac,bid}}&=\mathrm{PUE}^{\mathrm{bid}}E^{\mathrm{IT,bid}},\\
+K^{\mathrm{bid}}&=E^{\mathrm{fac,bid}}\pi^{\mathrm{bid}},\\
+C^{\mathrm{op,bid}}&=E^{\mathrm{fac,bid}}CI^{\mathrm{bid}}.
+\end{align}
+An inconsistent bid is rejected.  Layer~2 compares hardware score, location,
+PUE, electricity price, carbon intensity, power range, and runtime with
+versioned references and calibrated bounds.  It validates conformity to the
+reference model, not physical truth.  Extreme population outliers are flagged
+for audit rather than automatically equated with dishonesty.
+\todo{Specify rejection, warning, and audit thresholds; version every
+plausibility reference; and document authentication, signature fields, and
+replay protection.}
+
+\subsection{Execution evidence and reconciliation}
+
+On Linux/x86 workers with accessible counters, RAPL energy is read before and
+after execution:
+\begin{equation}
+E^{\mathrm{RAPL}}_{ij}=
+\frac{U^{\mathrm{end}}_{ij}-U^{\mathrm{start}}_{ij}}
+{3.6\times10^9},
+\label{eq:rapl}
+\end{equation}
+where $U$ is in microjoules and wraparound uses the exposed maximum range.
+When one workload runs on the worker, an idle baseline can estimate marginal
+package energy:
+\begin{equation}
+E^{\mathrm{marg}}_{ij}=
+\max\left(0,E^{\mathrm{RAPL}}_{ij}-
+\frac{P_i^{\mathrm{idle}}T_{ij}^{\mathrm{real}}}{3.6\times10^6}\right).
+\label{eq:marginal}
+\end{equation}
+This is not exact per-container attribution under concurrency.  GPU energy
+requires device energy counters or integrated sampled power; container
+activity counters alone are not energy measurements.
+
+Reconciliation uses positive material deviation:
+\begin{align}
+\delta_T&=\frac{T^{\mathrm{real}}-\widehat{T}}{\max(\widehat{T},\epsilon)},\\
+\delta_E&=\frac{E^{\mathrm{real}}-\widehat{E}}{\max(\widehat{E},\epsilon)},\\
+\delta_K&=\frac{K^{\mathrm{real}}-K^{\mathrm{bid}}}
+{\max(K^{\mathrm{bid}},\epsilon)}.
+\label{eq:deviations}
+\end{align}
+$K^{\mathrm{real}}$ is a reconciled energy-derived accounting cost, not the
+provider's true private cost.  If trusted energy is unavailable, the state is
+marked \texttt{energy-unverified}; the system must not silently present the
+fallback as measured ground truth.
+
+\subsection{Tolerance, escrow, penalties, and reputation}
+
+The tolerance $\tau$ is calibrated from honest residuals---for example, the
+90th or 95th percentile absolute relative error per workload family and device
+class.  It is not chosen to make a preferred result appear robust.
+
+The target state machine is shown in Figure~\ref{fig:settlement}.  At commitment,
+the client payment is locked and the winner's collateral is checked.  After
+execution, a compliant result releases payment; material positive deviation
+causes a bounded penalty; non-delivery refunds the client and applies the
+maximum penalty.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  \node[ebox] (b) {Bidding};
+  \node[ebox,right=of b] (c) {Confirmed};
+  \node[dbox,right=of c] (e) {Escrowed};
+  \node[pbox,right=of e] (x) {Executed};
+  \node[dbox,right=of x] (r) {Reconciled};
+  \node[dbox,above right=6mm and 4mm of r] (h) {Release};
+  \node[dbox,right=of r] (p) {Release + penalty};
+  \node[dbox,below right=6mm and 4mm of r] (f) {Refund + slash};
+  \draw[arr] (b)--(c);
+  \draw[arr] (c)--(e);
+  \draw[arr] (e)--(x);
+  \draw[arr] (x)--(r);
+  \draw[arr] (r)--(h);
+  \draw[arr] (r)--(p);
+  \draw[arr] (r)--(f);
+\end{tikzpicture}}
+\caption{Proposed accountability state machine.  It is a design contribution,
+not an implemented result in the current artifact.}
+\label{fig:settlement}
+\end{figure}
+
+For material positive deviation $\delta$, bid scale $b_i$, penalty slope $k$,
+and collateral cap $P_{\max}$,
+\begin{equation}
+\Pi_i(\delta)=
+\min\!\left[k\max(0,\delta-\tau)b_i,\;P_{\max}\right].
+\label{eq:penalty}
+\end{equation}
+The defensible claim is limited: under a stated detection probability and
+payoff model, parameters can be selected so that the expected penalty exceeds
+the expected gain from detectable under-reporting.  We do not claim restored
+incentive compatibility without a formal proof.
+
+Reputation is an exponentially weighted record of absolute prediction
+deviation, failed execution, non-delivery, missing evidence, and validation
+flags.  In the initial design it changes eligibility, required collateral, and
+audit probability rather than the allocation score.  Self-reported telemetry
+remains the largest trust limitation; signed counters, independent monitors,
+TEEs, or random re-execution are future extensions.
+\todo{Define the honest-residual dataset and percentile used for $\tau$;
+$k$, $P_{\max}$, collateral and audit assumptions; release, partial-penalty,
+refund, and maximum-slash transitions; and reputation initialisation, update,
+decay, eligibility threshold, and recovery.}
+
+\section{Prototype implementation}
+\label{sec:implementation}
+
+The prototype consists of initiating and local orchestrators, heterogeneous
+workers, gRPC coordination, benchmark extractors, runtime and power predictors,
+CSV/JSONL experiment outputs, and Hyperledger Fabric settlement.  The auction
+service tracks active auctions, workload identifiers, bidder node addresses,
+resource-type compatibility, the 90\,s timeout, early completion when expected
+free nodes have bid, price-only winner selection, and ledger invocation.
+
+Each completed execution appends a \texttt{run\_records.jsonl} record containing
+timestamp, host, hardware identifier, container image/digest where available,
+exit status, wall time, image-pull activity, idle baseline, RAPL fields,
+frequency/activity telemetry, complete prediction inputs, fallbacks, and
+derived energy/cost/carbon values.  This provenance permits re-accounting under
+new PUE or carbon assumptions without repeating the workload.
+
+\begin{table*}[t]
+\centering
+\caption{Implementation and evidence status at the time of writing.}
+\label{tab:status}
+\small
+\begin{tabularx}{\textwidth}{YYYY}
+\toprule
+Component & Current implementation & Evidence & Manuscript status \\
+\midrule
+Hardware resolution & Token prefilter, fuzzy, TF--IDF, local and API paths & Two conflicting name/score tables & Implemented and measured; reconciliation TODO \\
+Static workload analysis & Fine-tuned model prototype & Examples only & Implemented, not adequately evaluated \\
+Runtime prediction & Linear and extended-Amdahl scaling & Two conflicting pairwise MAPE tables & Implemented and measured; reconciliation TODO \\
+Power prediction & PM100 LightGBM plus physical bounds & PM100 and local per-workload MAPE & Implemented; transfer path TODO \\
+Energy and carbon accounting & Prediction chain and run records & Accounting checks & Implemented; limited validation \\
+Auction & gRPC, 90\,s, price-only Vickrey & Functional path & Implemented, not benchmarked \\
+Fabric payment & Immediate post-auction transfer & Functional invocation & Implemented, not benchmarked \\
+Winner confirmation & Reservation and fallback protocol & Protocol design & Proposed; status TODO \\
+Escrow and reconciliation & L1--L3 checks and state machine & Evidence TODO & Proposed \\
+Reputation & Eligibility and collateral design & Policy design & Proposed; evidence TODO \\
+Federation simulator & Oracle, noise, and adversarial scenarios & Configuration/results TODO & Planned \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\todo{Add repository URL, immutable commit, gRPC/protobuf and ledger schemas,
+chaincode version, container digests, dataset paths, licences, and exact
+commands for every table.  Verify auction--dispatch--execution--ledger
+ordering; early-finalisation and expected-bidder counting; timeout,
+disconnect, duplicate-bid, and partial-failure behaviour; the exact execution
+log schema; and the implementation status of multi-attribute clearing,
+confirmation, escrow, reconciliation, penalties, and reputation at the frozen
+paper revision.}
+
+\section{Experimental methodology}
+\label{sec:methodology}
+
+\subsection{Physical infrastructure and workload suite}
+
+The available experiment spans the device classes in
+Table~\ref{tab:hardware}.
+The inventory also contains unresolved provenance differences: RTX 4070 is
+called a desktop device in one table and a laptop device in execution tables;
+an A100 appears in a specification table but not in the principal local
+execution set; and ``core'' sometimes denotes physical cores and sometimes
+logical threads.
+\todo{Rebuild the hardware table from the measured-node inventory and add
+RAM/VRAM, bandwidth, physical and logical core counts, operating system,
+kernel, drivers, CUDA, container runtime, measurement method, and source for
+each hardware field.}
+
+\begin{table}[!htbp]
+\centering
+\caption{Measured CPU/GPU classes in the available artifact.}
+\label{tab:hardware}
+\small
+\begin{tabularx}{\linewidth}{YY}
+\toprule
+CPU & GPU \\
+\midrule
+Intel Core i5-12450H & RTX 3050 Laptop \\
+Intel Core i7-12650H & RTX 4070 Laptop \\
+AMD Ryzen 9 7900X & RTX 5060 Ti \\
+Intel Xeon E5-2660 v3 & Tesla K80 \\
+Intel Xeon Silver 4314 & NVIDIA A40 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The eight workloads in Table~\ref{tab:workloads} cover sequential/control-flow,
+parallel arithmetic, compression, memory, GPU compute, FFT, and GPU-memory
+behaviour.  They are micro/stress benchmarks rather than a representative
+production-HPC workload distribution.
+
+\begin{table}[!htbp]
+\centering
+\caption{Workload suite and intended stress dimension.}
+\label{tab:workloads}
+\scriptsize
+\begin{tabularx}{\linewidth}{lYr}
+\toprule
+Workload & Primary characteristic & Reported $p_j$ \\
+\midrule
+\texttt{cpu\_prime\_search} & serial/low-parallelism baseline & 0.95 \\
+\texttt{cpu\_matrix\_mul} & vector/compute and memory & 0.95 \\
+\texttt{cpu\_compression} & mixed compute/I/O & 0.95 \\
+\texttt{cpu\_memory\_stress} & memory capacity/bandwidth & 0.80 \\
+\texttt{cpu\_recursion} & sequential/control-flow & 0.95 \\
+\texttt{gpu\_matrix\_mul} & GPU compute/tensor path & 0.98 \\
+\texttt{gpu\_fft\_stress} & GPU FFT/transfer effects & 0.98 \\
+\texttt{gpu\_memory\_stress} & VRAM/memory behaviour & 0.85 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The recursion and prime-search values are questionable relative to their stated
+serial/control-flow roles; they are retained as reported inputs rather than
+endorsed as calibrated estimates.
+\todo{Compare every $p_j$ value with the frozen agent output and record whether
+it was predicted or assigned manually.}
+
+The documented execution setup uses Python/NumPy for CPU workloads and
+PyTorch/CUDA for GPU workloads.  \texttt{OMP\_NUM\_THREADS="1"} is reported,
+with multiprocessing used where applicable.  GPU tests reportedly hold P0
+state for 120\,s.
+\todo{Add exact matrix/tensor sizes and workload parameters, repetitions,
+warm-ups, random seeds, software versions, GPU-state procedure, power sampling
+method and rate, background-load controls, and thermal controls.}
+
+\subsection{Measured component experiments}
+
+\textbf{E1---Hardware resolution (RQ1).}
+Exact/rule, fuzzy, TF--IDF, local-model, and API-model methods are compared by
+canonical-name accuracy, score accuracy, absolute score error, and latency.
+CPU/GPU and laptop/desktop variants should be reported separately, with
+unknown devices included.  The documented 400-item adversarial set uses the
+class and difficulty composition reported in Section~\ref{sec:prediction}.
+
+\textbf{E2---Workload characterisation (RQ1).}
+The static analyser should be evaluated on held-out human-reviewed programs by
+family accuracy, parallel-fraction MAE, RAM MAE/MAPE, CPU/GPU suitability, and
+calibration.  This experiment is not complete.
+
+\textbf{E3---Runtime prediction (RQ2).}
+Each compatible measured node is treated as reference and every other node as
+target.  Linear scaling and the workload-aware model are compared by MAPE,
+MAE, signed bias, and confidence intervals per family.  Device-held-out
+validation is required for any learned correction.  Five CPU devices produce
+20 ordered reference--target pairs per CPU workload; GPU FFT and memory stress
+use three devices and six ordered pairs; GPU matrix multiplication uses five
+devices and 20 ordered pairs.
+
+\textbf{E4---Power prediction (RQ2).}
+The PM100 comparison includes a mean baseline, LightGBM, Random Forest,
+parallel MLP, 1D CNN, and GNN; the local transfer evaluation additionally uses
+constant TDP and mean-by-device baselines.  Results are split by device and
+workload family and include MAE, median absolute error, RMSE, MAPE (with
+near-zero caution), $R^2$, prediction intervals, and measured-energy coverage.
+
+\subsection{Federation simulation}
+
+The event-driven simulator first uses oracle runtime, queue, energy, carbon,
+and price for every placement.  This isolates scheduler quality from predictor
+quality.  It then repeats identical arrivals with empirical and controlled
+prediction error.
+
+The federation uses at least three sizes, for example
+$N\in\{10,50,100\}$ clusters, heterogeneous worker pools, low/medium/high
+arrival load, temporal price and carbon traces, and multiple random seeds.
+Jobs sample measured workload families and calibrated runtime/power
+distributions.  Hard deadlines use stated slack factors, and the generator
+records every distribution and seed.
+
+Baselines are: local-only, round robin, random feasible, least loaded, earliest
+available, shortest predicted completion time, minimum energy, minimum
+operational emissions, minimum price, and a central full-information oracle.
+The multi-attribute policy is evaluated under fastest, cheapest, lowest-energy,
+lowest-carbon, balanced, deadline-constrained, and random weight vectors.
+
+Metrics include mean and p95 response/wait/runtime, makespan, throughput,
+deadline misses, IT/facility energy, operational emissions, electricity-derived
+cost, utilisation, unallocated rate, winner Herfindahl concentration, Jain
+fairness, auction latency, and communication volume.  Trade-off/Pareto curves
+are more informative than declaring one policy universally best.
+\todo{Frozen federation sizes and worker distributions; arrival and load
+processes; job-size and family sampling; electricity-price and carbon traces;
+baseline configurations; repeated seeds; confidence intervals; effect sizes;
+and multiple-comparison treatment.}
+
+\subsection{Noise, strategic behaviour, and ablation}
+
+The noise phase injects empirical runtime and power residuals, controlled
+log-normal noise, systematic bias, queue error, carbon-forecast error, and
+price staleness.  Scheduler regret and constraint violations are compared with
+the oracle phase (RQ4).
+\todo{Noise distributions and empirical residual files; allocation changes,
+regret, deadline/budget violations, and degradation relative to the oracle
+phase.}
+
+The strategic phase varies dishonest-node fraction, under-quote magnitude,
+selective lying, non-delivery, delayed/missing reports, and inaccurate
+telemetry.  It sweeps tolerance, penalty slope, collateral, and audit
+probability.  Outcomes include honest/dishonest utility, client loss,
+successful-attack rate, false-positive penalties, recovery time, reputation
+convergence, and settlement-state distribution (RQ5).
+\todo{Dishonest-node fractions; under-quote magnitudes; selective-lying and
+non-delivery scenarios; tolerance, penalty, collateral, audit, and reputation
+sweeps; honest/dishonest utility; client loss; attack success; false-positive
+penalties; recovery; and settlement-state outcomes.}
+
+Ablations remove workload analysis, workload-aware runtime scaling, queue
+prediction, the carbon objective, confirmation, reconciliation, and reputation
+one at a time.  Every simulation configuration uses repeated seeds, confidence
+intervals, effect sizes, and a correction for multiple comparisons where
+appropriate.
+\todo{Ablations for linear runtime scaling only, no static analysis, no queue
+estimate, no carbon objective, no confirmation, no reconciliation, and no
+reputation.}
+
+\begin{table*}[t]
+\centering
+\caption{Experiment-to-research-question map and completion status.}
+\label{tab:rq-map}
+\small
+\begin{tabularx}{\textwidth}{lYlll}
+\toprule
+RQ & Experiment & Primary comparison & Primary metrics & Status \\
+\midrule
+RQ1 & Hardware resolution; static analysis & Matching/model alternatives & accuracy, error, latency, calibration & Partial \\
+RQ2 & Pairwise runtime; power prediction & linear/baseline vs final models & MAE, RMSE, MAPE, bias, intervals & Partial \\
+RQ3 & Oracle federation & placement policies and weights & time, energy, carbon, price, fairness & Planned \\
+RQ4 & Noise phase & oracle vs empirical/controlled error & regret, misses, constraint violation & Planned \\
+RQ5 & Strategic phase & enforcement ablations and sweeps & utility, attack success, false penalties & Planned \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Telemetry and heterogeneous characterisation}
+
+The extractor contains 40 rows across eight workloads and five node classes.
+Four GPU rows are zero-valued skipped executions caused by unavailable or
+incompatible GPU paths, leaving 36 non-zero records.  Runtime spans
+61.19--2946.33\,s, filtered average power 18.28--190.24\,W, and observed peak
+RAM reaches 2031.42\,MB.  Table~\ref{tab:telemetry} reports workload ranges.
+
+\begin{table*}[t]
+\centering
+\caption{Non-zero benchmark records by workload.}
+\label{tab:telemetry}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Workload & $n$ & \multicolumn{2}{c}{Runtime (s)}
+& \multicolumn{2}{c}{Average power (W)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+ & & Min & Max & Min & Max \\
+\midrule
+\texttt{cpu\_memory\_stress} & 5 & 61.19 & 291.58 & 38.89 & 130.76 \\
+\texttt{cpu\_matrix\_mul}    & 5 & 248.61 & 610.82 & 45.06 & 163.53 \\
+\texttt{cpu\_recursion}      & 5 & 132.15 & 879.00 & 44.58 & 158.86 \\
+\texttt{cpu\_compression}    & 5 & 120.17 & 362.44 & 44.47 & 158.74 \\
+\texttt{cpu\_prime\_search}  & 5 & 310.16 & 820.93 & 44.33 & 138.17 \\
+\texttt{gpu\_fft\_stress}    & 3 & 120.98 & 287.80 & 68.22 & 132.57 \\
+\texttt{gpu\_memory\_stress} & 3 & 109.10 & 290.39 & 18.28 & 37.37 \\
+\texttt{gpu\_matrix\_mul}    & 5 & 118.96 & 2946.33 & 24.40 & 190.24 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The ranges confirm that a device score alone is insufficient.  GPU matrix
+multiplication varies by almost 25$\times$, and GPU memory stress can be
+long-running while drawing relatively low average power.  The dataset is too
+small to establish broad generalisation.
+\todo{Identify the exact CSV/JSONL source and immutable code version for the 40
+rows; document why the four zero-valued GPU rows were skipped and whether they
+are incompatible or failed runs; add repetitions, dispersion, and intervals;
+and verify that the power field is workload-average IT power, including any
+filtering or idle-baseline subtraction.}
+
+The thesis evaluation in Table~\ref{tab:resolver-thesis} reports exact-name
+accuracy and mean benchmark-score error on the documented 400-item adversarial
+set.  The local Ministral-3B resolver reaches 97.25\% exact-name accuracy; the
+API model is 2 percentage points higher, while TF--IDF and fuzzy matching are
+lower.
+
+\begin{table*}[t]
+\centering
+\caption{Hardware-resolution results reported by the 2026 thesis artifact.
+Mean score error is the mean absolute difference between the benchmark score
+of the correct device and that of the selected device.}
+\label{tab:resolver-thesis}
+\small
+\begin{tabular}{lrr}
+\toprule
+Method & Exact-name accuracy (\%) & Mean benchmark-score error \\
+\midrule
+API LLM (Gemini 3.1 Flash) & 99.25 & 21.68 \\
+Local LLM (Ministral-3B SFT) & 97.25 & 528.69 \\
+TF--IDF retrieval & 82.75 & 10596.84 \\
+Fuzzy matching & 68.75 & 15256.26 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+An earlier manuscript artifact reports the different results in
+Table~\ref{tab:resolver-legacy}.  Its apparent trade-off favours TF--IDF
+latency, but it cannot be treated as the same experiment: the accuracies,
+score-error values, and available metrics are different.  The tables are
+therefore kept provenance-specific.
+
+\begin{table*}[t]
+\centering
+\caption{Separate hardware-resolution table from the earlier manuscript
+artifact; it is not merged with Table~\ref{tab:resolver-thesis}.}
+\label{tab:resolver-legacy}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Method & Name acc. (\%) & Score acc. (\%) & Score MAE & Latency (ms) \\
+\midrule
+API language model & 100.0 & 88.6 & 37.3 & 3678.00 \\
+Local language model & 94.3 & 85.7 & 947.4 & 1046.00 \\
+TF--IDF retrieval & 94.6 & 84.6 & 5392.1 & 0.57 \\
+Fuzzy matching & 44.0 & 44.0 & 12472.4 & 0.40 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\todo{Identify the dataset, labels, code/model versions, benchmark snapshots,
+metric definitions, and split behind Table~\ref{tab:resolver-legacy}; then
+select the authoritative resolver table without combining incompatible
+experiments.}
+
+\paragraph{RQ1 finding.}
+The thesis artifact supports the feasibility of high-accuracy local
+hardware-name resolution on its 400-item set.  RQ1 remains partially answered:
+the resolver artifacts require provenance reconciliation, and static workload
+analysis has implementation evidence but no adequate held-out quantitative
+evaluation.
+
+\subsection{Runtime prediction}
+
+The thesis reports the exhaustive ordered reference--target comparison in
+Table~\ref{tab:runtime-thesis}.  Under that artifact's equation, filtering, and
+benchmark snapshot, the extended model lowers MAPE for all five CPU workloads,
+changes GPU FFT only slightly, and worsens GPU memory stress and GPU matrix
+multiplication.
+
+\begin{table*}[t]
+\centering
+\caption{Runtime-prediction MAPE reported in the thesis artifact.}
+\label{tab:runtime-thesis}
+\small
+\begin{tabular}{lrrrl}
+\toprule
+Workload & Pairs & Linear (\%) & Extended Amdahl (\%) & Outcome \\
+\midrule
+\texttt{cpu\_memory\_stress} & 20 & 72.2 & 36.0 & improved \\
+\texttt{cpu\_matrix\_mul}    & 20 & 48.2 & 30.3 & improved \\
+\texttt{cpu\_recursion}      & 20 & 78.7 & 36.7 & improved \\
+\texttt{cpu\_compression}    & 20 & 38.0 & 22.8 & improved \\
+\texttt{cpu\_prime\_search}  & 20 & 56.4 & 39.8 & improved \\
+\texttt{gpu\_fft\_stress}    & 6  & 19.0 & 18.5 & approximately unchanged \\
+\texttt{gpu\_memory\_stress} & 6  & 31.2 & 37.3 & degraded \\
+\texttt{gpu\_matrix\_mul}    & 20 & 23.0 & 23.9 & slightly degraded \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The earlier manuscript artifact in Table~\ref{tab:runtime-legacy} reports a
+different numerical experiment.  It shows only modest CPU gains and
+GPU-matrix errors above 260\%.  These values cannot be reconciled by rounding
+and are not averaged or otherwise merged with the thesis table.
+
+\begin{table*}[t]
+\centering
+\caption{Separate runtime table from the earlier manuscript artifact.}
+\label{tab:runtime-legacy}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Workload & Pairs & Linear (\%) & Workload-aware (\%) \\
+\midrule
+\texttt{cpu\_memory\_stress} & 20 & 53.1 & 64.9 \\
+\texttt{cpu\_matrix\_mul}    & 20 & 33.8 & 31.7 \\
+\texttt{cpu\_recursion}      & 20 & 46.5 & 49.4 \\
+\texttt{cpu\_compression}    & 20 & 21.4 & 19.2 \\
+\texttt{cpu\_prime\_search}  & 20 & 33.0 & 32.0 \\
+\texttt{gpu\_fft\_stress}    & 6  & 14.8 & 19.0 \\
+\texttt{gpu\_memory\_stress} & 6  & 27.9 & 74.7 \\
+\texttt{gpu\_matrix\_mul}    & 20 & 262.4 & 264.6 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\todo{Freeze the runtime code version, exact equation and constants, measured
+runtime source, hardware-score snapshot, zero/incompatible-run filtering, raw
+ordered-pair predictions, and MAPE script; then designate one authoritative
+runtime table.}
+
+\begin{figure}[t]
+\centering
+\IfFileExists{figures/runtime_prediction.pdf}
+{\includegraphics[width=\linewidth]{figures/runtime_prediction.pdf}}
+{\fbox{\parbox[c][35mm][c]{0.92\linewidth}{\centering
+\todo{Insert vector plot of per-family linear vs workload-aware runtime error,
+with confidence intervals and device-level points.}}}}
+\caption{Planned runtime-prediction result figure.}
+\label{fig:runtime-results}
+\end{figure}
+
+\paragraph{RQ2 runtime finding.}
+Both artifacts show that a generic scalar correction is not uniformly
+superior for GPU and memory-sensitive workloads.  The thesis artifact reports
+substantial CPU improvement, whereas the earlier artifact does not; the final
+RQ2 quantitative finding therefore remains tied to the provenance
+reconciliation TODO above.
+
+\subsection{Average-power prediction}
+
+Table~\ref{tab:pm100-results} reports the thesis's PM100 model comparison.
+LightGBM has the lowest reported MAE and RMSE and the highest reported
+$R^2$.  Its MAPE is 20.97\%, compared with 268.58\% for the mean baseline.
+This is a PM100 future-test result, not evidence of direct transfer to every
+local consumer or server device.
+
+\begin{table*}[t]
+\centering
+\caption{PM100 average-power results reported by the thesis artifact.}
+\label{tab:pm100-results}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Model & MAE (W) & Median AE (W) & RMSE (W) & $R^2$ & MAPE (\%) \\
+\midrule
+Mean baseline & 2782.44 & 2127.87 & 7624.60 & -0.02 & 268.58 \\
+LightGBM & 372.71 & 164.34 & 2272.26 & 0.91 & 20.97 \\
+Random Forest & 447.77 & 158.85 & 2890.46 & 0.85 & $\approx$26 \\
+Parallel MLP & 398.60 & 175.27 & 2686.64 & 0.87 & $\approx$25 \\
+1D CNN & 393.21 & 181.15 & 2334.69 & 0.90 & $\approx$26 \\
+GNN & 825.77 & 311.52 & 5734.07 & --- & 44.07 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The thesis additionally reports a LightGBM GPU subset of 185.3\,W MAE and
+22.4\% MAPE for A100/A40-class devices, and 342.1\,W MAE and 29.3\% MAPE for
+consumer RTX devices.
+\todo{Document how the GPU subset was derived, its exact test composition, and
+whether it belongs to the PM100 experiment, the local transfer experiment, or
+a separate dataset.}
+
+The presentation-level local validation in
+Table~\ref{tab:power-results} reports MAPE from 7.7\% for GPU FFT to 26.6\%
+for CPU matrix multiplication.  These are retained as descriptive
+per-workload results while the direct-versus-scaled-versus-capped prediction
+path is resolved.
+
+\begin{table}[!htbp]
+\centering
+\caption{Reported local average-power MAPE.}
+\label{tab:power-results}
+\small
+\begin{tabular}{lr}
+\toprule
+Workload & MAPE (\%) \\
+\midrule
+\texttt{gpu\_fft\_stress}    & 7.7 \\
+\texttt{gpu\_memory\_stress} & 13.4 \\
+\texttt{cpu\_prime\_search}  & 20.5 \\
+\texttt{cpu\_compression}    & 21.6 \\
+\texttt{gpu\_matrix\_mul}    & 21.7 \\
+\texttt{cpu\_recursion}      & 22.6 \\
+\texttt{cpu\_memory\_stress} & 22.7 \\
+\texttt{cpu\_matrix\_mul}    & 26.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\IfFileExists{figures/power_prediction.pdf}
+{\includegraphics[width=\linewidth]{figures/power_prediction.pdf}}
+{\fbox{\parbox[c][35mm][c]{0.92\linewidth}{\centering
+\todo{Insert vector predicted-vs-measured power plots, separated by CPU/GPU,
+device, and workload family.}}}}
+\caption{Planned power-prediction result figure.}
+\label{fig:power-results}
+\end{figure}
+
+\paragraph{RQ2 power finding.}
+The reported PM100 table favours LightGBM among the evaluated models, and the
+local artifact reports workload-level errors of 7.7--26.6\%.  A broad transfer
+claim is not made because feature/split provenance, the physical scaling path,
+held-out-device protocol, repetitions, and intervals remain TODOs.
+
+PM100 itself has incomplete explanatory information: submit-time features do
+not capture node temperature, cooling/chiller power, rack placement, detailed
+utilisation, workload semantics, or failed/stalled-job state.  Similar resource
+requests can therefore have very different measured power.  The observed
+20--22\% error range is not described as a theoretical lower bound.
+
+\subsection{Auction and settlement substrate}
+
+Functional inspection validates active-auction state, node-address identity,
+resource-type checks, timeout/early finalisation, lowest-bid winner selection,
+second-price calculation, and Fabric invocation.  It does not measure auction
+throughput, gRPC latency distributions, ledger finality, disconnect recovery,
+or partial failure.  More importantly, the implementation pays the winner
+before execution; it does not yet implement the target confirmation/escrow/
+reconciliation state machine.
+
+\paragraph{RQ3--RQ5 status.}
+Federation, prediction-noise, and dishonest-node evaluation fields remain
+explicit TODOs.  Accordingly, this draft does not claim lower federation-scale
+cost, energy, or operational emissions and does not claim that penalties make
+bidding truthful.
+\todo{Oracle scheduler comparison; weight/Pareto analysis; empirical-noise
+phase; strategic-behaviour sweep; overhead measurements; and ablations defined
+in Section~\ref{sec:methodology}.}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Why procurement rather than one central scheduler?}
+
+Procurement changes the information boundary.  A local orchestrator converts
+its hardware, queue, policy, energy, and price knowledge into a
+workload-specific offer.  The federation evaluates comparable outcomes without
+requiring a single scheduler to own every worker.  This is useful when
+organisations can agree on bid/evidence schemas and settlement governance but
+cannot delegate local admission and queue control.
+
+The design does not remove coordination.  The initiating orchestrator is a
+clearing bottleneck and trust assumption.  A future hierarchical design could
+clear regional auctions and exchange only shortlisted offers, but the present
+system is best described as federated participation with coordinated clearing.
+
+\subsection{Sustainability interpretation}
+
+Lower predicted or simulated operational emissions are not verified global
+decarbonisation.  Spatial shifting can move demand, and average grid intensity
+does not necessarily represent marginal system impact.  PUE varies with
+weather and load; electricity-price and carbon forecasts can be stale;
+networking and data movement are excluded; and embodied allocation depends on
+boundary, lifetime, utilisation, and resource share.  The primary experiment
+therefore reports IT energy, facility energy, and operational emissions
+separately, uses identical accounting boundaries across baselines, and treats
+embodied emissions as sensitivity analysis.
+
+\subsection{Trustworthiness and accountability}
+
+The target design provides traceability, arithmetic consistency, reference
+plausibility, delayed settlement, outcome reconciliation, bounded penalties,
+and repeated-participant reputation.  It does not provide independent
+telemetry attestation, collusion resistance, coordinator Byzantine tolerance,
+formal differential privacy, or a truthful multi-attribute mechanism.  A
+Fabric transaction proves that consortium peers agreed on a record; it does
+not prove that the physical execution measurements are true.
+
+\subsection{Scalability and generalisability}
+
+One auction broadcast and at most one bid per cluster produce $O(N)$ message
+volume per workload at the coordinator.  Scalable operation therefore depends
+on auction window, arrival concurrency, number of participants, validation
+cost, and ledger write rate.  These are measured in the planned event-driven
+and control-path experiments.
+
+The bid schema is independent of a particular predictor or local scheduler.
+Sites may integrate Slurm, Kubernetes, or batch systems; replace benchmark
+scaling with calibrated regressors; use alternative carbon sources; and adopt a
+different payment rule without changing the workload/evidence contract.
+Potential deployments include university GPU federations, shared
+research-computing infrastructures, regional edge--cloud systems, and
+public-sector compute pools.
+
+\section{Threats to validity}
+\label{sec:validity}
+
+\textbf{Internal validity.}
+The physical dataset is small; background load, temperature, frequency
+scaling, driver behaviour, skipped GPU runs, and measurement sampling can
+affect results.  Repetition counts and controls are not yet documented.  RAPL
+coverage differs by processor and cannot be assumed to include DRAM or total
+facility energy.
+
+\textbf{Construct validity.}
+A global benchmark score is not workload-specific performance.  MAPE can be
+unstable near zero.  A weighted score encodes user preference rather than an
+objective universal optimum.  PUE and carbon intensity are estimates, and
+electricity-derived accounting cost is not a provider's private economic cost.
+Self-reported telemetry is not ground truth.
+
+\textbf{External validity.}
+Five measured device classes, laptop/server mixtures, eight microbenchmarks,
+synthetic static-analysis data, and a simulated federation cannot represent
+all HPC, AI, and scientific workloads.  Geographic carbon and electricity
+traces may not transfer across deployments.
+
+\textbf{Conclusion validity.}
+Aggregate MAPE can hide workload-specific failures; device-correlated
+train/test splits can exaggerate transfer; small sample sizes widen
+uncertainty; and simulation conclusions can depend on seeds, arrival process,
+and trace selection.  The final analysis therefore requires confidence
+intervals, effect sizes, multiple seeds, per-family breakdowns, and correction
+for multiple comparisons.
+
+\textbf{Mechanism validity.}
+The target mechanism assumes a correct coordinator, stable identities,
+credible evidence, enforceable collateral, and no collusion.  Reputation has
+cold-start and whitewashing risks.  Penalty thresholds calibrated on one
+predictor may be unfair after distribution shift.
+
+\section{Reproducibility and data governance}
+\label{sec:reproducibility}
+
+The final artifact should release, subject to licence and confidentiality:
+source and commit identifiers; protobuf, bid, evidence, and settlement schemas;
+container digests; benchmark and PM100 preprocessing; hardware-score snapshots;
+static-analysis data generation and model checkpoints; event-simulator code,
+traces, parameters, and seeds; raw/processed result tables; ledger configuration;
+and scripts that rebuild every figure.
+
+\todo{Insert the permanent repository/DOI, licence, commit, data inventory,
+reproduction commands, expected runtime, and exceptions for non-redistributable
+models or benchmark data.  Include resolver labels/predictions; static-analysis
+generation, prompts, schema, and checkpoint; runtime raw pairs and MAPE script;
+PM100 preprocessing and split indices; local power-bridge configuration;
+simulator traces and seeds; ledger/chaincode versions; and source/version
+identifiers for every table and figure.}
+
+Governance follows data minimisation.  Submitted source can contain
+intellectual property; raw telemetry can reveal infrastructure or workload
+activity; location can identify an organisation; and containers/data may be
+subject to transfer restrictions.  A deployment should run local analysis
+inside the provider boundary, disclose only necessary bid/evidence fields,
+apply retention limits, and support workload-locality constraints.  This
+limited-disclosure design is compatible with data-minimisation principles, but
+regulatory compliance depends on the deployment and is outside this technical
+evaluation.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Cross-domain placement cannot assume that one scheduler owns every
+heterogeneous worker or observes every queue, policy, electricity contract, and
+telemetry stream.  \ecedits{} addresses this problem as predictive procurement:
+autonomous clusters construct workload-specific offers; coordinated clearing
+selects among feasible time, energy, carbon, and price outcomes; and a target
+accountability layer reconciles offers with realised execution.
+
+The available prototype demonstrates the local prediction and price-only
+auction substrate.  The thesis reports high local hardware-name accuracy and
+substantial CPU runtime improvement, while an earlier artifact reports
+different resolver and runtime values; these evidence sets remain separate
+pending provenance reconciliation.  Both show limitations for generic scalar
+transfer on GPU or memory-sensitive workloads.  PM100 favours LightGBM among
+the evaluated average-power models, and local per-workload errors are
+documented, but the local physical-transfer path remains a TODO.  The principal
+scope boundary is correspondingly clear: federation-scale scheduling,
+prediction-noise robustness, and dishonest-node enforcement are specified but
+not presented as completed evaluations.
+
+The next steps are to implement confirmation and delayed settlement, calibrate
+uncertainty and reconciliation tolerances from honest residuals, complete the
+oracle/noise/adversarial simulations, and validate the system on a physical
+multi-institution federation.  Independently attested execution telemetry also
+remains future work.
+
+\section*{CRediT authorship contribution statement}
+\todo{Confirm each author's actual contributions before submission.}
+
+\section*{Declaration of competing interest}
+\todo{Insert the authors' completed declaration.}
+
+\section*{Data and code availability}
+\todo{Insert repository, data DOI, licence, immutable version, and any justified
+access restrictions.}
+
+\section*{Acknowledgements}
+\todo{Insert funding, institutional, project, and infrastructure
+acknowledgements.}
+
+\begin{thebibliography}{99}
+
+\bibitem{verma2015borg}
+A.~Verma, L.~Pedrosa, M.~Korupolu, D.~Oppenheimer, E.~Tune, J.~Wilkes,
+Large-scale cluster management at Google with Borg,
+in: Proc. 10th European Conference on Computer Systems (EuroSys), 2015,
+pp.~1--17.
+\href{https://doi.org/10.1145/2741948.2741964}{doi:10.1145/2741948.2741964}.
+
+\bibitem{schwarzkopf2013omega}
+M.~Schwarzkopf, A.~Konwinski, M.~Abd-El-Malek, J.~Wilkes,
+Omega: Flexible, scalable schedulers for large compute clusters,
+in: Proc. 8th European Conference on Computer Systems (EuroSys), 2013,
+pp.~351--364.
+\href{https://doi.org/10.1145/2465351.2465386}{doi:10.1145/2465351.2465386}.
+
+\bibitem{delimitrou2013paragon}
+C.~Delimitrou, C.~Kozyrakis,
+Paragon: QoS-aware scheduling for heterogeneous datacenters,
+in: Proc. 18th International Conference on Architectural Support for
+Programming Languages and Operating Systems (ASPLOS), 2013, pp.~77--88.
+\href{https://doi.org/10.1145/2451116.2451125}{doi:10.1145/2451116.2451125}.
+
+\bibitem{delimitrou2014quasar}
+C.~Delimitrou, C.~Kozyrakis,
+Quasar: Resource-efficient and QoS-aware cluster management,
+in: Proc. 19th International Conference on Architectural Support for
+Programming Languages and Operating Systems (ASPLOS), 2014, pp.~127--144.
+\href{https://doi.org/10.1145/2541940.2541941}{doi:10.1145/2541940.2541941}.
+
+\bibitem{narayanan2020heterogeneity}
+D.~Narayanan, K.~Santhanam, F.~Kazhamiaka, A.~Phanishayee, M.~Zaharia,
+Heterogeneity-aware cluster scheduling policies for deep learning workloads,
+in: Proc. 14th USENIX Symposium on Operating Systems Design and
+Implementation (OSDI), 2020, pp.~481--498.
+\url{https://www.usenix.org/conference/osdi20/presentation/narayanan-deepak}.
+
+\bibitem{radovanovic2023carbon}
+A.~Radovanovi\'c, R.~Koningstein, I.~Schneider, B.~Chen, A.~Duarte,
+B.~Roy, D.~Xiao, M.~Haridasan, P.~Hung, N.~Care, S.~Talukdar, E.~Mullen,
+K.~Smith, M.~Cottman, W.~Cirne,
+Carbon-aware computing for datacenters,
+IEEE Transactions on Power Systems 38~(2) (2023) 1270--1280.
+\href{https://doi.org/10.1109/TPWRS.2022.3173250}
+{doi:10.1109/TPWRS.2022.3173250}.
+
+\bibitem{hanafy2023carbonscaler}
+W.~A.~Hanafy, Q.~Liang, N.~Bashir, D.~Irwin, P.~Shenoy,
+CarbonScaler: Leveraging cloud workload elasticity for optimizing
+carbon-efficiency,
+Proceedings of the ACM on Measurement and Analysis of Computing Systems
+7~(3) (2023) Article~57.
+\href{https://doi.org/10.1145/3626788}{doi:10.1145/3626788}.
+
+\bibitem{hanafy2024gaia}
+W.~A.~Hanafy, Q.~Liang, N.~Bashir, A.~Souza, D.~Irwin, P.~Shenoy,
+Going green for less green: Optimizing the cost of reducing cloud carbon
+emissions,
+in: Proc. 29th International Conference on Architectural Support for
+Programming Languages and Operating Systems (ASPLOS), Vol.~3, 2024,
+pp.~479--496.
+\href{https://doi.org/10.1145/3620666.3651374}
+{doi:10.1145/3620666.3651374}.
+
+\bibitem{xu2025green}
+K.~Xu, D.~Sun, H.~Tian, J.~Zhang, K.~Chen,
+GREEN: Carbon-efficient resource scheduling for machine learning clusters,
+in: Proc. 22nd USENIX Symposium on Networked Systems Design and
+Implementation (NSDI), 2025, pp.~999--1014.
+\url{https://www.usenix.org/conference/nsdi25/presentation/xu-kaiqiang}.
+
+\bibitem{souza2023ecovisor}
+A.~Souza, N.~Bashir, J.~Murillo, W.~A.~Hanafy, Q.~Liang, D.~Irwin,
+P.~Shenoy,
+Ecovisor: A virtual energy system for carbon-efficient applications,
+in: Proc. 28th International Conference on Architectural Support for
+Programming Languages and Operating Systems (ASPLOS), 2023, pp.~252--265.
+\href{https://doi.org/10.1145/3575693.3575709}
+{doi:10.1145/3575693.3575709}.
+
+\bibitem{piontek2024kubernetes}
+T.~Piontek, K.~Haghshenas, M.~Aiello,
+Carbon emission-aware job scheduling for Kubernetes deployments,
+The Journal of Supercomputing 80 (2024) 549--569.
+\href{https://doi.org/10.1007/s11227-023-05506-7}
+{doi:10.1007/s11227-023-05506-7}.
+
+\bibitem{sukprasert2024limitations}
+T.~Sukprasert, A.~Souza, N.~Bashir, D.~Irwin, P.~Shenoy,
+On the limitations of carbon-aware temporal and spatial workload shifting in
+the cloud,
+in: Proc. 19th European Conference on Computer Systems (EuroSys), 2024.
+\href{https://doi.org/10.1145/3627703.3650079}
+{doi:10.1145/3627703.3650079}.
+
+\bibitem{bader2024lotaru}
+J.~Bader, F.~Lehmann, L.~Thamsen, U.~Leser, O.~Kao,
+Lotaru: Locally predicting workflow task runtimes for resource management on
+heterogeneous infrastructures,
+Future Generation Computer Systems 150 (2024) 171--185.
+\href{https://doi.org/10.1016/j.future.2023.08.022}
+{doi:10.1016/j.future.2023.08.022}.
+
+\bibitem{antici2023pm100}
+F.~Antici, M.~S.~Ardebili, A.~Bartolini, Z.~Kiziltan,
+PM100: A job power consumption dataset of a large-scale production HPC system,
+in: Proc. SC Workshops, 2023.
+\href{https://doi.org/10.1145/3624062.3624263}
+{doi:10.1145/3624062.3624263}.
+
+\bibitem{antici2026online}
+F.~Antici, A.~Borghesi, Z.~Kiziltan, J.~Domke, A.~Bartolini,
+An online algorithm for power consumption prediction of HPC workload,
+Future Generation Computer Systems 175 (2026) 108064.
+\href{https://doi.org/10.1016/j.future.2025.108064}
+{doi:10.1016/j.future.2025.108064}.
+
+\bibitem{khan2018rapl}
+K.~N.~Khan, M.~Hirki, T.~Niemi, J.~K.~Nurminen, Z.~Ou,
+RAPL in action: Experiences in using RAPL for power measurements,
+ACM Transactions on Modeling and Performance Evaluation of Computing Systems
+3~(2) (2018) Article~9.
+\href{https://doi.org/10.1145/3177754}{doi:10.1145/3177754}.
+
+\bibitem{gsf2024sci}
+Green Software Foundation,
+Software Carbon Intensity (SCI) Specification, Version 1.1.0, 2024.
+\url{https://sci.greensoftware.foundation/} (accessed 23 July 2026).
+
+\bibitem{abramson2002nimrod}
+D.~Abramson, R.~Buyya, J.~Giddy,
+A computational economy for Grid computing and its implementation in the
+Nimrod-G resource broker,
+Future Generation Computer Systems 18~(8) (2002) 1061--1074.
+\href{https://doi.org/10.1016/S0167-739X(02)00085-7}
+{doi:10.1016/S0167-739X(02)00085-7}.
+
+\bibitem{ranjan2008federation}
+R.~Ranjan, A.~Harwood, R.~Buyya,
+A case for cooperative and incentive-based federation of distributed clusters,
+Future Generation Computer Systems 24~(4) (2008) 280--295.
+\href{https://doi.org/10.1016/j.future.2007.05.006}
+{doi:10.1016/j.future.2007.05.006}.
+
+\bibitem{toosi2014intercloud}
+A.~N.~Toosi, R.~N.~Calheiros, R.~Buyya,
+Interconnected cloud computing environments: Challenges, taxonomy, and survey,
+ACM Computing Surveys 47~(1) (2014) Article~7.
+\href{https://doi.org/10.1145/2593512}{doi:10.1145/2593512}.
+
+\bibitem{elhabbash2019brokerage}
+A.~Elhabbash, F.~Samreen, J.~Hadley, Y.~Elkhatib,
+Cloud brokerage: A systematic survey,
+ACM Computing Surveys 51~(6) (2019) Article~119.
+\href{https://doi.org/10.1145/3274657}{doi:10.1145/3274657}.
+
+\bibitem{vickrey1961}
+W.~Vickrey,
+Counterspeculation, auctions, and competitive sealed tenders,
+The Journal of Finance 16~(1) (1961) 8--37.
+\href{https://doi.org/10.1111/j.1540-6261.1961.tb02789.x}
+{doi:10.1111/j.1540-6261.1961.tb02789.x}.
+
+\bibitem{xu2017multiattribute}
+S.~X.~Xu, G.~Q.~Huang,
+Efficient multi-attribute multi-unit auctions for B2B e-commerce logistics,
+Production and Operations Management 26~(2) (2017) 292--304.
+\href{https://doi.org/10.1111/poms.12638}{doi:10.1111/poms.12638}.
+
+\bibitem{farhadi2023gradual}
+F.~Farhadi, M.~Chli, N.~R.~Jennings,
+Optimal and efficient auctions for the gradual procurement of strategic
+service provider agents,
+Journal of Artificial Intelligence Research 76 (2023) 959--1018.
+\href{https://doi.org/10.1613/jair.1.14126}
+{doi:10.1613/jair.1.14126}.
+
+\bibitem{zeng2020fmore}
+R.~Zeng, S.~Zhang, J.~Wang, X.~Chu,
+FMore: An incentive scheme of multi-dimensional auction for federated learning
+in MEC,
+in: Proc. IEEE 40th International Conference on Distributed Computing Systems
+(ICDCS), 2020, pp.~278--288.
+\href{https://doi.org/10.1109/ICDCS47774.2020.00094}
+{doi:10.1109/ICDCS47774.2020.00094}.
+
+\bibitem{chetan2021iterative}
+T.~Chetan, M.~Jenamani, S.~P.~Sarmah,
+Iterative multi-attribute procurement auction with decision support for bid
+formulation,
+Asia-Pacific Journal of Operational Research 39 (2022) 2150036.
+\href{https://doi.org/10.1142/S0217595921500366}
+{doi:10.1142/S0217595921500366}.
+
+\bibitem{luo2017incentives}
+T.~Luo, S.~S.~Kanhere, J.~Huang, S.~K.~Das, F.~Wu,
+Sustainable incentives for mobile crowdsensing: Auctions, lotteries, and trust
+and reputation systems,
+IEEE Communications Magazine 55~(3) (2017) 68--74.
+\href{https://doi.org/10.1109/MCOM.2017.1600746CM}
+{doi:10.1109/MCOM.2017.1600746CM}.
+
+\bibitem{tao2018staged}
+D.~Tao, S.~Zhong, H.~Luo,
+Staged incentive and punishment mechanism for mobile crowd sensing,
+Sensors 18~(7) (2018) 2391.
+\href{https://doi.org/10.3390/s18072391}{doi:10.3390/s18072391}.
+
+\bibitem{ihle2023p2p}
+C.~Ihle, D.~Trautwein, M.~Schubotz, N.~Meuschke, B.~Gipp,
+Incentive mechanisms in peer-to-peer networks---A systematic literature
+review,
+ACM Computing Surveys 55~(14s) (2023) 1--69.
+\href{https://doi.org/10.1145/3578581}{doi:10.1145/3578581}.
+
+\bibitem{androulaki2018fabric}
+E.~Androulaki, A.~Barger, V.~Bortnikov, C.~Cachin, K.~Christidis,
+A.~De~Caro, D.~Enyeart, C.~Ferris, G.~Laventman, Y.~Manevich,
+S.~Muralidharan, C.~Murthy, B.~Nguyen, M.~Sethi, G.~Singh, K.~Smith,
+A.~Sorniotti, C.~Stathakopoulou, M.~Vukoli\'c, S.~W.~Cocco, J.~Yellick,
+Hyperledger Fabric: A distributed operating system for permissioned
+blockchains,
+in: Proc. 13th European Conference on Computer Systems (EuroSys), 2018,
+Article~30.
+\href{https://doi.org/10.1145/3190508.3190538}
+{doi:10.1145/3190508.3190538}.
+
+\bibitem{passmark}
+PassMark Software,
+CPU and GPU benchmark charts.
+\url{https://www.cpubenchmark.net/},
+\url{https://www.videocardbenchmark.net/} (accessed 23 July 2026).
+
+\bibitem{nanoreview}
+NanoReview,
+Mobile and desktop GPU benchmark comparison data.
+\url{https://nanoreview.net/en/gpu-list} (accessed 23 July 2026).
+
+\end{thebibliography}
+
+\end{document}

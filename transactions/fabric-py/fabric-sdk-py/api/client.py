@@ -53,6 +53,8 @@ def fetch_history(stub, workload_id):
     result = {
         "workload_id": response.workload_id,
         "initiator": response.server_ip,
+        "auction_mode": response.auction_mode,
+        "max_waiting_time": response.max_waiting_time,
         "bids": [
             {
                 "price": bid.price,
@@ -61,12 +63,17 @@ def fetch_history(stub, workload_id):
                 "cpu": bid.cpu,
                 "location": bid.location,
                 "expected_time": bid.expected_time,
-                "expected_kW": bid.expected_kW
+                "expected_kW": bid.expected_kW,
+                "total_co2_g": bid.total_co2_g,
+                "waiting_time_s": bid.waiting_time_s,
             }
             for bid in response.bids
         ],
         "winner": response.winner,
         "final_price": response.final_price,
+        "winner_total_co2_g": response.winner_total_co2_g,
+        "winner_expected_time": response.winner_expected_time,
+        "winner_waiting_time": response.winner_waiting_time,
     }
 
     # Convert to a pretty JSON string

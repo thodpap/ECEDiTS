@@ -51,20 +51,19 @@ def find_cpu_score(cpu):
     return int(clean_score)
 
 
-def find_kWH(location: str):
-    electricity_prices = {
-        "New York": 0.21,
-        "Berlin": 0.35,
-        "Tokyo": 0.28,
-        "Mumbai": 0.10,
-        "São Paulo": 0.15,
-        "London": 0.30,
-        "Sydney": 0.25,
-        "Toronto": 0.18,
-        "Cape Town,": 0.14,
-        "Paris": 0.32,
-    }
-    return electricity_prices.get(location, 0.20)
+# Reference tables live in reference_data.py — the single source both for bid
+# construction here and for the orchestrator's Layer-2 validation oracle (T12/T17).
+from reference_data import (
+    find_kWH,
+    PUE_MAP,
+    DEFAULT_PUE,
+    GRID_INTENSITY_GCO2_PER_KWH,
+    DEFAULT_GRID_INTENSITY,
+    CPU_EMBODIED_KGCO2,
+    DEFAULT_EMBODIED_KGCO2,
+    HARDWARE_LIFETIME_HOURS,
+    HARDWARE_UTILIZATION,
+)
 
 
 def get_system_features(run_time=3600):
@@ -125,14 +124,53 @@ def predict_power(job_features: dict) -> float:
 
 
 
-def find_price(cpu_model : str, client_cpu: str, client_time: str, location: str):
+def find_price(cpu_model: str, client_cpu: str, client_time: str, location: str):
+    """Estimate cost ($) and carbon emissions (gCO2eq) for running the workload.
+
+    Returns a dict with every input and intermediate so the caller can persist
+    the full breakdown for thesis analysis.
+    """
     score_client = find_cpu_score(client_cpu)
     my_score = find_cpu_score(cpu_model)
-    execution_time = float(client_time) * score_client / my_score
-    job_features = get_system_features()
-    kW_prediction = predict_power(job_features)
-    total_price = execution_time * find_kWH(location) * kW_prediction
-    return total_price, kW_prediction, execution_time
+
+    execution_time_s = float(client_time) * score_client / my_score
+    execution_time_h = execution_time_s / 3600.0
+
+    job_features = get_system_features(run_time=execution_time_s)
+    power_kW = predict_power(job_features)
+
+    pue = PUE_MAP.get(location, DEFAULT_PUE)
+    grid_gco2_per_kwh = GRID_INTENSITY_GCO2_PER_KWH.get(location, DEFAULT_GRID_INTENSITY)
+    electricity_price = find_kWH(location)
+    embodied_kg = CPU_EMBODIED_KGCO2.get(cpu_model, DEFAULT_EMBODIED_KGCO2)
+
+    it_energy_kwh = power_kW * execution_time_h
+    facility_energy_kwh = it_energy_kwh * pue
+
+    total_price = facility_energy_kwh * electricity_price
+
+    operational_co2_g = facility_energy_kwh * grid_gco2_per_kwh
+    embodied_co2_g = (
+        embodied_kg * 1000.0
+        / HARDWARE_LIFETIME_HOURS
+        / HARDWARE_UTILIZATION
+    ) * execution_time_h
+    total_co2_g = operational_co2_g + embodied_co2_g
+
+    return {
+        "execution_time_s": execution_time_s,
+        "predicted_power_kW": power_kW,
+        "pue": pue,
+        "electricity_price_per_kwh": electricity_price,
+        "grid_intensity_gco2_per_kwh": grid_gco2_per_kwh,
+        "embodied_kg_total": embodied_kg,
+        "it_energy_kwh": it_energy_kwh,
+        "facility_energy_kwh": facility_energy_kwh,
+        "total_price": total_price,
+        "operational_co2_g": operational_co2_g,
+        "embodied_co2_g": embodied_co2_g,
+        "total_co2_g": total_co2_g,
+    }
 
 # if __name__ == "__main__":
 #     print(find_price("12th Gen Intel Core i7-12650H", "12th Gen Intel Core i7-12650H", 1000, "London", 2))

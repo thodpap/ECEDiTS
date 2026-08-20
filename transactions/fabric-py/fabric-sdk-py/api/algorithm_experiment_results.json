@@ -1,0 +1,50 @@
+{
+  "config": {
+    "nodes": 300,
+    "rounds": 100,
+    "jitter_sigma": 0.15,
+    "seed": 42,
+    "auction_mode": "price",
+    "methods": [
+      "auction",
+      "round_robin"
+    ],
+    "busy_frac": 0.3,
+    "max_wait_s": 120.0,
+    "interval_s": 60.0,
+    "initial_busy": {
+      "count": 86,
+      "remaining_s_min": 25.053209514363367,
+      "remaining_s_mean": 841.3512592826828,
+      "remaining_s_max": 17120.25220874534
+    }
+  },
+  "summary": {
+    "auction": {
+      "decided_rounds": 100,
+      "no_winner_rounds": 0,
+      "total_bid_price": 0.8333790730684996,
+      "total_final_price": 0.915962714701891,
+      "total_co2_g": 6994.287921905518,
+      "mean_bid_price": 0.008333790730684996,
+      "mean_final_price": 0.00915962714701891,
+      "mean_co2_g": 69.94287921905517,
+      "mean_waiting_s": 18.829720153808594,
+      "mean_exec_s": 359.18504653930665,
+      "mean_completion_s": 378.01476669311523
+    },
+    "round_robin": {
+      "decided_rounds": 100,
+      "no_winner_rounds": 0,
+      "total_bid_price": 15.173967414535582,
+      "total_final_price": 15.173967414535582,
+      "total_co2_g": 44028.762968063354,
+      "mean_bid_price": 0.15173967414535583,
+      "mean_final_price": 0.15173967414535583,
+      "mean_co2_g": 440.28762968063353,
+      "mean_waiting_s": 4.518945007324219,
+      "mean_exec_s": 2535.0871850585936,
+      "mean_completion_s": 2539.606130065918
+    }
+  }
+}

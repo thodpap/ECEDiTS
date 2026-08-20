@@ -1,0 +1,78 @@
+{
+  "fixture": "bids_fixture.json",
+  "n_bids": 50,
+  "grid": [
+    {
+      "lifetime_years": 3,
+      "utilisation": 0.3,
+      "embodied_share_mean": 0.0294,
+      "embodied_share_min": 0.0008,
+      "embodied_share_max": 0.137
+    },
+    {
+      "lifetime_years": 3,
+      "utilisation": 0.5,
+      "embodied_share_mean": 0.0182,
+      "embodied_share_min": 0.0005,
+      "embodied_share_max": 0.087
+    },
+    {
+      "lifetime_years": 3,
+      "utilisation": 0.7,
+      "embodied_share_mean": 0.0131,
+      "embodied_share_min": 0.0004,
+      "embodied_share_max": 0.0637
+    },
+    {
+      "lifetime_years": 4,
+      "utilisation": 0.3,
+      "embodied_share_mean": 0.0225,
+      "embodied_share_min": 0.0006,
+      "embodied_share_max": 0.1064
+    },
+    {
+      "lifetime_years": 4,
+      "utilisation": 0.5,
+      "embodied_share_mean": 0.0138,
+      "embodied_share_min": 0.0004,
+      "embodied_share_max": 0.0667
+    },
+    {
+      "lifetime_years": 4,
+      "utilisation": 0.7,
+      "embodied_share_mean": 0.0099,
+      "embodied_share_min": 0.0003,
+      "embodied_share_max": 0.0486
+    },
+    {
+      "lifetime_years": 5,
+      "utilisation": 0.3,
+      "embodied_share_mean": 0.0182,
+      "embodied_share_min": 0.0005,
+      "embodied_share_max": 0.087
+    },
+    {
+      "lifetime_years": 5,
+      "utilisation": 0.5,
+      "embodied_share_mean": 0.0111,
+      "embodied_share_min": 0.0003,
+      "embodied_share_max": 0.0541
+    },
+    {
+      "lifetime_years": 5,
+      "utilisation": 0.7,
+      "embodied_share_mean": 0.008,
+      "embodied_share_min": 0.0002,
+      "embodied_share_max": 0.0392
+    }
+  ],
+  "frozen_default": {
+    "lifetime_years": 4,
+    "utilisation": 0.5,
+    "embodied_share_mean": 0.0138,
+    "embodied_share_min": 0.0004,
+    "embodied_share_max": 0.0667
+  },
+  "mean_share_spread_across_assumptions": 3.67,
+  "note": "Embodied share of total CO2 varies by this factor across plausible lifetime/utilisation assumptions alone, which is why the embodied term is reported separately and excluded from the allocation score."
+}
