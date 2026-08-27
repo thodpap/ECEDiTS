@@ -594,8 +594,8 @@ def main():
             else:
                 watts_scaled = watts_pred_mlp * (tgt_tdp / BASE_CPU_TDP)
             
-            # --- Cap the prediction between the target hardware physical boundaries (Idle and TDP) ---
-            watts_pred_final = max(tgt_idle, min(tgt_tdp, watts_scaled))
+            # --- Cap the prediction only by the Idle boundary (remove TDP cap) ---
+            watts_pred_final = max(tgt_idle, watts_scaled)
             
             target_runs.append({
                 "tgt_cpu": tgt_cpu,
